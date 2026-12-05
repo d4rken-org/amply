@@ -151,29 +151,36 @@ class ChargeStatsRecorderTest {
         bootId: Long = BOOT_ID,
         lastPercent: Int? = 50,
         startWall: Long = wallStart,
-    ): Long = database.statsDao().insertSession(
-        ChargeSessionEntity(
-            startedAtWallMillis = startWall,
-            startedElapsedRealtimeMillis = 0,
-            bootId = bootId,
-            startPercent = 40,
-            runningSampleCount = 1,
-            runningLastPercent = lastPercent,
-            runningLastElapsedRealtimeMillis = 0,
-            runningLastWallMillis = startWall,
-            runningLastPowerMilliwatts = 9_000,
-        ),
-    )
+    ): Long = database.statsDao().insertSession(sessionEntity(bootId, lastPercent, startWall))
 
-    /** A finished entry, for the retention cases. Elapsed stamps are irrelevant to a wall-time purge. */
-    private suspend fun insertClosedSession(endWall: Long, startWall: Long = endWall - 60_000): Long {
-        val id = insertOpenSession(startWall = startWall)
-        val row = database.statsDao().sessionById(id)!!
-        database.statsDao().updateSession(
-            row.copy(endedAtWallMillis = endWall, endedElapsedRealtimeMillis = endWall),
+    /**
+     * A finished entry, for the retention cases. Elapsed stamps are irrelevant to a wall-time purge.
+     * The recorder's startup reconciliation may still be running when a test inserts rows, so the row is
+     * inserted closed in one write and is never visible open.
+     */
+    private suspend fun insertClosedSession(endWall: Long, startWall: Long = endWall - 60_000): Long =
+        database.statsDao().insertSession(
+            sessionEntity(startWall = startWall).copy(
+                endedAtWallMillis = endWall,
+                endedElapsedRealtimeMillis = endWall,
+            ),
         )
-        return id
-    }
+
+    private fun sessionEntity(
+        bootId: Long = BOOT_ID,
+        lastPercent: Int? = 50,
+        startWall: Long = wallStart,
+    ) = ChargeSessionEntity(
+        startedAtWallMillis = startWall,
+        startedElapsedRealtimeMillis = 0,
+        bootId = bootId,
+        startPercent = 40,
+        runningSampleCount = 1,
+        runningLastPercent = lastPercent,
+        runningLastElapsedRealtimeMillis = 0,
+        runningLastWallMillis = startWall,
+        runningLastPowerMilliwatts = 9_000,
+    )
 
     private suspend fun insertSample(sessionId: Long, wallMillis: Long, percent: Int) {
         database.statsDao().insertSample(
