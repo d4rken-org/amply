@@ -100,7 +100,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b # main
 
       - name: Assemble beta APK
         if: contains(github.ref_name, '-beta')

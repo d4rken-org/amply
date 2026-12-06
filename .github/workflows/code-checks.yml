@@ -25,7 +25,7 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b # main
 
       - name: Check for fatal lint issues
         run: ./gradlew lintVital${{ matrix.flavor }}${{ matrix.variant }}
@@ -42,7 +42,7 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b # main
 
       - name: Build modules
         run: ./gradlew app:assemble${{ matrix.flavor }}${{ matrix.variant }}
@@ -59,10 +59,53 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b # main
+
+      # Temporary dependency download measurement, removed before merge.
+      - name: Mark dependency download baseline
+        run: touch "$RUNNER_TEMP/gradle-start"
 
       - name: Test modules
-        run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest
+        shell: bash
+        run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest --info 2>&1 | tee "$RUNNER_TEMP/gradle-info.log"
+
+      - name: Count dependency downloads
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          log="$RUNNER_TEMP/gradle-info.log"
+          new_files() {
+            if [ -d "$1" ]; then
+              { find "$1" -type f -newer "$RUNNER_TEMP/gradle-start" 2>/dev/null || true; } | wc -l
+            else
+              echo 0
+            fi
+          }
+          lines() { grep -a -c -E "$1" "$log" || true; }
+          values="gradle_files=$(new_files "$HOME/.gradle/caches/modules-2/files-2.1")"
+          values="$values; m2_files=$(new_files "$HOME/.m2/repository")"
+          if [ -f "$log" ]; then
+            for pair in 'central repo\.maven\.apache\.org' 'repo1 repo1\.maven\.org' \
+              'mirror maven-central\.storage-download\.googleapis\.com'; do
+              set -- $pair
+              values="$values; $1_download=$(lines "Downloading https://$2/")"
+              values="$values; $1_missing=$(lines "Resource missing\. \[HTTP (HEAD|GET): https://$2/")"
+            done
+            values="$values; rate_limited=$(lines 'status code 429')"
+            repo="$(grep -a -o -m1 -E 'robolectric\.dependency\.repo\.url=[^ ]+' "$log" || true)"
+            repo="${repo#*=}"
+            values="$values; robolectric_repo=${repo:-not shown}"
+          else
+            values="$values; log=missing, no download counts"
+          fi
+          echo "::notice title=Dependency downloads (${{ matrix.flavor }}${{ matrix.variant }})::$values"
+          {
+            echo "| Dependency downloads (${{ matrix.flavor }}${{ matrix.variant }}) | |"
+            echo "| --- | --- |"
+            echo "$values" | sed -e 's/; /\n/g' | sed -E 's/^([^=]*)=(.*)$/| \1 | \2 |/'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
 
   check-fastlane-metadata:
     name: Fastlane metadata
@@ -80,7 +123,7 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
       - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b # main
 
       # Compile-only: the screenshotTest source set is never built by assemble/test, so this is the
       # only guard against the Play Store screenshot composables silently breaking. Rendering the PNGs
