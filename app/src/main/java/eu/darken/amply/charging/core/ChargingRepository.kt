@@ -121,6 +121,12 @@ data class ChargingState(
      * [eu.darken.amply.charging.core.enforcement.EnforcementStatus.UNVERIFIED].
      */
     val enforcement: EnforcementStatus? = null,
+    /**
+     * The selected adapter's value mapping is a guess
+     * ([eu.darken.amply.charging.core.adapter.ChargingAdapter.mappingVerified] false): only a guided
+     * run can enable control, so surfaces must not offer the unconfirmed-build opt-in.
+     */
+    val candidateMapping: Boolean = false,
     val contributionWanted: Boolean = false,
     /** See [eu.darken.amply.charging.core.adapter.AdapterSupport.guidedCaptureUseful]. */
     val guidedCaptureUseful: Boolean = true,
@@ -692,8 +698,19 @@ class ChargingRepository @Inject constructor(
     /** The gated selection, for callers that must observe the real control decision (the support report). */
     suspend fun currentSelection(): AdapterSelection = selectGated()
 
-    /** Record the user's explicit opt-in to charging control on this exact unconfirmed build. */
+    /**
+     * Record the user's explicit opt-in to charging control on this exact unconfirmed build. Refused
+     * on a candidate adapter: there the opt-in would accept a guessed value mapping, and only a
+     * guided-run pass may enable control.
+     */
     suspend fun startEnforcementVerification() {
+        val adapter = capabilityAdapter()
+        if (adapter?.mappingVerified == false) {
+            log(TAG, Logging.Priority.WARN) {
+                "startEnforcementVerification refused: ${adapter.id} is a candidate mapping"
+            }
+            return
+        }
         preferences.startVerification(buildIdentity.current())
         refresh()
     }
@@ -796,6 +813,7 @@ class ChargingRepository @Inject constructor(
             ),
             controlEnabled = selection.support.controlEnabled,
             enforcement = selection.support.enforcement,
+            candidateMapping = adapter?.mappingVerified == false,
             contributionWanted = selection.support.contributionWanted,
             guidedCaptureUseful = selection.support.guidedCaptureUseful,
             // controlEnabled implies detail is the adapter's *_ready string (every probe's when-cascade

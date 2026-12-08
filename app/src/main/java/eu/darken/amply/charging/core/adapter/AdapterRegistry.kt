@@ -106,8 +106,11 @@ class AdapterRegistry @Inject constructor(
  *     earned it. A pass whose exercised policies no longer resolve licenses nothing, and a tier that
  *     licenses nothing is not a pass — it falls through rather than widening to the whole adapter;
  *  4. a user who accepted the unconfirmed build gets control as probed, but the surfaces must not
- *     claim the cap holds;
- *  5. otherwise the device is a candidate: control off until the user accepts it unconfirmed.
+ *     claim the cap holds. Only on an adapter whose value mapping is verified
+ *     ([ChargingAdapter.mappingVerified]): on a candidate adapter the opt-in would accept a guessed
+ *     mapping, so it is ignored there and only step 3 can enable control;
+ *  5. otherwise the device is a candidate: control off until the user accepts it unconfirmed, or,
+ *     on a candidate adapter, until a guided run passes.
  *
  * Both evidence states fall through to step 5 while [EnforcementEvidenceState.Loading] /
  * [QualificationEvidenceState.Loading] — fail-closed.
@@ -155,7 +158,7 @@ internal fun resolveEnforcement(
             // knows, including ones whose OEM meaning is still an assumption.
             licensedPolicies = licensed,
         )
-        verificationStarted -> support.copy(enforcement = EnforcementStatus.UNVERIFIED)
+        verificationStarted && adapter.mappingVerified -> support.copy(enforcement = EnforcementStatus.UNVERIFIED)
         else -> support.copy(
             controlEnabled = false,
             detail = R.string.adapter_detail_enforcement_candidate,

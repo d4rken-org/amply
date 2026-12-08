@@ -30,6 +30,7 @@ class QualificationEligibilityTest {
         ),
         override val enforcementEvidenceRequired: Boolean = true,
         override val policyLatchesAtPlug: Boolean = false,
+        override val mappingVerified: Boolean = true,
     ) : ChargingAdapter {
         override val displayName = "Fake".toCaString()
         override fun probe(device: DeviceInfo) = AdapterSupport(true, true, 0)
@@ -94,8 +95,7 @@ class QualificationEligibilityTest {
     /**
      * The flag the run's cap-mismatch protection hangs off. It has to travel with the plan: a run
      * whose commanded values are a guess may never refute, and a second copy of that answer at the
-     * start call site would eventually disagree with this one. No path produces a candidate run yet,
-     * so the answer here is false — what matters is that it comes from here.
+     * start call site would eventually disagree with this one.
      */
     @Test
     fun `an eligible run carries whether its value mapping is a guess`() {
@@ -103,6 +103,19 @@ class QualificationEligibilityTest {
 
         result.shouldBeInstanceOf<RunEligibility.Eligible>()
         result.isCandidate shouldBe false
+    }
+
+    @Test
+    fun `a candidate adapter's run is a candidate run`() {
+        val result = eligibility(
+            adapter = FakeAdapter(
+                supportedPolicies = listOf(ChargePolicy.FixedLimit(80), ChargePolicy.Unrestricted),
+                mappingVerified = false,
+            ),
+        )
+
+        result.shouldBeInstanceOf<RunEligibility.Eligible>()
+        result.isCandidate shouldBe true
     }
 
     @Test
