@@ -40,6 +40,7 @@ class ContributionEligibilityTest {
         onePlusLab = OnePlusLabAdapter(),
         nothing = NothingChargingAdapter(),
         lenovo = LenovoChargingAdapter(),
+        candidatesEnabled = false,
     )
 
     /** Nothing here is about the enforcement gate, so every case runs with the fresh-install default. */

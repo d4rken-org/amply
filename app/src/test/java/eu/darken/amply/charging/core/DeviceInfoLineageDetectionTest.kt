@@ -63,6 +63,7 @@ class DeviceInfoLineageDetectionTest {
             onePlusLab = OnePlusLabAdapter(),
             nothing = NothingChargingAdapter(),
             lenovo = LenovoChargingAdapter(),
+            candidatesEnabled = false,
         )
     }
 

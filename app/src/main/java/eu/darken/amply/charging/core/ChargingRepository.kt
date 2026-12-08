@@ -15,7 +15,6 @@ import eu.darken.amply.charging.core.access.shizuku.ShizukuController
 import eu.darken.amply.charging.core.access.withManagerName
 import eu.darken.amply.charging.core.adapter.AdapterRegistry
 import eu.darken.amply.charging.core.adapter.AdapterSelection
-import eu.darken.amply.charging.core.adapter.AdapterSupport
 import eu.darken.amply.charging.core.adapter.ChargingAdapter
 import eu.darken.amply.charging.core.adapter.OemChargingShortcuts
 import eu.darken.amply.charging.core.adapter.VerificationStrategy
@@ -240,13 +239,14 @@ class ChargingRepository @Inject constructor(
      * every nightly/OTA, so a confirmed device with a session open across an update comes back as a
      * candidate with a restore still owed. Every other precondition still applies — the adapter must
      * match, the probe's own `controlEnabled` must hold (system user, provider present), the policy
-     * must be supported, and a write backend must exist.
+     * must be supported, and a write backend must exist. It also reaches a candidate adapter in a
+     * build that does not offer candidates (see [AdapterRegistry.selectForRestore]).
      *
      * Ordinary persistent and temporary user writes stay on the gated path.
      */
     internal suspend fun restorePersistent(policy: ChargePolicy, forceNotify: Boolean = false): ApplyResult =
         operationMutex.withLock {
-            applyLocked(policy, persistent = true, forceNotify = forceNotify, evidenceGated = false)
+            applyLocked(policy, persistent = true, forceNotify = forceNotify, gate = WriteGate.OWED_RESTORE)
         }
 
     /**
@@ -285,7 +285,7 @@ class ChargingRepository @Inject constructor(
             return@withLock QualificationRestoreOutcome.Superseded
         }
         QualificationRestoreOutcome.Applied(
-            applyLocked(policy, persistent = true, forceNotify = true, evidenceGated = false),
+            applyLocked(policy, persistent = true, forceNotify = true, gate = WriteGate.OWED_RESTORE),
         )
     }
 
@@ -316,7 +316,7 @@ class ChargingRepository @Inject constructor(
                 )
                 return@withLock ApplyResult(false, observation, "No qualification run in progress")
             }
-            applyLocked(policy, persistent = false, forceNotify = true, evidenceGated = false)
+            applyLocked(policy, persistent = false, forceNotify = true, gate = WriteGate.QUALIFICATION_RUN)
         }
 
     suspend fun requestShizukuPermission(): Boolean {
@@ -393,9 +393,14 @@ class ChargingRepository @Inject constructor(
 
     fun currentAdapter(): ChargingAdapter? = capabilityAdapter()
 
-    /** Configured-settings readback, only for adapters whose writes are synchronously verifiable. */
+    /**
+     * Configured-settings readback, only for adapters whose writes are synchronously verifiable.
+     * Resolved like an owed restore (candidates included whatever the build flag says): it is what
+     * verifies that restore and a running session's native-change check, and a read is never new
+     * control.
+     */
     suspend fun syncReadback(): ChargeObservation? {
-        val adapter = capabilityAdapter() ?: return null
+        val adapter = registry.selectForRestore().adapter ?: return null
         if (adapter.verification != VerificationStrategy.SYNC_READBACK) return null
         return readSyncWithFallback(adapter)
     }
@@ -424,13 +429,17 @@ class ChargingRepository @Inject constructor(
         policy: ChargePolicy,
         persistent: Boolean,
         forceNotify: Boolean = false,
-        evidenceGated: Boolean = true,
+        gate: WriteGate = WriteGate.EVIDENCE,
     ): ApplyResult {
         log(TAG, Logging.Priority.INFO) {
             "apply(policy=${policy.stableId}, persistent=$persistent, forceNotify=$forceNotify, " +
-                "evidenceGated=$evidenceGated)"
+                "gate=$gate)"
         }
-        val selection = if (evidenceGated) selectGated() else selectForRestore()
+        val selection = when (gate) {
+            WriteGate.EVIDENCE -> selectGated()
+            WriteGate.QUALIFICATION_RUN -> registry.selectForQualificationRun()
+            WriteGate.OWED_RESTORE -> registry.selectForRestore()
+        }
         val adapter = selection.adapter
         if (adapter == null || !selection.support.controlEnabled) {
             val detail = selection.support.detail.toCaString()
@@ -675,26 +684,6 @@ class ChargingRepository @Inject constructor(
             verificationStarted = preferences.verificationStartedForNow() == buildIdentity.current(),
         )
 
-    /**
-     * Adapter selection for [restorePersistent]: the matched adapter with its OWN probe result, i.e.
-     * every capability gate the adapter enforces (system user, provider/key presence, ROM version)
-     * but not the enforcement evidence tier. Not usable for a fresh user write — that is exactly what
-     * the tier decides.
-     */
-    private fun selectForRestore(device: DeviceInfo = DeviceInfo.current(context)): AdapterSelection {
-        val adapter = registry.select(device, EnforcementEvidenceState.Loading, QualificationEvidenceState.Loading).adapter
-            ?: return AdapterSelection(
-                adapter = null,
-                support = AdapterSupport(
-                    matched = false,
-                    controlEnabled = false,
-                    detail = R.string.adapter_detail_none,
-                    contributionWanted = true,
-                ),
-            )
-        return AdapterSelection(adapter = adapter, support = adapter.probe(device))
-    }
-
     /** The gated selection, for callers that must observe the real control decision (the support report). */
     suspend fun currentSelection(): AdapterSelection = selectGated()
 
@@ -847,6 +836,18 @@ class ChargingRepository @Inject constructor(
                 "observation=${published.observation}, pending=${published.pending?.target})"
         }
         return published
+    }
+
+    /** Which adapter selection a write may use. */
+    private enum class WriteGate {
+        /** A fresh write: the enforcement tier decides, candidates only where the build offers them. */
+        EVIDENCE,
+
+        /** A guided run's own write: ungated tier (the run is what earns it), flag-respecting selection. */
+        QUALIFICATION_RUN,
+
+        /** Repaying a policy the user already had: ungated tier, candidates whatever the build flag says. */
+        OWED_RESTORE,
     }
 
     private companion object {

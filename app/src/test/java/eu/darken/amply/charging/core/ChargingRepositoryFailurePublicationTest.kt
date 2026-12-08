@@ -125,6 +125,7 @@ class ChargingRepositoryFailurePublicationTest {
                 onePlusLab = OnePlusLabAdapter(),
                 nothing = NothingChargingAdapter(),
                 lenovo = LenovoChargingAdapter(),
+                candidatesEnabled = false,
             ),
             accessResolver = AccessResolver(
                 direct = DirectSettingsBackend(context),

@@ -69,6 +69,7 @@ class DefaultContributionRepositoryTest {
         onePlusLab = OnePlusLabAdapter(),
         nothing = NothingChargingAdapter(),
         lenovo = LenovoChargingAdapter(),
+        candidatesEnabled = false,
     )
 
     @Test

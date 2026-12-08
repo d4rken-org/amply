@@ -11,6 +11,7 @@ import eu.darken.amply.charging.core.enforcement.EnforcementVerdict
 import eu.darken.amply.charging.core.qualification.QualificationEvidenceState
 import eu.darken.amply.charging.core.qualification.QualificationOutcomeRecord
 import javax.inject.Inject
+import javax.inject.Qualifier
 import javax.inject.Singleton
 
 data class AdapterSelection(
@@ -35,6 +36,7 @@ class AdapterRegistry @Inject constructor(
     onePlusLab: OnePlusLabAdapter,
     nothing: NothingChargingAdapter,
     lenovo: LenovoChargingAdapter,
+    @CandidateAdaptersEnabled private val candidatesEnabled: Boolean,
 ) {
     // Custom-ROM adapters come FIRST: a custom ROM changes charging control regardless of the OEM
     // hardware underneath, so a LineageOS build on Samsung/Xiaomi/OnePlus/Pixel must be handled by the
@@ -63,6 +65,8 @@ class AdapterRegistry @Inject constructor(
      * [verificationStarted] is whether the user accepted control on this unconfirmed build (the
      * `enforcement.verification_started_for` opt-in, kept under its original key); it only ever
      * *withholds* less, so it defaults to the conservative false.
+     *
+     * Candidate adapters match only where this build offers them ([CandidateAdaptersEnabled]).
      */
     fun select(
         device: DeviceInfo = DeviceInfo.current(context),
@@ -70,22 +74,75 @@ class AdapterRegistry @Inject constructor(
         qualification: QualificationEvidenceState,
         verificationStarted: Boolean = false,
     ): AdapterSelection {
-        val match = adapters.firstNotNullOfOrNull { adapter ->
-            adapter.probe(device).takeIf { it.matched }?.let { adapter to it }
-        } ?: return AdapterSelection(
-            adapter = null,
-            support = AdapterSupport(
-                matched = false,
-                controlEnabled = false,
-                detail = R.string.adapter_detail_none,
-                contributionWanted = true,
-            ),
-        )
-        val (adapter, support) = match
+        val (adapter, support) = matchAdapter(adapters, device, candidatesEnabled, owedRestore = false)
+            ?: return noAdapterSelection()
         return AdapterSelection(
             adapter = adapter,
             support = resolveEnforcement(adapter, device, support, evidenceState, qualification, verificationStarted),
         )
+    }
+
+    /**
+     * The matched adapter with its OWN probe result — every capability gate the adapter enforces
+     * (system user, provider/key presence, ROM version) but not the enforcement evidence tier — and
+     * candidates matched **whatever the build flag says**.
+     *
+     * Only for repaying a restore the user is already owed, and for the lookups that restore depends
+     * on (its read-back, a running session's observed settings). A build without candidates must
+     * still be able to put back the protective policy a candidate session or run took away before
+     * the app was updated. Never usable for a fresh write: that is what [select] decides.
+     */
+    fun selectForRestore(device: DeviceInfo = DeviceInfo.current(context)): AdapterSelection =
+        probedSelection(device, owedRestore = true)
+
+    /**
+     * Like [selectForRestore], but candidates only where this build offers them: a qualification run's
+     * own writes are new control, never an owed restore.
+     */
+    fun selectForQualificationRun(device: DeviceInfo = DeviceInfo.current(context)): AdapterSelection =
+        probedSelection(device, owedRestore = false)
+
+    private fun probedSelection(device: DeviceInfo, owedRestore: Boolean): AdapterSelection {
+        val (adapter, support) = matchAdapter(adapters, device, candidatesEnabled, owedRestore)
+            ?: return noAdapterSelection()
+        return AdapterSelection(adapter = adapter, support = support)
+    }
+
+    private fun noAdapterSelection() = AdapterSelection(
+        adapter = null,
+        support = AdapterSupport(
+            matched = false,
+            controlEnabled = false,
+            detail = R.string.adapter_detail_none,
+            contributionWanted = true,
+        ),
+    )
+}
+
+/**
+ * Whether this build may select candidate adapters ([ChargingAdapter.mappingVerified] false) for new
+ * control: `BuildConfig.ENABLE_QUALIFICATION_RUN`, since a candidate can only earn control through a
+ * guided run.
+ */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class CandidateAdaptersEnabled
+
+/**
+ * The first adapter in [adapters] whose probe matches [device], with that probe's result. Unless
+ * [candidatesEnabled] or [owedRestore], a candidate is skipped as if it had not matched, so the
+ * same-OEM lab adapter behind it takes the device exactly as it would without the candidate.
+ */
+internal fun matchAdapter(
+    adapters: List<ChargingAdapter>,
+    device: DeviceInfo,
+    candidatesEnabled: Boolean,
+    owedRestore: Boolean,
+): Pair<ChargingAdapter, AdapterSupport>? {
+    val includeCandidates = candidatesEnabled || owedRestore
+    return adapters.firstNotNullOfOrNull { adapter ->
+        if (!includeCandidates && !adapter.mappingVerified) return@firstNotNullOfOrNull null
+        adapter.probe(device).takeIf { it.matched }?.let { adapter to it }
     }
 }
 

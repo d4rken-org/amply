@@ -6,6 +6,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import eu.darken.amply.BuildConfig
+import eu.darken.amply.charging.core.adapter.CandidateAdaptersEnabled
 import eu.darken.amply.monitor.core.ChargeMonitorWatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +29,10 @@ abstract class QualificationModule {
         @Provides
         @QualificationDispatcher
         fun qualificationDispatcher(): CoroutineDispatcher = Dispatchers.IO
+
+        @Provides
+        @CandidateAdaptersEnabled
+        fun candidateAdaptersEnabled(): Boolean = BuildConfig.ENABLE_QUALIFICATION_RUN
     }
 }
 
