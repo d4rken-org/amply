@@ -94,7 +94,6 @@ import eu.darken.amply.fullcharge.core.InterruptionEvent
 import eu.darken.amply.fullcharge.core.InterruptionOutcome
 import eu.darken.amply.fullcharge.core.InterruptionReason
 import eu.darken.amply.fullcharge.core.policyOrNull
-import eu.darken.amply.main.core.formatReport
 import eu.darken.amply.battery.core.BatteryReadout
 import eu.darken.amply.battery.ui.BatteryEffect
 import eu.darken.amply.main.ui.setup.AccessSetupGuide
@@ -142,9 +141,6 @@ fun DashboardScreen(
     onCopyAdb: () -> Unit,
     onCopyWebUsbLink: () -> Unit,
     onOpenContribution: () -> Unit,
-    onPrepareSupportReport: () -> Unit,
-    onCopySupportReport: () -> Unit,
-    onOpenSupportIssue: () -> Unit,
     onEmailSupport: () -> Unit,
     onHelp: () -> Unit,
     // Unused while UpgradePromoCard is held back for launch (see its docs). Kept — together with the
@@ -373,16 +369,11 @@ fun DashboardScreen(
                                     state.charging.device.manufacturer
                                         .ifBlank { stringResource(R.string.dashboard_manufacturer_fallback) }
                                 },
-                                hasSupportLead = state.charging.hasSupportLead,
-                                reportPreview = state.deviceReport?.let(::formatReport),
                                 showGuidedWizard = state.charging.guidedCaptureUseful,
                                 shizuku = state.charging.access?.shizuku,
                                 onOpenWizard = onOpenContribution,
                                 onAllowShizuku = onAllowShizuku,
                                 onOpenShizuku = onOpenShizuku,
-                                onPrepareReport = onPrepareSupportReport,
-                                onCopyReport = onCopySupportReport,
-                                onOpenIssue = onOpenSupportIssue,
                                 onEmail = onEmailSupport,
                                 onHelp = onHelp,
                             )
@@ -1174,10 +1165,7 @@ private fun DashboardScreenPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1271,10 +1259,7 @@ private fun DashboardScreenLiveChargePreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1348,10 +1333,7 @@ private fun DashboardScreenHwUnconfirmedPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1424,10 +1406,7 @@ private fun DashboardScreenConditionalPolicyPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
         onOpenConditions = {},
@@ -1500,10 +1479,7 @@ private fun DashboardScreenApplyingPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1586,10 +1562,7 @@ private fun DashboardScreenAwaitingReplugPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1658,10 +1631,7 @@ private fun DashboardScreenSessionActivePreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1732,10 +1702,7 @@ private fun DashboardScreenSessionRecordedPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1795,10 +1762,7 @@ private fun DashboardScreenWssOnlyPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1871,10 +1835,7 @@ private fun DashboardScreenSamsungPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1941,10 +1902,7 @@ private fun DashboardScreenOnePlusNeedsShizukuPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -1966,8 +1924,8 @@ private fun DashboardScreenUnsupportedPreview() = PreviewWrapper {
             charging = ChargingState(
                 device = DeviceInfo("Samsung", "SM-S911B", 34, "preview", hasChargingOptimization = false),
                 adapterName = "Diagnostics only".toCaString(),
-                // A Samsung on an unverified One UI: the lab adapter matched, so the metadata-only report
-                // names a family to check and the card offers it alongside the wizard.
+                // A Samsung on an unverified One UI: the lab adapter matched, so the card offers the guided
+                // wizard and email.
                 adapterId = "samsung-lab",
                 controlEnabled = false,
                 contributionWanted = true,
@@ -1998,10 +1956,7 @@ private fun DashboardScreenUnsupportedPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -2064,10 +2019,7 @@ private fun DashboardScreenEnforcementCandidatePreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -2130,10 +2082,7 @@ private fun DashboardScreenEnforcementRefutedPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )
@@ -2198,10 +2147,7 @@ private fun DashboardScreenEnforcementUnverifiedPreview() = PreviewWrapper {
         onGrantWss = {},
         onCopyAdb = {},
         onCopyWebUsbLink = {},
-        onPrepareSupportReport = {},
-        onCopySupportReport = {},
         onOpenContribution = {},
-        onOpenSupportIssue = {},
         onEmailSupport = {},
         onHelp = {},
     )

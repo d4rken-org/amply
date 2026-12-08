@@ -12,8 +12,8 @@ import java.net.URLEncoder
  * wizard's settings matrix, but versioned independently: the two answer different questions and will
  * change on different schedules.
  *
- * It carries **`device`** — the `Build.DEVICE` codename — which the contribution wizard's report
- * omits and which is exactly what a `QUALIFIED_CODENAMES` entry needs. It carries no raw settings
+ * It carries **`device`** — the `Build.DEVICE` codename — which is exactly what a
+ * `QUALIFIED_CODENAMES` entry needs. It carries no raw settings
  * values at all: the only settings this run touched are policies Amply itself commanded, and they
  * appear as policy ids.
  */

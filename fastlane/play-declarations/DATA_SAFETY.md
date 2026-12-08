@@ -44,9 +44,13 @@ its own retention window; it is never uploaded.
 Three features move data off the device, and all three are exempt because they happen **only at the
 user's explicit direction, to a destination the user picks**:
 
-1. **Device support report** — built only when the user asks for it, shown in full before it leaves
-   the app, with common identifiers redacted. The user then chooses to open a prefilled GitHub
-   issue page or to hand the text to an email app.
+1. **Device support reports** — generated at the user's request. For dashboard email support, Amply
+   offers device and compatibility details to an app the user selects, as a text attachment or, if
+   that cannot be created, in the message body. The guided discovery wizard shows its full report
+   first: device, build and capture details, reviewed setting differences, and contributor-supplied
+   text. The user can copy it, hand it to an email app, or open a GitHub issue. Opening a prefilled
+   issue sends the report to GitHub in the URL before submission. If it is too large to prefill,
+   Amply copies it and opens a blank issue instead.
 2. **Debug log recording** — off by default, starts only after an explicit confirmation, stays in
    private app storage, and leaves only through Android's share sheet if the user shares it.
 3. **Charge-history export / share** — the user's own data, shared by the user, to a target they
@@ -57,7 +61,7 @@ because there are none.
 
 ## The judgement call, stated plainly
 
-If Google reads the GitHub-issue path as developer-directed sharing rather than user-directed, the
+If Google reads opening a prefilled report on GitHub as developer-directed sharing rather than user-directed, the
 honest correction is to declare **"App info and performance → Other app performance data"** as
 *shared, optional, for app functionality (support)*. The user-initiated exemption is the better fit
 and is what this form answers, but the fallback exists if review pushes back — do not argue the

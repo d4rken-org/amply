@@ -86,7 +86,7 @@ live mid-plug-session; session override = Unrestricted; protective default = Fix
 `ReconnectSupport.ANY_LEVEL_ONLY` (no hardware hold signal: the hold reports DISCHARGING). **Writes require
 Shizuku** — `system` namespace, which WRITE_SECURE_SETTINGS cannot write (reads are unprivileged); the adapter sets
 `preferShizukuForWrites`, which also skips the WSS auto-grant. Registered after the ROM-identity and OEM adapters.
-No lab adapter: other Nothing devices get the null selection (`hasNothingFeature` counts as a support lead). See
+No lab adapter: other Nothing devices get the null selection. See
 the qualification ledger (`device-qualification` skill).
 
 ## Lenovo Adapter

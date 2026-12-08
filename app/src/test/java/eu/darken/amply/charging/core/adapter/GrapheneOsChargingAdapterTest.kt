@@ -60,8 +60,8 @@ class GrapheneOsChargingAdapterTest {
 
     @Test
     fun `the unprobeable key never gates control`() {
-        // @Protected denies the unprivileged key probe on real GrapheneOS (hasBatteryChargeLimit is
-        // always false there — verified via the issue-#49 beta report), so presence is assumed.
+        // @Protected denies the unprivileged key read on real GrapheneOS (issue #49).
+        // A negative probe must not disable control on a build identified by its system packages.
         val support = adapter.probe(graphene(key = false))
 
         support.matched shouldBe true

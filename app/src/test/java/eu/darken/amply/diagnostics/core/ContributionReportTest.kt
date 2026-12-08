@@ -17,7 +17,7 @@ class ContributionReportTest {
     private fun obs(label: String, vararg pairs: Pair<SettingId, String>) =
         ModeObservation(label, 0L, pairs.toMap())
 
-    private val device = DeviceInfo(manufacturer = "Samsung", model = "SM-X210", sdk = 36, fingerprint = "fp")
+    private val device = DeviceInfo(manufacturer = "Samsung", model = "SM-X210", codename = "gta9pwifi", sdk = 36, fingerprint = "fp")
 
     private fun report(
         session: RawWizardSession,
@@ -157,7 +157,8 @@ class ContributionReportTest {
         val text = formatContributionReport(
             report(RawWizardSession(listOf(obs("off", global("protect_battery") to "0"), obs("max", global("protect_battery") to "1")))),
         )
-        text shouldContain "contribution_schema=2"
+        text shouldContain "contribution_schema=3"
+        text shouldContain "device=gta9pwifi"
         text shouldContain "captured_mode_count=2"
         text shouldContain "scanned_namespaces=secure,global,system"
         text shouldContain "changed_rows=1"

@@ -64,6 +64,7 @@ data class ReviewedContributionReport(
     val appVersion: String,
     val manufacturer: String,
     val model: String,
+    val device: String,
     val fingerprint: String,
     val sdkInt: Int,
     val oneUiVersion: Int?,

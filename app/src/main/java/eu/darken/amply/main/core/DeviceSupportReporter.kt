@@ -19,7 +19,6 @@ import eu.darken.amply.charging.core.adapter.OnePlusChargingAdapter
 import eu.darken.amply.common.AmplyLinks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.net.URLEncoder
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -221,23 +220,5 @@ internal fun formatReport(report: DeviceSupportReport): String = buildString {
     append("battery_plugged=${report.batteryPlugged}")
 }
 
-internal fun issueTitle(report: DeviceSupportReport): String =
+internal fun reportTitle(report: DeviceSupportReport): String =
     "[Device support] ${report.manufacturer} ${report.model}".trim()
-
-internal fun issueBody(report: DeviceSupportReport): String = buildString {
-    appendLine("Thanks for helping add support for your device. The details below were collected on-device.")
-    appendLine()
-    appendLine("### Device")
-    appendLine()
-    appendLine("```")
-    appendLine(formatReport(report))
-    appendLine("```")
-    appendLine()
-    append("### What is the manufacturer's battery-protection feature called on this device? (optional)")
-}
-
-internal fun issueUrl(report: DeviceSupportReport): String {
-    val title = URLEncoder.encode(issueTitle(report), Charsets.UTF_8.name())
-    val body = URLEncoder.encode(issueBody(report), Charsets.UTF_8.name())
-    return "${DeviceSupportReporter.ISSUE_BASE_URL}?title=$title&body=$body"
-}
