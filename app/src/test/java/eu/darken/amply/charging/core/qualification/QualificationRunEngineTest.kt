@@ -3,10 +3,13 @@ package eu.darken.amply.charging.core.qualification
 import eu.darken.amply.charging.core.BackendKind
 import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
+import eu.darken.amply.charging.core.qualification.QualificationProtocol.APPROACH_BUDGET_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.BASELINE_WINDOW_MILLIS
+import eu.darken.amply.charging.core.qualification.QualificationProtocol.CANDIDATE_APPROACH_MARGIN
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.CHARGE_UP_BUDGET_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.FIXED_CAP_ENTRY_MARGIN
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.HOLD_CONFIRM_MILLIS
+import eu.darken.amply.charging.core.qualification.QualificationProtocol.OVERSHOOT_ALLOWANCE
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.PHASE_BUDGET_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.PLUG_MASK_WINDOW_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.PREFLIGHT_BUDGET_MILLIS
@@ -99,6 +102,31 @@ class QualificationRunEngineTest {
             return lastOutcome
         }
 
+        /** Every phase the run has been seen in by [drive], in order. */
+        val visited = mutableListOf<RunPhase>()
+
+        /**
+         * Advance up to [forMillis] across phase changes, taking each tick's current from
+         * [currentPerHour] — a device model rather than a fixed rate. The level tracks the counter.
+         * Stops on a terminal, or once [stopWhen] holds.
+         */
+        fun drive(
+            forMillis: Long,
+            stopWhen: (Sim) -> Boolean = { false },
+            currentPerHour: () -> Long,
+        ): QualificationOutcome {
+            val until = now + forMillis
+            while (now <= until) {
+                now += tickMillis
+                counter += currentPerHour() * tickMillis / 3_600_000L
+                percent = (counter * 100 / fullCapacity).toInt().coerceIn(0, 100)
+                tick()
+                if (visited.lastOrNull() != progress.phase) visited += progress.phase
+                if (lastOutcome.terminal != null || stopWhen(this)) return lastOutcome
+            }
+            return lastOutcome
+        }
+
         /** Advance to just past the point where the current phase's window can anchor. */
         fun anchor(currentPerHour: Long = 0L): QualificationOutcome {
             while (!progress.anchored && lastOutcome.terminal == null) {
@@ -110,13 +138,12 @@ class QualificationRunEngineTest {
         }
     }
 
-    private fun variableSim(startPercent: Int = 50, candidate: Boolean = false): Sim {
+    private fun variableSim(startPercent: Int = 50): Sim {
         val progress = QualificationRunEngine.start(
             shape = RunShape.VARIABLE_CAP,
             lowCap = 50,
             releasePolicy = ChargePolicy.FixedLimit(70),
             nowMillis = 0L,
-            candidate = candidate,
         )
         val sim = Sim(progress, fullCapacity, tickMillis)
         // Not at the run's own start instant: an acknowledgement at time zero is indistinguishable
@@ -125,6 +152,27 @@ class QualificationRunEngineTest {
         // Preflight: one sample arms the run and opens the baseline phase.
         sim.tick()
         return sim
+    }
+
+    /** A candidate run on a single-cap adapter (cap 80, released by removing it), past preflight. */
+    private fun candidateSim(startPercent: Int = 60): Sim {
+        val progress = QualificationRunEngine.start(
+            shape = RunShape.FIXED_CAP,
+            lowCap = 80,
+            releasePolicy = ChargePolicy.Unrestricted,
+            nowMillis = 0L,
+            candidate = true,
+        )
+        val sim = Sim(progress, fullCapacity, tickMillis)
+        sim.seed(now = 60_000L, percent = startPercent)
+        sim.tick()
+        sim.progress.phase shouldBe RunPhase.CHARGE_UP
+        return sim
+    }
+
+    /** A device whose hardware stops charging at [holdsAt] whenever any cap is commanded. */
+    private fun Sim.enforcing(holdsAt: Int, current: Long): () -> Long = {
+        if (progress.commanded is ChargePolicy.FixedLimit && percent >= holdsAt) 0L else current
     }
 
     /** Drive a whole healthy run: strong baseline, hard cut, real resume, hard cut again. */
@@ -715,14 +763,147 @@ class QualificationRunEngineTest {
     }
 
     @Test
-    fun `a candidate device that charges past the cap reports a mapping mismatch, not a refutation`() {
-        val sim = variableSim(startPercent = 60, candidate = true)
-        sim.run(forMillis = 20 * 60_000L, currentPerHour = mA(1_500))
-        sim.progress.phase shouldBe RunPhase.CUT_1
+    fun `an enforcing candidate approached from below passes with its hold at the cap`() {
+        val sim = candidateSim(startPercent = 60)
 
-        val outcome = sim.run(forMillis = 30 * 60_000L, currentPerHour = mA(1_500))
+        val outcome = sim.drive(forMillis = 3 * 60 * 60_000L, currentPerHour = sim.enforcing(80, mA(1_500)))
+
+        outcome.terminal shouldBe RunTerminal.Passed
+        outcome.progress.observedHoldPercent shouldBe 80
+        sim.visited shouldBe listOf(
+            RunPhase.CHARGE_UP,
+            RunPhase.BASELINE,
+            RunPhase.CUT_1,
+            RunPhase.RESUME,
+            RunPhase.CUT_2,
+        )
+    }
+
+    @Test
+    fun `a candidate positions well below the cap before its control`() {
+        val sim = candidateSim(startPercent = 60)
+
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.BASELINE },
+            currentPerHour = { mA(1_500) },
+        )
+
+        sim.progress.phase shouldBe RunPhase.BASELINE
+        sim.percent shouldBe 80 - CANDIDATE_APPROACH_MARGIN
+    }
+
+    /** One UI 6/7 shape: the guessed value means a higher cap, so the device charges past 80 while enforcing. */
+    @Test
+    fun `a candidate whose real cap is higher reports a mapping mismatch, not a refutation`() {
+        val sim = candidateSim(startPercent = 60)
+
+        val outcome = sim.drive(forMillis = 3 * 60 * 60_000L, currentPerHour = sim.enforcing(90, mA(1_500)))
 
         outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH)
+        (outcome.progress.observedHoldPercent!! >= 80 + OVERSHOOT_ALLOWANCE) shouldBe true
+    }
+
+    /** A device that stops early may hold at another value or charge slowly; neither refutes. */
+    @Test
+    fun `a candidate that stops below the cap's band never approaches and is not refuted`() {
+        val sim = candidateSim(startPercent = 70)
+
+        val outcome = sim.drive(forMillis = 4 * 60 * 60_000L, currentPerHour = sim.enforcing(75, mA(600)))
+
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.NO_APPROACH)
+        sim.visited.last() shouldBe RunPhase.CUT_1
+        (sim.now - sim.progress.phaseStartedAt >= APPROACH_BUDGET_MILLIS) shouldBe true
+    }
+
+    @Test
+    fun `a candidate hold one point above the cap is still within its band`() {
+        val sim = candidateSim(startPercent = 60)
+
+        val outcome = sim.drive(forMillis = 3 * 60 * 60_000L, currentPerHour = sim.enforcing(81, mA(1_500)))
+
+        outcome.terminal shouldBe RunTerminal.Passed
+        outcome.progress.observedHoldPercent shouldBe 81
+    }
+
+    /** The cut's one level measurement must be readable: an unknown level never confirms a hold. */
+    @Test
+    fun `a candidate hold at an unreadable level never confirms`() {
+        val sim = candidateSim(startPercent = 60)
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.CUT_1 && it.progress.anchored },
+            currentPerHour = sim.enforcing(80, mA(1_500)),
+        )
+        sim.progress.anchored shouldBe true
+
+        sim.percent = -1
+        val outcome = sim.run(forMillis = PHASE_BUDGET_MILLIS + 60_000L, currentPerHour = 0, levelTracks = false)
+
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.NO_CUT)
+    }
+
+    @Test
+    fun `a candidate hold read outside the cap's band is a mapping mismatch`() {
+        val sim = candidateSim(startPercent = 60)
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.CUT_1 && it.progress.anchored },
+            currentPerHour = sim.enforcing(80, mA(1_500)),
+        )
+
+        sim.percent = 80 + OVERSHOOT_ALLOWANCE + 1
+        val outcome = sim.run(forMillis = PHASE_BUDGET_MILLIS, currentPerHour = 0, levelTracks = false)
+
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH)
+        outcome.progress.observedHoldPercent shouldBe 80 + OVERSHOOT_ALLOWANCE + 1
+    }
+
+    /** A charger fast enough to carry the control past the cap's band leaves only a cut from above. */
+    @Test
+    fun `a candidate control that ends above the cap's band does not cut from above`() {
+        val sim = candidateSim(startPercent = 72)
+
+        val outcome = sim.drive(forMillis = 60 * 60_000L, currentPerHour = { mA(3_000) })
+
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT)
+        (sim.percent > 80 + OVERSHOOT_ALLOWANCE) shouldBe true
+        sim.visited.contains(RunPhase.CUT_1) shouldBe false
+    }
+
+    @Test
+    fun `a candidate control that ends at an unreadable level does not cut`() {
+        val sim = candidateSim(startPercent = 60)
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.BASELINE && it.progress.anchored },
+            currentPerHour = { mA(1_500) },
+        )
+
+        sim.percent = -1
+        val outcome = sim.run(forMillis = 20 * 60_000L, currentPerHour = mA(1_500), levelTracks = false)
+
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT)
+    }
+
+    /** The resume legitimately carries the level past the cap's band; the second cut only has to stop. */
+    @Test
+    fun `a candidate's second cut from well above the cap still passes`() {
+        val sim = candidateSim(startPercent = 60)
+        val hardware = sim.enforcing(80, mA(1_500))
+        val model = { if (sim.progress.phase == RunPhase.RESUME) mA(2_000) else hardware() }
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.CUT_2 },
+            currentPerHour = model,
+        )
+        sim.progress.phase shouldBe RunPhase.CUT_2
+        (sim.percent >= 85) shouldBe true
+
+        val outcome = sim.drive(forMillis = PHASE_BUDGET_MILLIS + 60_000L, currentPerHour = model)
+
+        outcome.terminal shouldBe RunTerminal.Passed
+        outcome.progress.observedHoldPercent shouldBe 80
     }
 
     @Test

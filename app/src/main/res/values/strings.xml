@@ -350,6 +350,7 @@
     <string name="qualification_blocked_rule_active">One of your charge conditions is controlling the limit right now. The check would overwrite what that condition still owes you, so it can\'t run until the condition stops matching.</string>
     <string name="qualification_blocked_baseline_unreadable">Amply can\'t read your current charge setting, so it doesn\'t know what to put back afterwards. It won\'t guess.</string>
     <string name="qualification_blocked_battery_too_full">Your battery is nearly full. Up here it stops charging by itself, so the check couldn\'t tell that apart from a working limit. Use some battery first and come back.</string>
+    <string name="qualification_blocked_above_approach_start">This check has to watch your battery charge up to the limit, so it has to start at %1$d%% or below. Let it drop that far and come back.</string>
 
     <string name="qualification_running_title">Checking</string>
     <string name="qualification_phase_preflight">Getting ready to check the %1$d%% limit.</string>
@@ -387,6 +388,8 @@
     <string name="qualification_result_precondition_body">The check never got started. Nothing was recorded.</string>
     <string name="qualification_result_signal_too_coarse_body">Your phone reports how much charge is going in too rarely for this check. With updates that far apart, charging that never stopped and charging that stopped on command look the same, so Amply won\'t call it either way. Nothing was recorded.</string>
     <string name="qualification_result_plug_signal_lost_body">Your phone stopped reporting the charger as connected while Amply had the lower limit set. Some builds report it that way when the limit engages, and it looks the same if the cable slipped out. Amply can\'t tell those apart, so it can\'t finish the check. Make sure the cable is firmly connected and try again. If the check keeps ending here, this build hides the information it needs, and sending the result helps.</string>
+    <string name="qualification_result_approach_overshot_body">The battery was already past the limit, or its level couldn\'t be read, when the check went to set it, so it couldn\'t watch charging stop at the limit. Nothing was recorded. Try again from a lower battery level.</string>
+    <string name="qualification_result_no_approach_body">The battery never got close enough to the limit for the check to watch it stop there. That can mean the setting stops charging lower on this build, or a slow charger. Nothing was recorded. You can try again.</string>
     <string name="qualification_result_unplugged_body">The charger was disconnected, so there was nothing to measure. You can start again with the charger connected.</string>
     <string name="qualification_result_drift_body">The charge setting was changed while the check was running, so the result wouldn\'t mean anything.</string>
     <string name="qualification_result_write_failed_body">Amply couldn\'t change the charge setting.</string>

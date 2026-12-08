@@ -166,6 +166,24 @@ enum class InconclusiveReason {
      */
     @SerialName("PLUG_SIGNAL_LOST_AT_CUT")
     PLUG_SIGNAL_LOST_AT_CUT,
+
+    /**
+     * Candidate runs only: when the control ended, the level was already past the cap plus
+     * [QualificationProtocol.OVERSHOOT_ALLOWANCE], or unreadable. A cut from up there only shows that
+     * charging stops, not that it stops at the commanded value, which is what a guessed mapping has
+     * to prove.
+     */
+    @SerialName("APPROACH_OVERSHOT")
+    APPROACH_OVERSHOT,
+
+    /**
+     * Candidate runs only: within [QualificationProtocol.APPROACH_BUDGET_MILLIS] of the first cut the
+     * level never climbed to within [QualificationProtocol.OVERSHOOT_ALLOWANCE] of the cap. A device
+     * that stops lower may be holding at a different value, or charging too slowly; neither is
+     * evidence against the hardware.
+     */
+    @SerialName("NO_APPROACH")
+    NO_APPROACH,
 }
 
 /** Why a run stopped before it could measure anything. */
@@ -285,6 +303,15 @@ object QualificationProtocol {
 
     /** How far below the cap [RunShape.FIXED_CAP] wants the battery before it starts measuring. */
     const val FIXED_CAP_ENTRY_MARGIN = 2
+
+    /**
+     * How far below the cap a candidate run must start and positions the battery, so its first cut's
+     * hold is approached from below and lands on the commanded value rather than wherever it began.
+     */
+    const val CANDIDATE_APPROACH_MARGIN = 8
+
+    /** How long a candidate's first cut waits for the level to climb into the cap's tolerance band. */
+    const val APPROACH_BUDGET_MILLIS = 90 * 60 * 1000L
 
     /**
      * At or above this level a stopped battery is not evidence of anything: a full battery stops

@@ -105,17 +105,47 @@ class QualificationEligibilityTest {
         result.isCandidate shouldBe false
     }
 
+    private fun candidateAdapter() = FakeAdapter(
+        supportedPolicies = listOf(ChargePolicy.FixedLimit(80), ChargePolicy.Unrestricted),
+        mappingVerified = false,
+    )
+
     @Test
     fun `a candidate adapter's run is a candidate run`() {
-        val result = eligibility(
-            adapter = FakeAdapter(
-                supportedPolicies = listOf(ChargePolicy.FixedLimit(80), ChargePolicy.Unrestricted),
-                mappingVerified = false,
-            ),
-        )
+        val result = eligibility(adapter = candidateAdapter(), percent = 70)
 
         result.shouldBeInstanceOf<RunEligibility.Eligible>()
         result.isCandidate shouldBe true
+    }
+
+    /** A candidate's first hold has to be approached from below, so the run must start well under the cap. */
+    @Test
+    fun `a candidate run starts no higher than its approach margin below the cap`() {
+        eligibility(adapter = candidateAdapter(), percent = 73) shouldBe RunEligibility.Ineligible(
+            IneligibleReason.ABOVE_APPROACH_START,
+            maxStartPercent = 80 - QualificationProtocol.CANDIDATE_APPROACH_MARGIN,
+        )
+
+        val atMargin = eligibility(adapter = candidateAdapter(), percent = 72)
+        atMargin.shouldBeInstanceOf<RunEligibility.Eligible>()
+        atMargin.plan shouldBe RunPlan(RunShape.FIXED_CAP, 80, ChargePolicy.Unrestricted)
+    }
+
+    @Test
+    fun `a verified single-cap adapter keeps starting near its cap`() {
+        val result = eligibility(
+            adapter = FakeAdapter(supportedPolicies = listOf(ChargePolicy.FixedLimit(80), ChargePolicy.Unrestricted)),
+            percent = 79,
+        )
+
+        result.shouldBeInstanceOf<RunEligibility.Eligible>()
+        result.isCandidate shouldBe false
+    }
+
+    @Test
+    fun `a too-full candidate keeps the near-full reason`() {
+        eligibility(adapter = candidateAdapter(), percent = QualificationProtocol.NEAR_FULL_PERCENT) shouldBe
+            RunEligibility.Ineligible(IneligibleReason.BATTERY_TOO_FULL)
     }
 
     @Test
