@@ -822,6 +822,7 @@ internal fun QualificationRunRecord.toProgress() = QualificationProgress(
     impliedFullCapacity = impliedFullCapacity,
     candidate = candidate,
     observedHoldPercent = observedHoldPercent,
+    baseline = baseline,
 )
 
 /**
