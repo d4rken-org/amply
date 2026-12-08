@@ -214,7 +214,13 @@ private fun LazyListScope.precheckStep(state: QualificationUiState) {
             }
         }
 
-        is RunEligibility.Ineligible -> item { BodyText(stringResource(eligibility.reason.messageRes())) }
+        is RunEligibility.Ineligible -> item {
+            BodyText(
+                eligibility.maxStartPercent
+                    ?.let { stringResource(eligibility.reason.messageRes(), it) }
+                    ?: stringResource(eligibility.reason.messageRes()),
+            )
+        }
     }
 }
 
@@ -407,6 +413,7 @@ internal fun IneligibleReason.messageRes(): Int = when (this) {
     IneligibleReason.BATTERY_TOO_FULL -> R.string.qualification_blocked_battery_too_full
     IneligibleReason.RULE_ACTIVE -> R.string.qualification_blocked_rule_active
     IneligibleReason.BASELINE_UNREADABLE -> R.string.qualification_blocked_baseline_unreadable
+    IneligibleReason.ABOVE_APPROACH_START -> R.string.qualification_blocked_above_approach_start
 }
 
 internal fun RunTerminal?.titleRes(): Int = when (this) {
@@ -432,6 +439,8 @@ internal fun RunTerminal?.bodyRes(): Int = when (this) {
         InconclusiveReason.SIGNAL_TOO_COARSE -> R.string.qualification_result_signal_too_coarse_body
         InconclusiveReason.PRECONDITION_TIMEOUT -> R.string.qualification_result_precondition_body
         InconclusiveReason.PLUG_SIGNAL_LOST_AT_CUT -> R.string.qualification_result_plug_signal_lost_body
+        InconclusiveReason.APPROACH_OVERSHOT -> R.string.qualification_result_approach_overshot_body
+        InconclusiveReason.NO_APPROACH -> R.string.qualification_result_no_approach_body
     }
 
     is RunTerminal.Aborted -> when (reason) {

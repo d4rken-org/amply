@@ -2,7 +2,9 @@ package eu.darken.amply.charging.core.qualification
 
 import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
+import eu.darken.amply.charging.core.qualification.QualificationProtocol.APPROACH_BUDGET_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.BASELINE_WINDOW_MILLIS
+import eu.darken.amply.charging.core.qualification.QualificationProtocol.CANDIDATE_APPROACH_MARGIN
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.CHARGE_UP_BUDGET_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.CUT_RATE_DROP_FACTOR
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.FIXED_CAP_ENTRY_MARGIN
@@ -57,7 +59,8 @@ data class QualificationSample(
  *
  * Once anchored the window is never re-anchored mid-phase: a rate is only meaningful over a known
  * span, and re-anchoring on activity would reintroduce the "long enough without a big enough jump"
- * logic that made a slow charge look like a stopped one.
+ * logic that made a slow charge look like a stopped one. A candidate's first cut delays its one anchor
+ * further, until the level has climbed near the cap (see [QualificationRunEngine]'s `anchorOrWait`).
  */
 data class QualificationProgress(
     val shape: RunShape,
@@ -231,13 +234,28 @@ object QualificationRunEngine {
      * The anchor carries the readings as well as the time, so every rate divides charge that went in
      * *during* the window by the length of that window. Nothing else may happen on the anchoring tick:
      * no phase completes, refutes or times out before it, because there is nothing yet to measure.
+     *
+     * The one exception is a candidate's first cut, which also waits for a readable level no more than
+     * [OVERSHOOT_ALLOWANCE] below the cap: its hold has to be approached from below to say anything
+     * about the commanded value. That wait is bounded by [APPROACH_BUDGET_MILLIS] and ends
+     * [InconclusiveReason.NO_APPROACH], never a refutation.
      */
     private fun anchorOrWait(
         progress: QualificationProgress,
         sample: QualificationSample,
     ): QualificationOutcome {
         val eligible = progress.windowEligibleAt
-        if (eligible <= 0L || sample.nowMillis < eligible) return QualificationOutcome(progress)
+        val settled = eligible > 0L && sample.nowMillis >= eligible
+        val ready = settled && (!progress.awaitsApproach || reachedApproach(progress, sample))
+        if (!ready) {
+            if (progress.awaitsApproach && sample.nowMillis - progress.phaseStartedAt >= APPROACH_BUDGET_MILLIS) {
+                return QualificationOutcome(
+                    progress,
+                    terminal = RunTerminal.Inconclusive(InconclusiveReason.NO_APPROACH),
+                )
+            }
+            return QualificationOutcome(progress)
+        }
         return QualificationOutcome(
             progress.copy(
                 windowAnchoredAt = sample.nowMillis,
@@ -248,6 +266,12 @@ object QualificationRunEngine {
             ),
         )
     }
+
+    private val QualificationProgress.awaitsApproach: Boolean
+        get() = candidate && phase == RunPhase.CUT_1
+
+    private fun reachedApproach(progress: QualificationProgress, sample: QualificationSample): Boolean =
+        sample.percent in 0..100 && sample.percent >= progress.lowCap - OVERSHOOT_ALLOWANCE
 
     /** Count how often the device actually reports a *different* reading inside the current window. */
     private fun trackSignalChange(
@@ -296,12 +320,14 @@ object QualificationRunEngine {
     }
 
     /**
-     * Positioning only: charge up to just under the cap. Deliberately measures nothing — no rate, no
+     * Positioning only: charge up to just under the cap, or [CANDIDATE_APPROACH_MARGIN] under it on a
+     * candidate, whose control has to finish below the cap. Deliberately measures nothing — no rate, no
      * update count — because this window is bounded by a charger and a battery rather than by the
      * protocol, and anything averaged over it says nothing about the minutes the verdict rests on.
      */
     private fun chargeUp(progress: QualificationProgress, sample: QualificationSample): QualificationOutcome {
-        val nearCap = sample.percent in 0..100 && sample.percent >= progress.lowCap - FIXED_CAP_ENTRY_MARGIN
+        val margin = if (progress.candidate) CANDIDATE_APPROACH_MARGIN else FIXED_CAP_ENTRY_MARGIN
+        val nearCap = sample.percent in 0..100 && sample.percent >= progress.lowCap - margin
         if (nearCap) return enterPhase(progress, sample, RunPhase.BASELINE, progress.releasePolicy)
         if (sample.nowMillis - progress.windowAnchoredAt >= CHARGE_UP_BUDGET_MILLIS) {
             return QualificationOutcome(
@@ -341,6 +367,14 @@ object QualificationRunEngine {
                     terminal = RunTerminal.Inconclusive(InconclusiveReason.SIGNAL_TOO_COARSE),
                 )
             }
+            if (progress.candidate &&
+                (sample.percent !in 0..100 || sample.percent > progress.lowCap + OVERSHOOT_ALLOWANCE)
+            ) {
+                return QualificationOutcome(
+                    progress,
+                    terminal = RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT),
+                )
+            }
             val measured = progress.copy(baselineRatePerHour = rate)
             return enterPhase(measured, sample, RunPhase.CUT_1, ChargePolicy.FixedLimit(progress.lowCap))
         }
@@ -373,17 +407,20 @@ object QualificationRunEngine {
         val elapsed = sample.nowMillis - progress.windowAnchoredAt
         if (elapsed >= HOLD_CONFIRM_MILLIS) {
             val rate = ratePerHour(progress, sample)
-            if (rate != null && rate <= progress.baselineRatePerHour / CUT_RATE_DROP_FACTOR) {
-                if (progress.candidate &&
-                    progress.shape == RunShape.FIXED_CAP &&
-                    sample.percent in 0..100 &&
-                    kotlin.math.abs(sample.percent - progress.lowCap) > OVERSHOOT_ALLOWANCE
-                ) {
-                    return QualificationOutcome(
-                        progress.copy(observedHoldPercent = sample.percent),
-                        terminal = RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH),
-                    )
-                }
+            val held = rate != null && rate <= progress.baselineRatePerHour / CUT_RATE_DROP_FACTOR
+            // A candidate's first hold is the run's one measurement of *where* the device stops, so it
+            // counts only at a readable level, and that level must be the commanded one. The second
+            // cut comes from above after the resume and only has to stop.
+            val judgesLevel = progress.candidate && progress.phase == RunPhase.CUT_1
+            if (held && judgesLevel && sample.percent in 0..100 &&
+                kotlin.math.abs(sample.percent - progress.lowCap) > OVERSHOOT_ALLOWANCE
+            ) {
+                return QualificationOutcome(
+                    progress.copy(observedHoldPercent = sample.percent),
+                    terminal = RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH),
+                )
+            }
+            if (held && (!judgesLevel || sample.percent in 0..100)) {
                 val recorded = progress.copy(
                     observedHoldPercent = progress.observedHoldPercent
                         ?: sample.percent.takeIf { it in 0..100 },

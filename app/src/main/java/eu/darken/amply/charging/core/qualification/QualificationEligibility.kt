@@ -80,6 +80,14 @@ enum class IneligibleReason {
      * the cap works, so a hold proves nothing. See [QualificationProtocol.NEAR_FULL_PERCENT].
      */
     BATTERY_TOO_FULL,
+
+    /**
+     * A candidate run has to watch the battery climb into its cap, because a hold approached from
+     * below is the only thing that shows the guessed value means that cap. Above
+     * [QualificationProtocol.CANDIDATE_APPROACH_MARGIN] under the cap the control phase would already
+     * carry it past.
+     */
+    ABOVE_APPROACH_START,
 }
 
 /** The concrete caps a run will drive, resolved from the adapter and the current battery level. */
@@ -108,10 +116,14 @@ sealed interface RunEligibility {
      * the pre-check can name the number behind its own refusal instead of saying "too low". Only set
      * for [IneligibleReason.BATTERY_LEVEL] — for [IneligibleReason.BATTERY_TOO_FULL] the user has to
      * *discharge*, and a "needed" level would read as a target to charge towards.
+     *
+     * [maxStartPercent] is the highest level a run could start at, set only for
+     * [IneligibleReason.ABOVE_APPROACH_START], so the pre-check can say how far to let it drop.
      */
     data class Ineligible(
         val reason: IneligibleReason,
         val requiredPercent: Int? = null,
+        val maxStartPercent: Int? = null,
     ) : RunEligibility
 }
 
@@ -171,7 +183,14 @@ fun qualificationEligibility(
             IneligibleReason.BATTERY_LEVEL,
             requiredPercent = minimumStartPercent(caps, adapter.supportedPolicies),
         )
-    return RunEligibility.Eligible(adapter, plan, isCandidate = candidateMapping(adapter))
+    val candidate = candidateMapping(adapter)
+    if (candidate) {
+        val maxStart = plan.lowCap - QualificationProtocol.CANDIDATE_APPROACH_MARGIN
+        if (percent > maxStart) {
+            return RunEligibility.Ineligible(IneligibleReason.ABOVE_APPROACH_START, maxStartPercent = maxStart)
+        }
+    }
+    return RunEligibility.Eligible(adapter, plan, isCandidate = candidate)
 }
 
 /**
