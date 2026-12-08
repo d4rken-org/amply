@@ -156,6 +156,14 @@ interface ChargingAdapter {
     val enforcementEvidenceRequired: Boolean get() = false
 
     /**
+     * False when the value mapping itself is a guess (a candidate adapter for an unverified ROM
+     * generation): which written value means which policy is unproven until a guided qualification
+     * run passes on this build. Such an adapter must also set [enforcementEvidenceRequired], and gets
+     * no opt-in tier — only a pass enables control.
+     */
+    val mappingVerified: Boolean get() = true
+
+    /**
      * The maintainer fast path for [enforcementEvidenceRequired] adapters: a device physically
      * qualified against the protocol in the `device-qualification` skill, which needs no local
      * evidence. False everywhere else, including on adapters that require no evidence at all.

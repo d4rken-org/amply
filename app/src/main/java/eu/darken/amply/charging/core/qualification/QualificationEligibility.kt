@@ -171,19 +171,16 @@ fun qualificationEligibility(
             IneligibleReason.BATTERY_LEVEL,
             requiredPercent = minimumStartPercent(caps, adapter.supportedPolicies),
         )
-    return RunEligibility.Eligible(adapter, plan, isCandidate = candidateMapping())
+    return RunEligibility.Eligible(adapter, plan, isCandidate = candidateMapping(adapter))
 }
 
 /**
- * Whether the values a run would command are a guess rather than a verified mapping.
- *
- * Always false today: every adapter a run can reach drives values a maintainer verified on hardware,
- * and no path exists yet that offers a run on a *guessed* mapping (an unverified One UI generation,
- * say) — that candidate-selection path is deliberately a follow-up. It resolves here rather than at
- * the call site so that path has one place to change, and so the engine's cap-mismatch protection
- * cannot be re-answered by a literal wherever a run happens to be started.
+ * Whether the values a run would command are a guess rather than a verified mapping: true exactly
+ * for a candidate adapter ([ChargingAdapter.mappingVerified] false). It resolves here rather than at
+ * the call site so the engine's cap-mismatch protection cannot be re-answered by a literal wherever a
+ * run happens to be started.
  */
-private fun candidateMapping(): Boolean = false
+private fun candidateMapping(adapter: ChargingAdapter): Boolean = !adapter.mappingVerified
 
 private fun isRefuted(evidence: EnforcementEvidenceState): Boolean = when (evidence) {
     is EnforcementEvidenceState.Corrupt -> true
