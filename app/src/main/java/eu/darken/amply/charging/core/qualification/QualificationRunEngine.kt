@@ -92,6 +92,11 @@ data class QualificationProgress(
     val impliedFullCapacity: Long = 0L,
     val candidate: Boolean = false,
     val observedHoldPercent: Int? = null,
+    /**
+     * The policy the run owes the user back. Before the first write the configured state must still
+     * read as this; null skips that comparison.
+     */
+    val baseline: ChargePolicy? = null,
 ) {
     /**
      * When this phase's window becomes eligible to open: the acknowledged write plus the settle time.
@@ -135,6 +140,7 @@ object QualificationRunEngine {
         releasePolicy: ChargePolicy,
         nowMillis: Long,
         candidate: Boolean = false,
+        baseline: ChargePolicy? = null,
     ): QualificationProgress = QualificationProgress(
         shape = shape,
         phase = RunPhase.PREFLIGHT,
@@ -143,6 +149,7 @@ object QualificationRunEngine {
         lowCap = lowCap,
         releasePolicy = releasePolicy,
         candidate = candidate,
+        baseline = baseline,
     )
 
     fun evaluate(previous: QualificationProgress, sample: QualificationSample): QualificationOutcome {
@@ -214,18 +221,31 @@ object QualificationRunEngine {
 
     /**
      * The configured state disagrees with what the run commanded, i.e. the user changed it natively.
-     * Consulted only once the phase's write has been acknowledged *and* settled, and only for a
-     * *verified* observation — a merely last-requested or unreadable state proves nothing. Keying it
-     * on the acknowledgement rather than on [QualificationProgress.commandedAt] matters: a readback
-     * taken while the write is still in flight legitimately still reports the previous phase's policy,
-     * and aborting there ends the run on `CONFIGURATION_DRIFT`, which deliberately does not restore.
+     * Consulted only once the phase's write has been acknowledged *and* settled. Keying it on the
+     * acknowledgement rather than on [QualificationProgress.commandedAt] matters: a readback taken
+     * while the write is still in flight legitimately still reports the previous phase's policy, and
+     * aborting there ends the run on `CONFIGURATION_DRIFT`, which deliberately does not restore.
+     *
+     * Before the first write there is nothing in flight, so the readback is compared to the
+     * [QualificationProgress.baseline] the run captured instead.
      */
     private fun driftedAway(progress: QualificationProgress, sample: QualificationSample): Boolean {
+        if (progress.phase == RunPhase.PREFLIGHT) return disagrees(sample.configured, progress.baseline)
         val commanded = progress.commanded ?: return false
         val eligible = progress.windowEligibleAt
         if (eligible <= 0L || sample.nowMillis < eligible) return false
-        val verified = sample.configured as? ChargeObservation.Verified ?: return false
-        return verified.policy != commanded
+        return disagrees(sample.configured, commanded)
+    }
+
+    /**
+     * A verified other policy, or a value that was read but maps to nothing the adapter knows: a
+     * native mode the run cannot have written. A merely last-requested or unreadable state proves
+     * nothing, because a read error is not evidence that the user changed anything.
+     */
+    private fun disagrees(configured: ChargeObservation?, expected: ChargePolicy?): Boolean = when (configured) {
+        is ChargeObservation.Verified -> expected != null && configured.policy != expected
+        is ChargeObservation.Unknown -> configured.unrecognizedValue
+        else -> false
     }
 
     /**

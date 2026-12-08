@@ -15,6 +15,7 @@ import eu.darken.amply.charging.core.qualification.QualificationProtocol.PLUG_MA
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.PREFLIGHT_BUDGET_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.RUN_CEILING_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.WRITE_SETTLE_MILLIS
+import eu.darken.amply.common.ca.toCaString
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
@@ -26,6 +27,9 @@ class QualificationRunEngineTest {
 
     private val fullCapacity = 4_000_000L // µAh, a 4 Ah battery
     private val tickMillis = 30_000L
+
+    /** A native value that was read but maps to nothing the adapter knows. */
+    private val unrecognized = ChargeObservation.Unknown("unmapped native value".toCaString(), unrecognizedValue = true)
 
     /** Milliamp-hours per hour, i.e. an average current in mA, expressed in counter units. */
     private fun mA(value: Long) = value * 1_000L
@@ -904,6 +908,97 @@ class QualificationRunEngineTest {
 
         outcome.terminal shouldBe RunTerminal.Passed
         outcome.progress.observedHoldPercent shouldBe 80
+    }
+
+    /**
+     * A native change into a mode the adapter cannot decode is still the user's newer choice: the run
+     * must stop writing over it rather than ignore it.
+     */
+    @Test
+    fun `an unrecognized native value after the write settled is drift`() {
+        val sim = candidateSim(startPercent = 60)
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.RESUME },
+            currentPerHour = sim.enforcing(80, mA(1_500)),
+        )
+        sim.progress.phase shouldBe RunPhase.RESUME
+
+        val outcome = sim.run(
+            forMillis = PHASE_BUDGET_MILLIS,
+            currentPerHour = mA(1_500),
+            configured = unrecognized,
+        )
+
+        outcome.terminal shouldBe RunTerminal.Aborted(AbortReason.CONFIGURATION_DRIFT)
+        outcome.command shouldBe null
+        sim.progress.phase shouldBe RunPhase.RESUME
+        (sim.now >= sim.progress.windowEligibleAt) shouldBe true
+    }
+
+    @Test
+    fun `an unrecognized native value before the write settled is not judged yet`() {
+        val armed = atResume()
+
+        QualificationRunEngine.evaluate(
+            armed,
+            QualificationSample(armed.commandAckedAt + 1_000, true, 50, 2_000_000, unrecognized, false),
+        ).terminal shouldBe null
+    }
+
+    @Test
+    fun `an unreadable configured state is not treated as drift`() {
+        val armed = atResume()
+        val unreadable = ChargeObservation.Unknown("read failed".toCaString())
+
+        QualificationRunEngine.evaluate(
+            armed,
+            QualificationSample(armed.commandAckedAt + WRITE_SETTLE_MILLIS + 1, true, 50, 2_000_000, unreadable, false),
+        ).terminal shouldBe null
+    }
+
+    /** Before the first write the run has commanded nothing yet, so the readback must still be the baseline. */
+    @Test
+    fun `a native change before the first write aborts without writing`() {
+        val progress = QualificationRunEngine.start(
+            shape = RunShape.FIXED_CAP,
+            lowCap = 80,
+            releasePolicy = ChargePolicy.Unrestricted,
+            nowMillis = 0L,
+            candidate = true,
+            baseline = ChargePolicy.FixedLimit(80),
+        )
+        fun preflight(configured: ChargeObservation?) = QualificationRunEngine.evaluate(
+            progress,
+            QualificationSample(60_000L, true, 60, 2_400_000, configured, false),
+        )
+
+        listOf(
+            ChargeObservation.Verified(ChargePolicy.Unrestricted, BackendKind.SHIZUKU),
+            unrecognized,
+        ).forEach { changed ->
+            val outcome = preflight(changed)
+            outcome.terminal shouldBe RunTerminal.Aborted(AbortReason.CONFIGURATION_DRIFT)
+            outcome.command shouldBe null
+        }
+
+        listOf(
+            ChargeObservation.Verified(ChargePolicy.FixedLimit(80), BackendKind.SHIZUKU),
+            ChargeObservation.Unknown("read failed".toCaString()),
+            ChargeObservation.LastRequested(ChargePolicy.Unrestricted),
+            null,
+        ).forEach { unchanged ->
+            val outcome = preflight(unchanged)
+            outcome.terminal shouldBe null
+            outcome.command shouldBe RunCommand.Apply(ChargePolicy.Unrestricted)
+        }
+    }
+
+    @Test
+    fun `a persisted run hands its baseline to the engine`() {
+        val record = QualificationRunRecord(baseline = ChargePolicy.FixedLimit(85))
+
+        record.toProgress().baseline shouldBe ChargePolicy.FixedLimit(85)
     }
 
     @Test
