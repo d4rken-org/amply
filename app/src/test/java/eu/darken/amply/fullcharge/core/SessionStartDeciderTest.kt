@@ -32,7 +32,22 @@ class SessionStartDeciderTest {
         default: ChargePolicy = ChargePolicy.FixedLimit(80),
         lastRequested: ChargePolicy? = null,
         currentUnrecognized: Boolean = false,
-    ) = SessionStartDecider.decide(current, lastRequested, override, stored, supported, default, currentUnrecognized)
+        requireVerifiedBaseline: Boolean = false,
+    ) = SessionStartDecider.decide(
+        current,
+        lastRequested,
+        override,
+        stored,
+        supported,
+        default,
+        currentUnrecognized,
+        requireVerifiedBaseline,
+    )
+
+    private val candidatePolicies = listOf(
+        ChargePolicy.FixedLimit(80),
+        ChargePolicy.Unrestricted,
+    )
 
     @Test
     fun `protective policy starts a session restoring exactly it`() {
@@ -121,5 +136,55 @@ class SessionStartDeciderTest {
             supported = samsungLegacyPolicies,
             default = ChargePolicy.FixedLimit(85),
         ) shouldBe SessionStartDecision.Start(ChargePolicy.FixedLimit(85))
+    }
+
+    @Test
+    fun `a candidate without a verified current policy refuses instead of falling back`() {
+        decide(
+            current = null,
+            lastRequested = ChargePolicy.FixedLimit(80),
+            stored = ChargePolicy.FixedLimit(80),
+            supported = candidatePolicies,
+            requireVerifiedBaseline = true,
+        ) shouldBe SessionStartDecision.UnverifiedCurrentState
+        decide(
+            current = null,
+            supported = candidatePolicies,
+            requireVerifiedBaseline = true,
+        ) shouldBe SessionStartDecision.UnverifiedCurrentState
+    }
+
+    @Test
+    fun `a candidate with a verified current policy decides as before`() {
+        decide(
+            current = ChargePolicy.FixedLimit(80),
+            supported = candidatePolicies,
+            requireVerifiedBaseline = true,
+        ) shouldBe SessionStartDecision.Start(ChargePolicy.FixedLimit(80))
+        decide(
+            current = ChargePolicy.Unrestricted,
+            supported = candidatePolicies,
+            requireVerifiedBaseline = true,
+        ) shouldBe SessionStartDecision.AlreadyChargesFull
+    }
+
+    @Test
+    fun `an unrecognized current state still wins over the missing baseline`() {
+        decide(
+            current = null,
+            supported = candidatePolicies,
+            currentUnrecognized = true,
+            requireVerifiedBaseline = true,
+        ) shouldBe SessionStartDecision.UnrecognizedCurrentState
+    }
+
+    @Test
+    fun `without the requirement an unverified current still falls back`() {
+        decide(
+            current = null,
+            lastRequested = ChargePolicy.FixedLimit(80),
+            supported = candidatePolicies,
+            requireVerifiedBaseline = false,
+        ) shouldBe SessionStartDecision.Start(ChargePolicy.FixedLimit(80))
     }
 }
