@@ -15,6 +15,13 @@ sealed interface SessionStartDecision {
      */
     data object UnrecognizedCurrentState : SessionStartDecision
 
+    /**
+     * The current policy could not be verified on an adapter whose value mapping is a guess. Every
+     * fallback restore target (last request, stored protective, adapter default) would be a policy
+     * the candidate mapping has not proven it can put back, so refuse rather than guess.
+     */
+    data object UnverifiedCurrentState : SessionStartDecision
+
     data class Start(val restorePolicy: ChargePolicy) : SessionStartDecision
 }
 
@@ -27,6 +34,9 @@ object SessionStartDecider {
      * must be applicable later: a policy the active adapter cannot apply (e.g. a Pixel 80% limit
      * carried onto a legacy Samsung that only supports 85%) falls through to the adapter's own default,
      * and a full-reaching policy is never persisted as the "protective" restore target.
+     *
+     * [requireVerifiedBaseline] (candidate adapters) removes those fallbacks: without a
+     * [verifiedCurrent] the decision is [SessionStartDecision.UnverifiedCurrentState].
      */
     fun decide(
         verifiedCurrent: ChargePolicy?,
@@ -36,8 +46,10 @@ object SessionStartDecider {
         supportedPolicies: List<ChargePolicy>,
         defaultProtective: ChargePolicy,
         currentUnrecognized: Boolean = false,
+        requireVerifiedBaseline: Boolean = false,
     ): SessionStartDecision {
         if (currentUnrecognized) return SessionStartDecision.UnrecognizedCurrentState
+        if (requireVerifiedBaseline && verifiedCurrent == null) return SessionStartDecision.UnverifiedCurrentState
         if (verifiedCurrent != null &&
             (verifiedCurrent == overridePolicy || verifiedCurrent.allowsFullCharge)
         ) {

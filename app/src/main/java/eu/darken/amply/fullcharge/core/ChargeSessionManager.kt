@@ -79,6 +79,7 @@ class ChargeSessionManager @Inject constructor(
             supportedPolicies = adapter?.supportedPolicies.orEmpty(),
             defaultProtective = adapter?.defaultProtectivePolicy ?: ChargePolicy.FixedLimit(80),
             currentUnrecognized = syncRead is ChargeObservation.Unknown && syncRead.unrecognizedValue,
+            requireVerifiedBaseline = adapter?.mappingVerified == false,
         )
         if (decision is SessionStartDecision.AlreadyChargesFull) {
             return@withLock ApplyResult(
@@ -92,6 +93,13 @@ class ChargeSessionManager @Inject constructor(
                 success = false,
                 observation = repository.state.value.observation,
                 message = "The current OEM charging mode is not recognized; refusing to overwrite it",
+            )
+        }
+        if (decision is SessionStartDecision.UnverifiedCurrentState) {
+            return@withLock ApplyResult(
+                success = false,
+                observation = repository.state.value.observation,
+                message = "The current charging mode could not be verified; refusing to start without a known baseline",
             )
         }
         val restorePolicy = restoreOverride ?: (decision as SessionStartDecision.Start).restorePolicy
