@@ -8,7 +8,6 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import org.junit.jupiter.api.Test
-import java.net.URLDecoder
 
 class DeviceSupportReporterTest {
 
@@ -179,41 +178,7 @@ class DeviceSupportReporterTest {
     }
 
     @Test
-    fun `issue url targets the repo, omits labels, and round-trips title and body`() {
-        val r = report(manufacturer = "Föö", model = "A&B #1 100%+x")
-        val url = issueUrl(r)
-
-        url shouldStartWith "https://github.com/d4rken-org/amply/issues/new?title="
-        url shouldContain "&body="
-        url shouldNotContain "labels="
-
-        val titlePart = url.substringAfter("?title=").substringBefore("&body=")
-        val bodyPart = url.substringAfter("&body=")
-        URLDecoder.decode(titlePart, Charsets.UTF_8.name()) shouldBe issueTitle(r)
-        URLDecoder.decode(bodyPart, Charsets.UTF_8.name()) shouldBe issueBody(r)
-    }
-
-    @Test
-    fun `body fences the report so special characters cannot break markdown`() {
-        val r = report(model = "A&B #1")
-        val decodedBody = URLDecoder.decode(
-            issueUrl(r).substringAfter("&body="),
-            Charsets.UTF_8.name(),
-        )
-        decodedBody shouldContain "```"
-        decodedBody shouldContain formatReport(r)
-    }
-
-    @Test
     fun `empty model still yields a clean title`() {
-        issueTitle(report(manufacturer = "Nothing", model = "")) shouldBe "[Device support] Nothing"
-    }
-
-    @Test
-    fun `newlines in values survive encoding without breaking the query`() {
-        // A CR/LF that slipped past sanitization must still encode to a single query value.
-        val url = issueUrl(report(model = "bad\nmodel"))
-        url shouldNotContain "\n"
-        url.count { it == '?' } shouldBe 1
+        reportTitle(report(manufacturer = "Nothing", model = "")) shouldBe "[Device support] Nothing"
     }
 }

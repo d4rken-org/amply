@@ -342,7 +342,10 @@ power-disconnect broadcasts. Consequences to respect:
 ## Diagnostics
 
 The Settings → Diagnostics workflow (Shizuku-only) captures before/after setting differences. Reports **redact common
-identifiers** and include only setting differences — never widen what a diagnostic report emits.
+identifiers**: changed settings outside the known charging keys stay withheld unless the user includes them, and
+the full report is shown before it leaves the device. Besides setting differences, a report carries only device and
+build identity (including the `Build.DEVICE` codename), app and capture metadata, and the contributor's own notes.
+Never widen what a diagnostic report emits beyond that.
 
 ## Qualifying a new device / OEM
 

@@ -79,9 +79,6 @@ class DashboardInterruptionCardTest {
                 onCopyAdb = {},
                 onCopyWebUsbLink = {},
                 onOpenContribution = {},
-                onPrepareSupportReport = {},
-                onCopySupportReport = {},
-                onOpenSupportIssue = {},
                 onEmailSupport = {},
                 onHelp = {},
             )

@@ -43,8 +43,7 @@ diagnostics-only.
 
 `charging/core/qualification/` lets a user run the cut → resume → cut challenge on their own device. A pass
 records `EnforcementStatus.SELF_QUALIFIED`, which enables control **for that user, on that exact build**, and
-produces a report (`qualification_schema=1`) carrying `Build.DEVICE` — the codename an allowlist entry needs and
-the field the contribution wizard omits.
+produces a report (`qualification_schema=1`) carrying `Build.DEVICE`, the codename an allowlist entry needs.
 
 **A self-qualified pass never becomes a "Verified devices" row on its own, and never writes into a
 `QUALIFIED_CODENAMES` allowlist.** It is one run, on one unit, usually unattended, with no wireless leg, no
@@ -612,11 +611,8 @@ only after adding a row here. Detailed run narratives live in each adapter's lan
       underneath), and `ChargePolicy` cannot express a bypass-only state. Not a candidate for the write allowlist.
     - `rom_version=magicos 10.0.0.193` in the report is **free text typed by the contributor**, not a detector
       output; `one_ui_version=none` / `hyperos_version=none` are the real detectors correctly returning null.
-      Note also that contribution reports carry **no codename field** (unlike the direct device-support report),
-      so an allowlist entry can only come from the fingerprint or a follow-up. Asked the contributor to run the
-      "Just send device info" action on the unsupported-device card (`DeviceSupportReporter` emits `device=`
-      from `Build.DEVICE`, plus `brand`/`product` and the tri-state key probes; no Shizuku needed) rather than
-      another wizard pass, which would omit the codename again.
+      Contribution reports at schema 2 carried **no codename field**, so an allowlist entry could only come from
+      the fingerprint or a follow-up; schema 3 adds `device=` (`Build.DEVICE`).
     - **Three app defects this device exposed (2026-08-17), two of them not HONOR-specific.**
         - **`FIXED`: "Open battery settings" landed on Battery Saver on every unmapped device.**
           `ChargingRepository.nativeSettingsIntent()` returned null for `adapter == null` and its only caller
@@ -628,15 +624,9 @@ only after adding a row here. Detailed run narratives live in each adapter's lan
           repository fall back to `OemChargingShortcuts.genericBatterySettings`, with the chain extracted so the
           lab adapters and the null path share one implementation. **Not confirmed to change what this contributor
           sees**: whether `POWER_USAGE_SUMMARY` resolves on MagicOS 10 is still unverified.
-        - **OPEN (deferred, deliberate): "Just send device info" cannot appear on an unrecognized ROM.**
-          `UnsupportedDeviceCard.kt` gates it on `hasSupportLead` (`ChargingRepository.kt`), a ten-way disjunction
-          of known-ROM markers, every one of which is structurally false for HONOR. Shipped in `v0.3.2-beta0`
-          (`bc55ceb`, PR #44) with a pinning test, so this contributor's build could never have shown it. The gate
-          is defensible (it exists to avoid dead-end reports) but perverse here: the less Amply recognizes a
-          device, the less it lets the user report it — and the report being withheld is the only one carrying
-          `Build.DEVICE`, which is exactly what an allowlist entry needs. This contributor hand-dumped properties
-          because of it. Held rather than changed: reversing a deliberate decision on one data point is thin, and
-          the Shizuku wizard path was still open to them. Revisit if another unknown-ROM contributor hits it.
+        - **MOOT: "Just send device info" could not appear on an unrecognized ROM.** The action itself was removed
+          (2026-12-08): 51 metadata-only GitHub reports produced no adapter and almost no follow-up replies. The
+          wizard report now carries the codename this contributor had to hand-dump.
         - **CONFIRMED and FIXED: the ROM reports battery telemetry in milli-units.** Symptom was charge power
           rendering `0.0 W` / `4 mA` while charging. Both figures come from one field,
           `BATTERY_PROPERTY_CURRENT_NOW`: a ROM reporting mA where Android documents µA turns a real 4 A into the

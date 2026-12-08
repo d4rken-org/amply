@@ -2,7 +2,6 @@ package eu.darken.amply.main.ui.dashboard
 
 import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
@@ -43,7 +42,6 @@ import eu.darken.amply.fullcharge.core.InterruptionEvent
 import eu.darken.amply.fullcharge.core.InterruptionStore
 import eu.darken.amply.fullcharge.core.ServiceDispatch
 import eu.darken.amply.fullcharge.core.resolveQuickActionPolicies
-import eu.darken.amply.main.core.DeviceSupportReport
 import eu.darken.amply.main.core.DeviceSupportReporter
 import eu.darken.amply.main.core.OnboardingSettings
 import eu.darken.amply.main.core.QuickAccessState
@@ -51,8 +49,7 @@ import eu.darken.amply.main.core.QuickAccessStore
 import eu.darken.amply.main.ui.tile.ChargeTileService
 import eu.darken.amply.main.ui.widget.AmplyWidgetReceiver
 import eu.darken.amply.main.core.formatReport
-import eu.darken.amply.main.core.issueTitle
-import eu.darken.amply.main.core.issueUrl
+import eu.darken.amply.main.core.reportTitle
 import eu.darken.amply.alarm.core.ChargeAlarmConfig
 import eu.darken.amply.alarm.core.ChargeAlarmNotifications
 import eu.darken.amply.alarm.core.ChargeAlarmStore
@@ -110,7 +107,6 @@ data class DashboardUiState(
      */
     val notificationActionPolicies: List<ChargePolicy> = emptyList(),
     val notificationActionSelection: List<String> = emptyList(),
-    val deviceReport: DeviceSupportReport? = null,
     val quickAccess: QuickAccessState = QuickAccessState(),
     /** True once the initial widget-presence check has completed; the promo card hides until then. */
     val quickAccessChecked: Boolean = false,
@@ -189,7 +185,6 @@ class DashboardViewModel @Inject constructor(
     private val ruleApplier: RuleApplier,
     private val watchers: Set<@JvmSuppressWildcards ChargeMonitorWatcher>,
 ) : ViewModel() {
-    private val deviceReport = MutableStateFlow<DeviceSupportReport?>(null)
     private val quickAccessChecked = MutableStateFlow(false)
     private val tileRequestPending = MutableStateFlow(false)
     private val notificationsBlocked = MutableStateFlow(false)
@@ -282,8 +277,7 @@ class DashboardViewModel @Inject constructor(
             fullChargeStore.session,
             onboardingSettings.isComplete.flow,
             gestureFlags,
-            deviceReport,
-        ) { charging, session, onboardingComplete, gesture, report ->
+        ) { charging, session, onboardingComplete, gesture ->
             // Only a resolved adapter states what this device can do; before that the permissive
             // capability defaults would offer a pick the resolved adapter may forbid.
             val defaultProtective = charging.defaultProtectivePolicy
@@ -304,7 +298,6 @@ class DashboardViewModel @Inject constructor(
                 } else {
                     emptyList()
                 },
-                deviceReport = report,
             )
         },
         quickAccessStore.state.flow,
@@ -795,47 +788,13 @@ class DashboardViewModel @Inject constructor(
         Toast.makeText(context, context.getString(R.string.dashboard_weblink_copied), Toast.LENGTH_SHORT).show()
     }
 
-    /** Build the device-support report so the confirmation dialog can preview exactly what will be shared. */
-    fun prepareDeviceSupportReport() = viewModelScope.launch {
-        // Clear first so the dialog shows a loading placeholder and its Copy/Open buttons stay
-        // disabled until this specific snapshot is ready — copy/open then reuse this exact value.
-        deviceReport.value = null
-        deviceReport.value = deviceSupportReporter.collect()
-    }
-
-    fun copyDeviceSupportReport() {
-        val report = deviceReport.value ?: return
-        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(
-            ClipData.newPlainText("Amply device report", formatReport(report)),
-        )
-        Toast.makeText(context, context.getString(R.string.setup_unsupported_report_copied), Toast.LENGTH_SHORT).show()
-    }
-
-    fun openDeviceSupportIssue() {
-        val report = deviceReport.value ?: return
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(issueUrl(report)))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(intent) }.onFailure {
-            when (it) {
-                is ActivityNotFoundException -> Toast.makeText(
-                    context,
-                    context.getString(R.string.setup_unsupported_no_browser),
-                    Toast.LENGTH_LONG,
-                ).show()
-                else -> log(TAG, Logging.Priority.WARN) { "Could not open issue URL: ${it.message}" }
-            }
-        }
-    }
-
     /**
-     * Lower-barrier alternative to GitHub: open the user's mail app with a short friendly message and
-     * the device report attached as a .txt. If the attachment can't be created, the report is inlined
-     * into the body instead, so the email always carries the details the copy promises.
+     * Open the user's mail app with a short friendly message and the device report attached as a .txt. If the
+     * attachment can't be created, the report is inlined into the body instead, so the email always carries the
+     * details the copy promises.
      */
     fun emailDeviceSupport() = viewModelScope.launch {
-        // Always re-collect rather than reusing the cached snapshot: a report gathered before Shizuku was granted
-        // carries lineage_cc_provider=unknown, and silently emailing that stale answer defeats the probe.
-        val report = deviceSupportReporter.collect().also { deviceReport.value = it }
+        val report = deviceSupportReporter.collect()
         val attachment = runCatching {
             withContext(Dispatchers.IO) {
                 val dir = File(context.cacheDir, "support").apply { mkdirs() }
@@ -856,7 +815,7 @@ class DashboardViewModel @Inject constructor(
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_EMAIL, arrayOf("support@darken.eu"))
-            putExtra(Intent.EXTRA_SUBJECT, issueTitle(report))
+            putExtra(Intent.EXTRA_SUBJECT, reportTitle(report))
             putExtra(Intent.EXTRA_TEXT, body)
             attachment?.let { putExtra(Intent.EXTRA_STREAM, it) }
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)

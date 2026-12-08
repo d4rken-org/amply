@@ -7,8 +7,11 @@ import eu.darken.amply.main.core.DeviceSupportReporter
 import eu.darken.amply.main.core.sanitizeReportValue
 import java.net.URLEncoder
 
-/** 2: added `scanned_namespaces`, `captured_mode_count`, `changed_rows`, and a distinct empty-matrix wording. */
-internal const val CONTRIBUTION_SCHEMA = 2
+/**
+ * 2: added `scanned_namespaces`, `captured_mode_count`, `changed_rows`, and a distinct empty-matrix wording.
+ * 3: added `device` (the `Build.DEVICE` codename) for codename-gated adapters.
+ */
+internal const val CONTRIBUTION_SCHEMA = 3
 
 /** Conservative cap for a GitHub issue prefill URL; browsers/GitHub start truncating well above this. */
 internal const val MAX_ISSUE_URL_BYTES = 6_000
@@ -60,6 +63,7 @@ internal fun buildReviewedReport(
         appVersion = sanitizeReportValue(appVersion),
         manufacturer = sanitizeReportValue(device.manufacturer),
         model = sanitizeReportValue(device.model),
+        device = sanitizeReportValue(device.codename),
         fingerprint = sanitizeReportValue(device.fingerprint, MAX_FINGERPRINT),
         sdkInt = device.sdk,
         oneUiVersion = device.oneUiVersion,
@@ -90,6 +94,7 @@ internal fun formatContributionReport(report: ReviewedContributionReport): Strin
     appendLine("app_version=${report.appVersion}")
     appendLine("manufacturer=${report.manufacturer}")
     appendLine("model=${report.model}")
+    appendLine("device=${report.device.ifBlank { "unknown" }}")
     appendLine("android_sdk=${report.sdkInt}")
     appendLine("fingerprint=${report.fingerprint}")
     appendLine("one_ui_version=${report.oneUiVersion ?: "none"}")

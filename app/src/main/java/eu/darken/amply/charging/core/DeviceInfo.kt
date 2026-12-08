@@ -34,8 +34,6 @@ data class DeviceInfo(
      */
     val hasProtectBattery: Boolean get() = protectBatteryProbe.isPresent
 
-    /** Whether a `battery_charge_limit` key was read back. Diagnostic only — see the probe site below. */
-    val hasBatteryChargeLimit: Boolean get() = batteryChargeLimitProbe.isPresent
     /**
      * Whether this is a LineageOS build. [lineageOsVersion] alone must never gate this: every
      * `ro.lineage.*` property lives in the SELinux context `custom_version_prop`, which
@@ -51,7 +49,7 @@ data class DeviceInfo(
      * marker at all — `getprop` on a real device contains no "graphene" and the fingerprint is
      * stock-Google-shaped (verified on Pixel 9 Pro XL, build 2026080501) — so identity comes from
      * the OS's own core `app.grapheneos.*` system packages, resolved via PackageManager with
-     * matching `<queries>` entries. Deliberately NOT OR-ed with [hasBatteryChargeLimit]: this
+     * matching `<queries>` entries. Detection deliberately ignores [batteryChargeLimitProbe]: this
      * adapter is registered ahead of the live Pixel adapter, and a future stock Pixel shipping a
      * same-named key must not be swallowed as "GrapheneOS".
      */

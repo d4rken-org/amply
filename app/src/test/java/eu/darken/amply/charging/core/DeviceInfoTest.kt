@@ -55,7 +55,6 @@ class DeviceInfoTest {
     fun `detection probes fail closed without a context`() {
         val info = DeviceInfo.current(context = null)
         info.hasGrapheneOsPackages shouldBe false
-        info.hasBatteryChargeLimit shouldBe false
         info.batteryChargeLimitProbe shouldBe SettingProbe.ABSENT
         info.protectBatteryProbe shouldBe SettingProbe.ABSENT
     }
