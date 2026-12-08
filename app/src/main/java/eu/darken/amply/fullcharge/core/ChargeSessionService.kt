@@ -118,7 +118,7 @@ class ChargeSessionService : Service() {
                     // the configuration is synchronously readable, a readback still matching the
                     // override is that noise; without readback (Pixel) cancel as before.
                     if (fullChargeStore.currentSession() != null) {
-                        val overridePolicy = repository.currentAdapter()?.sessionOverridePolicy
+                        val overridePolicy = sessionAdapter()?.sessionOverridePolicy
                             ?: ChargePolicy.Unrestricted
                         // Holding the dispatch lock across the readback is bounded by the same
                         // backend a restore would need anyway (worst case one cold Shizuku bind on
@@ -1013,7 +1013,7 @@ class ChargeSessionService : Service() {
         }
 
         override fun hardwareObservation(snapshot: BatterySnapshot) =
-            capabilityAdapter()?.decodeHardware(snapshot.chargingState, snapshot.plugged)
+            sessionAdapter()?.decodeHardware(snapshot.chargingState, snapshot.plugged)
 
         override suspend fun settingsObservation() = repository.syncReadback()
 
@@ -1203,6 +1203,14 @@ class ChargeSessionService : Service() {
             qualification = QualificationEvidenceState.Loading,
         ).adapter
 
+    /**
+     * The adapter a running session or an owed restore acts on: its observed settings, override
+     * policy, plug latching and the hardware decode that verifies the restore. Candidates resolve here
+     * whatever the build flag says, so a session a candidate started before an update to a build
+     * without candidates is still watched and restored correctly. Never used to arm anything new.
+     */
+    private fun sessionAdapter(): ChargingAdapter? = adapterRegistry.selectForRestore().adapter
+
     // An adapter with no reachable arming basis would run the monitor forever without ever arming,
     // so it must not run at all. NONE covers both reasons: nothing to lift (Adaptive-only) and a
     // write that cannot land in time (policyLatchesAtPlug).
@@ -1213,7 +1221,7 @@ class ChargeSessionService : Service() {
     // per-tick selection is deliberately avoided in the session branch (see the note in
     // evaluateBattery about DeviceInfo.current()'s cost under the dispatch lock).
     private val policyLatchesAtPlug by lazy {
-        capabilityAdapter()?.policyLatchesAtPlug == true
+        sessionAdapter()?.policyLatchesAtPlug == true
     }
 
     private fun stopMonitoring() {
@@ -1262,7 +1270,7 @@ class ChargeSessionService : Service() {
 
     private fun registerSettingObserver() {
         if (settingObserverRegistered) return
-        val uris = capabilityAdapter()?.observedSettingUris.orEmpty()
+        val uris = sessionAdapter()?.observedSettingUris.orEmpty()
         if (uris.isEmpty()) return
         uris.forEach { contentResolver.registerContentObserver(it, false, settingObserver) }
         settingObserverRegistered = true

@@ -143,6 +143,7 @@ class ChargingRepositoryPostWriteTest {
                 onePlusLab = OnePlusLabAdapter(),
                 nothing = NothingChargingAdapter(),
                 lenovo = LenovoChargingAdapter(),
+                candidatesEnabled = false,
             ),
             accessResolver = AccessResolver(
                 direct = DirectSettingsBackend(appContext),

@@ -57,6 +57,7 @@ class DeviceInfoNothingDetectionTest {
             onePlusLab = OnePlusLabAdapter(),
             nothing = NothingChargingAdapter(),
             lenovo = LenovoChargingAdapter(),
+            candidatesEnabled = false,
         )
     }
 

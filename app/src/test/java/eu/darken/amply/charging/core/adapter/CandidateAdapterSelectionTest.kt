@@ -21,8 +21,8 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 /**
- * Candidate adapters ([ChargingAdapter.mappingVerified] false) against the enforcement gate, with
- * fakes: the registry's constructor takes concrete adapter classes only.
+ * Candidate adapters ([ChargingAdapter.mappingVerified] false) against the enforcement gate and the
+ * flag-gated match, with fakes: the registry's constructor takes concrete adapter classes only.
  */
 class CandidateAdapterSelectionTest {
 
@@ -55,6 +55,12 @@ class CandidateAdapterSelectionTest {
 
     private val candidate = FakeAdapter(id = "candidate", mappingVerified = false)
     private val verified = FakeAdapter(id = "verified")
+    private val lab = FakeAdapter(
+        id = "lab",
+        enforcementEvidenceRequired = false,
+        supportedPolicies = emptyList(),
+        controlEnabled = false,
+    )
 
     private fun resolve(
         adapter: ChargingAdapter,
@@ -131,5 +137,44 @@ class CandidateAdapterSelectionTest {
 
         support.enforcement shouldBe EnforcementStatus.UNVERIFIED
         support.controlEnabled shouldBe true
+    }
+
+    private fun match(
+        vararg adapters: ChargingAdapter,
+        candidatesEnabled: Boolean,
+        owedRestore: Boolean = false,
+    ) = matchAdapter(adapters.toList(), device, candidatesEnabled, owedRestore)?.first
+
+    @Test
+    fun `with candidates enabled a candidate ahead of the lab adapter is selected`() {
+        match(candidate, lab, candidatesEnabled = true) shouldBe candidate
+    }
+
+    @Test
+    fun `with candidates disabled the candidate is skipped and the lab adapter matches`() {
+        match(candidate, lab, candidatesEnabled = false) shouldBe lab
+    }
+
+    @Test
+    fun `an owed restore matches the candidate whatever the build flag says`() {
+        match(candidate, lab, candidatesEnabled = false, owedRestore = true) shouldBe candidate
+        match(candidate, lab, candidatesEnabled = true, owedRestore = true) shouldBe candidate
+    }
+
+    @Test
+    fun `verified adapters are never skipped`() {
+        match(verified, lab, candidatesEnabled = false) shouldBe verified
+    }
+
+    @Test
+    fun `a candidate whose probe does not match falls through even when enabled`() {
+        val unmatched = FakeAdapter(id = "candidate", mappingVerified = false, matches = false)
+
+        match(unmatched, lab, candidatesEnabled = true) shouldBe lab
+    }
+
+    @Test
+    fun `no match at all yields null`() {
+        match(candidate, candidatesEnabled = false) shouldBe null
     }
 }
