@@ -32,6 +32,8 @@ class ContributionEligibilityTest {
         pixel = PixelChargingAdapter(),
         samsungModern = SamsungModernChargingAdapter(),
         samsungLegacy = SamsungLegacyChargingAdapter(),
+        samsungOneUi9Candidate = SamsungOneUi9CandidateAdapter(),
+        samsungOneUi67Candidate = SamsungOneUi67CandidateAdapter(),
         samsungLab = SamsungLabAdapter(),
         xiaomi = XiaomiChargingAdapter(),
         xiaomiHyperOs3 = XiaomiHyperOs3ChargingAdapter(),

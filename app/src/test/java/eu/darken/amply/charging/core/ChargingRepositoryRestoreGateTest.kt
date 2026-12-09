@@ -26,6 +26,8 @@ import eu.darken.amply.charging.core.adapter.PixelChargingAdapter
 import eu.darken.amply.charging.core.adapter.SamsungLabAdapter
 import eu.darken.amply.charging.core.adapter.SamsungLegacyChargingAdapter
 import eu.darken.amply.charging.core.adapter.SamsungModernChargingAdapter
+import eu.darken.amply.charging.core.adapter.SamsungOneUi67CandidateAdapter
+import eu.darken.amply.charging.core.adapter.SamsungOneUi9CandidateAdapter
 import eu.darken.amply.charging.core.adapter.XiaomiChargingAdapter
 import eu.darken.amply.charging.core.adapter.XiaomiHyperOs3ChargingAdapter
 import eu.darken.amply.charging.core.adapter.XiaomiLabAdapter
@@ -128,6 +130,8 @@ class ChargingRepositoryRestoreGateTest {
                 pixel = PixelChargingAdapter(),
                 samsungModern = SamsungModernChargingAdapter(),
                 samsungLegacy = SamsungLegacyChargingAdapter(),
+                samsungOneUi9Candidate = SamsungOneUi9CandidateAdapter(),
+                samsungOneUi67Candidate = SamsungOneUi67CandidateAdapter(),
                 samsungLab = SamsungLabAdapter(),
                 xiaomi = XiaomiChargingAdapter(),
                 xiaomiHyperOs3 = XiaomiHyperOs3ChargingAdapter(),

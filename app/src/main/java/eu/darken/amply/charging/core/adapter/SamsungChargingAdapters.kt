@@ -15,8 +15,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Samsung One UI battery protection via world-readable `global` settings. Value mapping was
- * verified on-device: writes apply synchronously and the
+ * Samsung One UI battery protection via world-readable `global` settings. The live generations' value
+ * mappings were verified on-device: writes apply synchronously and the
  * Settings UI reflects external changes immediately; only writes need WSS, reads are unprivileged.
  *
  * The keys are device-wide while Amply's session state is per Android user, so control is gated
@@ -237,5 +237,126 @@ class SamsungLegacyChargingAdapter @Inject constructor() : SamsungChargingAdapte
 
     companion object {
         const val LEGACY_LIMIT = 85
+    }
+}
+
+/**
+ * A Samsung generation whose `protect_battery` values are guessed from user reports, not verified:
+ * only `1` = FixedLimit(80) and `0` = Unrestricted are offered, and only a guided qualification run
+ * passing on the user's own build proves them and enables control. It decodes exactly the raw rows its
+ * own writes leave behind and refuses everything else, so a restore never replaces a mode it cannot
+ * reproduce.
+ */
+abstract class SamsungCandidateChargingAdapter : SamsungChargingAdapter() {
+    override val mappingVerified = false
+    override val enforcementEvidenceRequired = true
+
+    override val supportedPolicies = listOf(
+        ChargePolicy.FixedLimit(CANDIDATE_LIMIT),
+        ChargePolicy.Unrestricted,
+    )
+    override val sessionOverridePolicy = ChargePolicy.Unrestricted
+    override val defaultProtectivePolicy = ChargePolicy.FixedLimit(CANDIDATE_LIMIT)
+
+    override val reconnectGestureSupport = ReconnectSupport.NONE
+
+    override val observedSettingUris
+        get() = listOf(
+            Settings.Global.getUriFor(KEY_PROTECT_BATTERY),
+            Settings.Global.getUriFor(KEY_THRESHOLD),
+        )
+
+    // The generation's other modes are still unmapped, so a settings capture stays useful even where
+    // the probe allows control.
+    override fun probe(device: DeviceInfo): AdapterSupport =
+        super.probe(device).let { it.copy(contributionWanted = it.matched) }
+
+    /** Whether [raw] (null = row absent) is a threshold this generation's writes leave in place. */
+    protected abstract fun isKnownThreshold(raw: String?): Boolean
+
+    override suspend fun read(backend: AccessBackend): ChargeObservation {
+        val protect = backend.read(SettingNamespace.GLOBAL, KEY_PROTECT_BATTERY)
+        if (!protect.readable) {
+            return ChargeObservation.Unknown(
+                protect.error ?: R.string.charging_reason_settings_unreadable.toCaString(),
+            )
+        }
+        val policy = when (protect.value) {
+            VALUE_MAXIMUM -> ChargePolicy.FixedLimit(CANDIDATE_LIMIT)
+            VALUE_OFF -> ChargePolicy.Unrestricted
+            else -> return unrecognized(KEY_PROTECT_BATTERY, protect.value)
+        }
+        val threshold = backend.read(SettingNamespace.GLOBAL, KEY_THRESHOLD)
+        if (!threshold.readable) {
+            return ChargeObservation.Unknown(
+                threshold.error ?: R.string.charging_reason_settings_unreadable.toCaString(),
+            )
+        }
+        if (!isKnownThreshold(threshold.value)) return unrecognized(KEY_THRESHOLD, threshold.value)
+        return ChargeObservation.Verified(policy, backend.kind)
+    }
+
+    private fun unrecognized(key: String, value: String?) = ChargeObservation.Unknown(
+        R.string.charging_reason_value_unrecognized.toCaString(key, value.toString()),
+        unrecognizedValue = true,
+    )
+
+    companion object {
+        const val CANDIDATE_LIMIT = 80
+        const val THRESHOLD_CANDIDATE = "80"
+    }
+}
+
+/**
+ * One UI 9.x candidate. `1` = Maximum is consistent across GitHub #127 and #140, and #127 saw an external
+ * threshold write enforced live in Maximum; `0` = Off comes from #140. `3` and `4` contradict between the
+ * two reports, so they are never written and decode as unrecognized. The threshold row is written and
+ * decoded as exactly `80`; absent is refused, since its meaning on 9.x is unverified.
+ */
+@Singleton
+class SamsungOneUi9CandidateAdapter @Inject constructor() : SamsungCandidateChargingAdapter() {
+    override val id = "samsung-oneui9-candidate-v1"
+    override val displayName = R.string.adapter_name_samsung_protection.toCaString()
+    override val supportedOneUiRange = 90000..99999
+    override val candidateBaselineHint = R.string.adapter_candidate_hint_samsung_oneui9
+
+    override fun isKnownThreshold(raw: String?) = raw == THRESHOLD_CANDIDATE
+
+    override fun mutationsFor(policy: ChargePolicy): List<SettingMutation>? = when (policy) {
+        // Threshold first so the mode write is the last observable change.
+        ChargePolicy.FixedLimit(CANDIDATE_LIMIT) -> listOf(
+            SettingMutation(SettingNamespace.GLOBAL, KEY_THRESHOLD, THRESHOLD_CANDIDATE),
+            SettingMutation(SettingNamespace.GLOBAL, KEY_PROTECT_BATTERY, VALUE_MAXIMUM),
+        )
+        ChargePolicy.Unrestricted -> listOf(
+            SettingMutation(SettingNamespace.GLOBAL, KEY_PROTECT_BATTERY, VALUE_OFF),
+        )
+        else -> null
+    }
+}
+
+/**
+ * One UI 6.x/7.x candidate. GitHub #144 (One UI 6.1): `0` = Off, `1` = Maximum fixed at 80% (the threshold
+ * reads 80 and has no picker), and external `1`/`3` writes stopped and resumed charging live; an external
+ * `0` was never tested, and One UI 7 has no evidence at all. Writes only `protect_battery`; the threshold
+ * must be absent or `80`.
+ */
+@Singleton
+class SamsungOneUi67CandidateAdapter @Inject constructor() : SamsungCandidateChargingAdapter() {
+    override val id = "samsung-oneui67-candidate-v1"
+    override val displayName = R.string.adapter_name_samsung_protection.toCaString()
+    override val supportedOneUiRange = 60000..79999
+    override val candidateBaselineHint = R.string.adapter_candidate_hint_samsung_oneui67
+
+    override fun isKnownThreshold(raw: String?) = raw == null || raw == THRESHOLD_CANDIDATE
+
+    override fun mutationsFor(policy: ChargePolicy): List<SettingMutation>? = when (policy) {
+        ChargePolicy.FixedLimit(CANDIDATE_LIMIT) -> listOf(
+            SettingMutation(SettingNamespace.GLOBAL, KEY_PROTECT_BATTERY, VALUE_MAXIMUM),
+        )
+        ChargePolicy.Unrestricted -> listOf(
+            SettingMutation(SettingNamespace.GLOBAL, KEY_PROTECT_BATTERY, VALUE_OFF),
+        )
+        else -> null
     }
 }

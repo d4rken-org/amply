@@ -164,6 +164,13 @@ interface ChargingAdapter {
     val mappingVerified: Boolean get() = true
 
     /**
+     * For a candidate ([mappingVerified] false): what to set in the OEM's own settings so this adapter
+     * can read, and therefore restore, the current state. Null everywhere else.
+     */
+    @get:StringRes
+    val candidateBaselineHint: Int? get() = null
+
+    /**
      * The maintainer fast path for [enforcementEvidenceRequired] adapters: a device physically
      * qualified against the protocol in the `device-qualification` skill, which needs no local
      * evidence. False everywhere else, including on adapters that require no evidence at all.
