@@ -26,12 +26,13 @@ class UnsupportedDeviceCardTest {
     private fun string(res: Int): String =
         ApplicationProvider.getApplicationContext<Application>().getString(res)
 
-    private fun render(showGuidedWizard: Boolean) {
+    private fun render(showGuidedWizard: Boolean, candidateMapping: Boolean = false) {
         compose.setContent {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 UnsupportedDeviceCard(
                     platformLabel = "Samsung",
                     showGuidedWizard = showGuidedWizard,
+                    candidateMapping = candidateMapping,
                     onOpenWizard = {},
                     onEmail = {},
                     onHelp = {},
@@ -46,6 +47,26 @@ class UnsupportedDeviceCardTest {
 
         compose.onNodeWithText(string(R.string.setup_unsupported_wizard_action)).assertExists()
         compose.onNodeWithText(string(R.string.setup_unsupported_email_action)).assertExists()
+    }
+
+    /** The dashboard offers a candidate the guided check, so "isn't supported" would contradict it. */
+    @Test
+    fun `a candidate build is asked to help map it, with the same paths`() {
+        render(showGuidedWizard = true, candidateMapping = true)
+
+        compose.onNodeWithText(string(R.string.setup_unsupported_candidate_title)).assertExists()
+        compose.onNodeWithText(string(R.string.setup_unsupported_candidate_body)).assertExists()
+        compose.onNodeWithText(string(R.string.setup_unsupported_title)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.setup_unsupported_wizard_action)).assertExists()
+        compose.onNodeWithText(string(R.string.setup_unsupported_email_action)).assertExists()
+    }
+
+    @Test
+    fun `a mapped-generation device keeps the unsupported copy`() {
+        render(showGuidedWizard = true)
+
+        compose.onNodeWithText(string(R.string.setup_unsupported_title)).assertExists()
+        compose.onNodeWithText(string(R.string.setup_unsupported_candidate_title)).assertDoesNotExist()
     }
 
     @Test

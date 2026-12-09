@@ -41,6 +41,8 @@
     <string name="recovering_notification_body">Confirming the protective policy with the charging hardware.</string>
     <string name="setup_unsupported_title">This device isn\'t supported yet</string>
     <string name="setup_unsupported_body">Amply works by switching your phone\'s built-in battery-protection setting. It hasn\'t been mapped for %1$s devices yet, but you can help me add it.</string>
+    <string name="setup_unsupported_candidate_title">Help map this build</string>
+    <string name="setup_unsupported_candidate_body">Amply only knows how to test one setting here. Recording what this build\'s other battery-protection modes do helps add full support.</string>
     <string name="setup_unsupported_wizard_action">Help add support (guided)</string>
     <string name="setup_unsupported_help_action">More help &amp; contact</string>
     <string name="setup_unsupported_no_browser">No browser available. Copy the report and open GitHub manually.</string>

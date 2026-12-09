@@ -371,6 +371,7 @@ fun DashboardScreen(
                                         .ifBlank { stringResource(R.string.dashboard_manufacturer_fallback) }
                                 },
                                 showGuidedWizard = state.charging.guidedCaptureUseful,
+                                candidateMapping = state.charging.candidateMapping,
                                 shizuku = state.charging.access?.shizuku,
                                 onOpenWizard = onOpenContribution,
                                 onAllowShizuku = onAllowShizuku,
