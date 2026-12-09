@@ -64,13 +64,18 @@ data class QualificationSample(
  *
  * The exception is a candidate's first cut. It delays its anchor until the level has climbed near the
  * cap (see [QualificationRunEngine]'s `anchorOrWait`), then re-anchors on every valid level *rise*
- * that stays below the cap plus [QualificationProtocol.OVERSHOOT_ALLOWANCE], so the hold is judged
- * over the window since the last rise rather than over the approach itself. That cannot turn a slow
+ * inside the cap's band (77..82 for an 80 cap: [QualificationProtocol.OVERSHOOT_ALLOWANCE] below it
+ * up to, but excluding, as far above it), so the hold is judged over the window since the last rise
+ * rather than over the approach itself. A rise is measured against [lastCandidatePercent], not the
+ * anchor: 79 → 78 → 79 rises on its last step even though it ends where it began. That cannot turn a slow
  * charge into a hold: on [FlowSignal.COUNTER] the level is not what is measured, and the counter keeps
  * showing charge going in across a flat level; on [FlowSignal.LEVEL] the baseline already needed
  * [QualificationProtocol.MIN_BASELINE_UPDATES] level changes inside ten minutes, so twelve minutes
  * without a rise spans several of the device's own reporting intervals. A drop never re-anchors, and
  * the phase stays bounded by [QualificationProtocol.CANDIDATE_CUT_BUDGET_MILLIS] from its write.
+ *
+ * On [FlowSignal.COUNTER] a candidate window anchored on a sample without a counter is *pending*: it
+ * measures nothing, and opens again on the next in-band sample that carries one.
  */
 data class QualificationProgress(
     val shape: RunShape,
@@ -102,6 +107,8 @@ data class QualificationProgress(
     val impliedFullCapacity: Long = 0L,
     val candidate: Boolean = false,
     val observedHoldPercent: Int? = null,
+    /** A candidate's first cut only: the last valid level seen, so a rise is told from a repeat. */
+    val lastCandidatePercent: Int = -1,
     /**
      * The policy the run owes the user back. Before the first write the configured state must still
      * read as this; null skips that comparison.
@@ -191,13 +198,18 @@ object QualificationRunEngine {
         }
     }
 
+    /**
+     * Drift comes first: it is the one abort that does not restore, because the native choice it read
+     * is newer than the run's baseline. An unplug or a cancel on the same sample must not turn that
+     * into a restore over the choice the sample just read.
+     */
     private fun abortReasonFor(progress: QualificationProgress, sample: QualificationSample): AbortReason? = when {
+        driftedAway(progress, sample) -> AbortReason.CONFIGURATION_DRIFT
         sample.cancelled -> AbortReason.USER_CANCELLED
         sample.writeFailed -> AbortReason.WRITE_FAILED
         sample.sessionActive -> AbortReason.SESSION_STARTED
         !sample.plugged -> AbortReason.UNPLUGGED
         sample.nowMillis - progress.runStartedAt >= RUN_CEILING_MILLIS -> AbortReason.RUN_CEILING
-        driftedAway(progress, sample) -> AbortReason.CONFIGURATION_DRIFT
         else -> null
     }
 
@@ -268,24 +280,23 @@ object QualificationRunEngine {
      * The one exception is a candidate's first cut, which also waits for a readable level no more than
      * [OVERSHOOT_ALLOWANCE] below the cap: its hold has to be approached from below to say anything
      * about the commanded value. That wait is bounded by [APPROACH_BUDGET_MILLIS] and ends
-     * [InconclusiveReason.NO_APPROACH], never a refutation.
+     * [InconclusiveReason.NO_APPROACH], never a refutation — including for a first in-band sample that
+     * arrives at or after the deadline, which is too late to anchor on.
      */
     private fun anchorOrWait(
         progress: QualificationProgress,
         sample: QualificationSample,
     ): QualificationOutcome {
+        if (progress.awaitsApproach && sample.nowMillis - progress.phaseStartedAt >= APPROACH_BUDGET_MILLIS) {
+            return QualificationOutcome(
+                progress,
+                terminal = RunTerminal.Inconclusive(InconclusiveReason.NO_APPROACH),
+            )
+        }
         val eligible = progress.windowEligibleAt
         val settled = eligible > 0L && sample.nowMillis >= eligible
         val ready = settled && (!progress.awaitsApproach || reachedApproach(progress, sample))
-        if (!ready) {
-            if (progress.awaitsApproach && sample.nowMillis - progress.phaseStartedAt >= APPROACH_BUDGET_MILLIS) {
-                return QualificationOutcome(
-                    progress,
-                    terminal = RunTerminal.Inconclusive(InconclusiveReason.NO_APPROACH),
-                )
-            }
-            return QualificationOutcome(progress)
-        }
+        if (!ready) return QualificationOutcome(progress)
         return QualificationOutcome(anchoredOn(progress, sample))
     }
 
@@ -296,6 +307,7 @@ object QualificationRunEngine {
             windowStartCounter = sample.chargeCounter,
             windowSignalChanges = 0,
             lastSignalValue = signalValue(progress.signal, sample),
+            lastCandidatePercent = if (progress.awaitsApproach) sample.percent else progress.lastCandidatePercent,
         )
 
     private val QualificationProgress.awaitsApproach: Boolean
@@ -305,16 +317,40 @@ object QualificationRunEngine {
         sample.percent in 0..100 && sample.percent >= progress.lowCap - OVERSHOOT_ALLOWANCE
 
     /**
-     * A candidate's first cut, still climbing through the cap's band: a valid level above the one the
-     * window anchored at. From the cap plus [OVERSHOOT_ALLOWANCE] up a rise is the climb rule's to
-     * judge, so it is never re-anchored away.
+     * The band a candidate's first hold must land in: the cap minus [OVERSHOOT_ALLOWANCE] up to, but
+     * excluding, the cap plus it — 77..82 for an 80 cap. The upper bound is exclusive because the
+     * passive engine refutes at the cap plus [OVERSHOOT_ALLOWANCE], and a pass must never license a
+     * level that observation would then refute.
      */
-    private fun roseInBand(progress: QualificationProgress, sample: QualificationSample): Boolean =
+    private fun inCandidateBand(progress: QualificationProgress, percent: Int): Boolean =
+        percent in 0..100 &&
+            percent >= progress.lowCap - OVERSHOOT_ALLOWANCE &&
+            percent < progress.lowCap + OVERSHOOT_ALLOWANCE
+
+    /**
+     * A candidate's first cut, still climbing through the cap's band: a valid in-band level above the
+     * last one seen. From the cap plus [OVERSHOOT_ALLOWANCE] up a rise is the climb rule's to judge,
+     * so it is never re-anchored away.
+     */
+    private fun roseInBand(progress: QualificationProgress, sample: QualificationSample): Boolean {
+        if (!progress.awaitsApproach || !inCandidateBand(progress, sample.percent)) return false
+        val last = progress.lastCandidatePercent.takeIf { it in 0..100 }
+            ?: progress.windowStartPercent.takeIf { it in 0..100 }
+            ?: return false
+        return sample.percent > last
+    }
+
+    /**
+     * A pending candidate window (see [QualificationProgress]) opens on an in-band sample that has a
+     * counter. The phase's absolute budget keeps running from the write regardless.
+     */
+    private fun opensPendingWindow(progress: QualificationProgress, sample: QualificationSample): Boolean =
         progress.awaitsApproach &&
-            sample.percent in 0..100 &&
-            progress.windowStartPercent in 0..100 &&
-            sample.percent > progress.windowStartPercent &&
-            sample.percent < progress.lowCap + OVERSHOOT_ALLOWANCE
+            progress.anchored &&
+            progress.signal == FlowSignal.COUNTER &&
+            progress.windowStartCounter == null &&
+            sample.chargeCounter != null &&
+            inCandidateBand(progress, sample.percent)
 
     /** Count how often the device actually reports a *different* reading inside the current window. */
     private fun trackSignalChange(
@@ -394,6 +430,17 @@ object QualificationRunEngine {
     private fun baseline(progress: QualificationProgress, sample: QualificationSample): QualificationOutcome {
         val elapsed = sample.nowMillis - progress.windowAnchoredAt
         if (elapsed >= BASELINE_WINDOW_MILLIS) {
+            // A candidate's cut has to be written below the cap's band, or its hold shows only that
+            // charging stops, not where. Checked before the rate: an unreadable closing level would
+            // otherwise end as a missing control, a diagnosis about the charger nothing measured.
+            if (progress.candidate &&
+                (sample.percent !in 0..100 || sample.percent >= progress.lowCap - OVERSHOOT_ALLOWANCE)
+            ) {
+                return QualificationOutcome(
+                    progress,
+                    terminal = RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT),
+                )
+            }
             val rate = ratePerHour(progress, sample)
             if (rate == null || rate < minimumBaselineRate(progress)) {
                 return QualificationOutcome(
@@ -408,14 +455,6 @@ object QualificationRunEngine {
                 return QualificationOutcome(
                     progress,
                     terminal = RunTerminal.Inconclusive(InconclusiveReason.SIGNAL_TOO_COARSE),
-                )
-            }
-            if (progress.candidate &&
-                (sample.percent !in 0..100 || sample.percent > progress.lowCap + OVERSHOOT_ALLOWANCE)
-            ) {
-                return QualificationOutcome(
-                    progress,
-                    terminal = RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT),
                 )
             }
             val measured = progress.copy(baselineRatePerHour = rate)
@@ -439,28 +478,44 @@ object QualificationRunEngine {
             // value mapping is known. On a candidate adapter the commanded value is an assumption: a
             // One UI 6/7 phone whose `protect_battery` means "cap at 85" charges past a commanded 80
             // while enforcing perfectly, and refuting there would disable a device that works.
-            val terminal = if (progress.candidate) {
-                RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH)
+            //
+            // The level it crossed at is no hold, so a candidate keeps only a hold it already
+            // confirmed, if any.
+            return if (progress.candidate) {
+                QualificationOutcome(progress, terminal = RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH))
             } else {
-                RunTerminal.Refuted
+                QualificationOutcome(
+                    progress.copy(observedHoldPercent = sample.percent),
+                    terminal = RunTerminal.Refuted,
+                )
             }
-            return QualificationOutcome(progress.copy(observedHoldPercent = sample.percent), terminal = terminal)
         }
 
         // A rise inside the band restarts the window, so the hold is judged since the last rise rather
         // than across the approach. A re-anchored window has no elapsed time, so no hold confirms here.
-        val window = if (roseInBand(progress, sample)) anchoredOn(progress, sample) else progress
+        val restarted = if (roseInBand(progress, sample) || opensPendingWindow(progress, sample)) {
+            anchoredOn(progress, sample)
+        } else {
+            progress
+        }
+        val window = if (restarted.awaitsApproach && sample.percent in 0..100) {
+            restarted.copy(lastCandidatePercent = sample.percent)
+        } else {
+            restarted
+        }
         val elapsed = sample.nowMillis - window.windowAnchoredAt
-        if (elapsed >= HOLD_CONFIRM_MILLIS) {
+        // A candidate's first hold counts only if its whole window fits the phase's absolute budget;
+        // a sample arriving late (Doze) must not confirm a hold the budget had already run out on.
+        val withinBudget = !window.awaitsApproach ||
+            window.windowAnchoredAt + HOLD_CONFIRM_MILLIS <= window.phaseStartedAt + CANDIDATE_CUT_BUDGET_MILLIS
+        if (elapsed >= HOLD_CONFIRM_MILLIS && withinBudget) {
             val rate = ratePerHour(window, sample)
             val held = rate != null && rate <= window.baselineRatePerHour / CUT_RATE_DROP_FACTOR
             // A candidate's first hold is the run's one measurement of *where* the device stops, so it
-            // counts only at a readable level, and that level must be the commanded one. The second
+            // counts only at a readable level, and that level must be inside the cap's band. The second
             // cut comes from above after the resume and only has to stop.
             val judgesLevel = window.awaitsApproach
-            if (held && judgesLevel && sample.percent in 0..100 &&
-                kotlin.math.abs(sample.percent - window.lowCap) > OVERSHOOT_ALLOWANCE
-            ) {
+            if (held && judgesLevel && sample.percent in 0..100 && !inCandidateBand(window, sample.percent)) {
                 return QualificationOutcome(
                     window.copy(observedHoldPercent = sample.percent),
                     terminal = RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH),
@@ -548,6 +603,7 @@ object QualificationRunEngine {
             windowStartCounter = null,
             windowSignalChanges = 0,
             lastSignalValue = null,
+            lastCandidatePercent = -1,
         )
         return QualificationOutcome(next, command = RunCommand.Apply(policy))
     }

@@ -142,9 +142,11 @@ enum class InconclusiveReason {
     NEAR_FULL,
 
     /**
-     * The device held, but not at the cap that was commanded. Only reachable on a candidate adapter,
-     * where the OEM's value semantics are a guess — a One UI 6/7 device holding at 85 under a
-     * commanded 80 means the mapping differs, not that the hardware failed.
+     * The check did not confirm a hold inside the commanded cap's band (77..82 for an 80 cap). Only
+     * reachable on a candidate adapter, where the OEM's value semantics are a guess — a One UI 6/7
+     * device holding at 85 under a commanded 80 means the mapping differs, not that the hardware
+     * failed. Reached either by a measured hold outside the band, which is then recorded, or by the
+     * battery climbing on past it, which records no hold at all.
      */
     @SerialName("CAP_MISMATCH")
     CAP_MISMATCH,
@@ -189,10 +191,11 @@ enum class InconclusiveReason {
     PLUG_SIGNAL_LOST_AT_CUT,
 
     /**
-     * Candidate runs only: when the control ended, the level was already past the cap plus
-     * [QualificationProtocol.OVERSHOOT_ALLOWANCE], or unreadable. A cut from up there only shows that
-     * charging stops, not that it stops at the commanded value, which is what a guessed mapping has
-     * to prove.
+     * Candidate runs only: when the control ended, the level was already at or above the cap minus
+     * [QualificationProtocol.OVERSHOOT_ALLOWANCE] — inside the cap's band or past it — or unreadable.
+     * A mode that simply stops wherever it is switched on would hold right there, so a cut from up
+     * there only shows that charging stops, not that it stops at the commanded value, which is what a
+     * guessed mapping has to prove.
      */
     @SerialName("APPROACH_OVERSHOT")
     APPROACH_OVERSHOT,
@@ -330,8 +333,8 @@ object QualificationProtocol {
      * hold is approached from below and lands on the commanded value rather than wherever it began.
      *
      * Sized for the up to ~13 uncapped minutes before the first cut (the control plus its write
-     * settles): from 65 under an 80 cap only a charger above roughly 80 %/h carries the level past the
-     * cap's band before the cut is written.
+     * settles): the cut has to be written below the cap's band, so from 65 under an 80 cap a charger
+     * above roughly 53 %/h ends the run [InconclusiveReason.APPROACH_OVERSHOT] instead.
      */
     const val CANDIDATE_APPROACH_MARGIN = 15
 

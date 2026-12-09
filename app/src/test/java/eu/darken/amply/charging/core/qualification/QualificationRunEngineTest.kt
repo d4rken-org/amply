@@ -798,7 +798,10 @@ class QualificationRunEngineTest {
         sim.percent shouldBe 80 - CANDIDATE_APPROACH_MARGIN
     }
 
-    /** One UI 6/7 shape: the guessed value means a higher cap, so the device charges past 80 while enforcing. */
+    /**
+     * One UI 6/7 shape: the guessed value means a higher cap, so the device charges past 80 while
+     * enforcing. The level it crossed the band at is no hold, so none is recorded.
+     */
     @Test
     fun `a candidate whose real cap is higher reports a mapping mismatch, not a refutation`() {
         val sim = candidateSim(startPercent = 60)
@@ -806,7 +809,7 @@ class QualificationRunEngineTest {
         val outcome = sim.drive(forMillis = 3 * 60 * 60_000L, currentPerHour = sim.enforcing(90, mA(1_500)))
 
         outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH)
-        (outcome.progress.observedHoldPercent!! >= 80 + OVERSHOOT_ALLOWANCE) shouldBe true
+        outcome.progress.observedHoldPercent shouldBe null
     }
 
     /** A device that stops early may hold at another value or charge slowly; neither refutes. */
@@ -842,15 +845,40 @@ class QualificationRunEngineTest {
         outcome.progress.observedHoldPercent shouldBe 80
     }
 
-    /** 75 %/h: fast enough that the control ends inside the cap's band, but not past it. */
+    /**
+     * 75 %/h: the control ends inside the cap's band, where a mode that stops wherever it is switched
+     * on would hold too. No cut is written from there.
+     */
     @Test
-    fun `a fast charging candidate started at its approach margin still passes`() {
+    fun `a fast charging candidate whose control ends inside the cap's band overshoots its approach`() {
         val sim = candidateSim(startPercent = 80 - CANDIDATE_APPROACH_MARGIN)
 
         val outcome = sim.drive(forMillis = 3 * 60 * 60_000L, currentPerHour = sim.enforcing(80, mA(3_000)))
 
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT)
+        outcome.command shouldBe null
+        (sim.percent >= 80 - OVERSHOOT_ALLOWANCE) shouldBe true
+        sim.visited.contains(RunPhase.CUT_1) shouldBe false
+    }
+
+    /** 50 %/h: still fast, but the control ends below the cap's band, so the cut is written from below. */
+    @Test
+    fun `a fast charging candidate started at its approach margin still passes`() {
+        val sim = candidateSim(startPercent = 80 - CANDIDATE_APPROACH_MARGIN)
+        val hardware = sim.enforcing(80, mA(2_000))
+
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.CUT_1 },
+            currentPerHour = hardware,
+        )
+        sim.progress.phase shouldBe RunPhase.CUT_1
+        (sim.percent < 80 - OVERSHOOT_ALLOWANCE) shouldBe true
+
+        val outcome = sim.drive(forMillis = 3 * 60 * 60_000L, currentPerHour = hardware)
+
         outcome.terminal shouldBe RunTerminal.Passed
-        (outcome.progress.observedHoldPercent!! in 80..80 + OVERSHOOT_ALLOWANCE) shouldBe true
+        outcome.progress.observedHoldPercent shouldBe 80
         sim.visited shouldBe listOf(
             RunPhase.CHARGE_UP,
             RunPhase.BASELINE,
@@ -863,7 +891,8 @@ class QualificationRunEngineTest {
     /**
      * A level-only gauge on a cap that does nothing: one point every four minutes through the band.
      * Every rise restarts the window, so no twelve quiet minutes ever accumulate, and the climb past
-     * the band is a mapping mismatch rather than a pass or a refutation.
+     * the band is a mapping mismatch rather than a pass or a refutation — with no hold level, because
+     * nothing held.
      */
     @Test
     fun `a still-charging candidate on a level signal never holds and ends past the band as a mismatch`() {
@@ -877,7 +906,8 @@ class QualificationRunEngineTest {
 
         outcome.progress.signal shouldBe FlowSignal.LEVEL
         outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH)
-        (outcome.progress.observedHoldPercent!! >= 80 + OVERSHOOT_ALLOWANCE) shouldBe true
+        outcome.progress.observedHoldPercent shouldBe null
+        (sim.percent >= 80 + OVERSHOOT_ALLOWANCE) shouldBe true
         sim.visited.contains(RunPhase.RESUME) shouldBe false
     }
 
