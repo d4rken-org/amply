@@ -288,8 +288,10 @@ class TimedOutReadbackCancelTest {
         cancelOffStepThread()
         runner.offer(RawQualificationTick(sessionActive = false))
         stepUntil { runner.lastResult.value != null }
+        drainUntilRunCleared()
 
         runner.lastResult.value?.terminal shouldBe RunTerminal.Aborted(AbortReason.USER_CANCELLED)
+        runBlocking { runStore.currentRun() } shouldBe null
     }
 
     @Test
@@ -305,6 +307,7 @@ class TimedOutReadbackCancelTest {
         cancelOffStepThread()
         runner.offer(RawQualificationTick(sessionActive = false))
         stepUntil { runner.lastResult.value != null }
+        drainUntilRunCleared()
 
         runner.lastResult.value?.terminal shouldBe RunTerminal.Aborted(AbortReason.USER_CANCELLED)
         runBlocking { runStore.currentRun() } shouldBe null
@@ -363,6 +366,11 @@ class TimedOutReadbackCancelTest {
         }
         stepUntil { done.count == 0L } shouldBe true
         failure.get()?.let { throw it }
+    }
+
+    /** Steps [steps] until its queue is empty and the run record is gone; fails after 8 s. */
+    private fun drainUntilRunCleared() {
+        stepUntil { steps.idle() && runBlocking { runStore.currentRun() } == null } shouldBe true
     }
 
     private fun stepUntil(timeoutMillis: Long = 8_000L, condition: () -> Boolean): Boolean {
