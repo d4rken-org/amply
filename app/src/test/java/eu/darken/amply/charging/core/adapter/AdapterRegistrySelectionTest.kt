@@ -68,6 +68,7 @@ class AdapterRegistrySelectionTest {
         xiaomiHyperOs3 = XiaomiHyperOs3ChargingAdapter(),
         xiaomiLab = XiaomiLabAdapter(),
         onePlus = OnePlusChargingAdapter(),
+        oplusColorOs16Candidate = OplusColorOs16CandidateAdapter(),
         onePlusLab = OnePlusLabAdapter(),
         nothing = NothingChargingAdapter(),
         lenovo = LenovoChargingAdapter(),
@@ -330,6 +331,47 @@ class AdapterRegistrySelectionTest {
         select(
             DeviceInfo("realme", "RMX3999", 34, "test"),
         ).adapter?.id shouldBe "oneplus-lab"
+    }
+
+    private fun oplus(romVersion: Int?, manufacturer: String = "realme") =
+        DeviceInfo(manufacturer, "RMX5000", 36, "test", oplusRomVersion = romVersion, isSystemUser = true)
+
+    @Test
+    fun `with candidates enabled ColorOS 16 selects its candidate with control off`() {
+        listOf("OnePlus", "OPPO", "realme").forEach { manufacturer ->
+            val selection = registry(candidatesEnabled = true).select(
+                oplus(16, manufacturer),
+                EnforcementEvidenceState.Absent,
+                QualificationEvidenceState.Absent,
+            )
+            selection.adapter?.id shouldBe "oplus-coloros16-candidate-v1"
+            selection.support.enforcement shouldBe EnforcementStatus.CANDIDATE
+            selection.support.controlEnabled shouldBe false
+        }
+    }
+
+    @Test
+    fun `with candidates enabled the live and lab oplus scopes are unchanged`() {
+        val enabled = registry(candidatesEnabled = true)
+        fun id(romVersion: Int?) = enabled.select(
+            oplus(romVersion),
+            EnforcementEvidenceState.Absent,
+            QualificationEvidenceState.Absent,
+        ).adapter?.id
+        id(15) shouldBe "oplus-coloros15-v1"
+        id(14) shouldBe "oneplus-lab"
+        id(17) shouldBe "oneplus-lab"
+        id(null) shouldBe "oneplus-lab"
+    }
+
+    @Test
+    fun `with candidates disabled ColorOS 16 selects the lab adapter`() {
+        select(oplus(16)).adapter?.id shouldBe "oneplus-lab"
+    }
+
+    @Test
+    fun `an owed restore reaches the ColorOS 16 candidate with candidates disabled`() {
+        registry.selectForRestore(oplus(16)).adapter?.id shouldBe "oplus-coloros16-candidate-v1"
     }
 
     private fun nothingPhone(model: String = "A059P") = DeviceInfo(

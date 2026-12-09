@@ -39,6 +39,7 @@ class ContributionEligibilityTest {
         xiaomiHyperOs3 = XiaomiHyperOs3ChargingAdapter(),
         xiaomiLab = XiaomiLabAdapter(),
         onePlus = OnePlusChargingAdapter(),
+        oplusColorOs16Candidate = OplusColorOs16CandidateAdapter(),
         onePlusLab = OnePlusLabAdapter(),
         nothing = NothingChargingAdapter(),
         lenovo = LenovoChargingAdapter(),

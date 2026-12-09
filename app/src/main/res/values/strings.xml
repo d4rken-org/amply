@@ -153,6 +153,7 @@
     <string name="adapter_detail_none">No charging adapter is known for this device</string>
     <string name="adapter_candidate_hint_samsung_oneui9" formatted="false">In Samsung\'s battery protection settings, choose Maximum and set its limit to 80%. If it already shows 80%, move it to 85% and back so the limit is saved.</string>
     <string name="adapter_candidate_hint_samsung_oneui67" formatted="false">In Samsung\'s battery protection settings, choose Maximum (charging stops at 80%).</string>
+    <string name="adapter_candidate_hint_oplus_coloros16" formatted="false">In the battery settings, turn on Charging limit and set it to 80%.</string>
 
     <!-- Access backend detail + summary labels -->
     <string name="access_wss_granted">Charge-control access granted</string>

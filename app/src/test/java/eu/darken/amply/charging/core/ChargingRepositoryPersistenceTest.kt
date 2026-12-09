@@ -28,6 +28,7 @@ import eu.darken.amply.charging.core.adapter.LineageLabAdapter
 import eu.darken.amply.charging.core.adapter.NothingChargingAdapter
 import eu.darken.amply.charging.core.adapter.OnePlusChargingAdapter
 import eu.darken.amply.charging.core.adapter.OnePlusLabAdapter
+import eu.darken.amply.charging.core.adapter.OplusColorOs16CandidateAdapter
 import eu.darken.amply.charging.core.adapter.PixelChargingAdapter
 import eu.darken.amply.charging.core.adapter.SamsungLabAdapter
 import eu.darken.amply.charging.core.adapter.SamsungLegacyChargingAdapter
@@ -132,6 +133,7 @@ class ChargingRepositoryPersistenceTest {
                 xiaomiHyperOs3 = XiaomiHyperOs3ChargingAdapter(),
                 xiaomiLab = XiaomiLabAdapter(),
                 onePlus = OnePlusChargingAdapter(),
+                oplusColorOs16Candidate = OplusColorOs16CandidateAdapter(),
                 onePlusLab = OnePlusLabAdapter(),
                 nothing = NothingChargingAdapter(),
                 lenovo = LenovoChargingAdapter(),
