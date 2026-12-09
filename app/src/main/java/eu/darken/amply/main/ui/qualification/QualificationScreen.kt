@@ -32,6 +32,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.darken.amply.R
 import eu.darken.amply.charging.core.ChargePolicy
+import eu.darken.amply.charging.core.access.BackendStatus
+import eu.darken.amply.charging.core.access.managerName
+import eu.darken.amply.charging.core.access.shizuku.ManagerBackend
 import eu.darken.amply.charging.core.qualification.AbortReason
 import eu.darken.amply.charging.core.qualification.IneligibleReason
 import eu.darken.amply.charging.core.qualification.InconclusiveReason
@@ -40,9 +43,11 @@ import eu.darken.amply.charging.core.qualification.RunEligibility
 import eu.darken.amply.charging.core.qualification.RunPhase
 import eu.darken.amply.charging.core.qualification.RunShape
 import eu.darken.amply.charging.core.qualification.RunTerminal
+import eu.darken.amply.common.ca.toCaString
 import eu.darken.amply.common.compose.AmplyCodeBlock
 import eu.darken.amply.common.compose.AmplyPreview
 import eu.darken.amply.common.compose.PreviewWrapper
+import eu.darken.amply.common.compose.asComposable
 
 /**
  * The guided qualification run.
@@ -58,6 +63,8 @@ fun QualificationScreen(
     state: QualificationUiState,
     onExit: () -> Unit,
     onRefresh: () -> Unit,
+    onOpenShizuku: () -> Unit,
+    onAllowShizuku: () -> Unit,
     onStart: () -> Unit,
     onCancel: () -> Unit,
     onNext: () -> Unit,
@@ -105,8 +112,8 @@ fun QualificationScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (state.step) {
-                QualificationStep.INTRO -> introStep()
-                QualificationStep.PRECHECK -> precheckStep(state)
+                QualificationStep.INTRO -> introStep(state.candidate)
+                QualificationStep.PRECHECK -> precheckStep(state, onOpenShizuku, onAllowShizuku)
                 QualificationStep.RUNNING -> runningStep(state)
                 QualificationStep.RESULT -> resultStep(state)
                 QualificationStep.DELIVER -> deliverStep(state, onOpenIssue, onCopyReport, onEmail)
@@ -183,14 +190,28 @@ private fun BodyText(text: String) {
     )
 }
 
-private fun LazyListScope.introStep() {
-    item { SectionTitle(stringResource(R.string.qualification_intro_title)) }
-    item { BodyText(stringResource(R.string.qualification_intro_body)) }
-    item { BodyText(stringResource(R.string.qualification_intro_what_happens)) }
+/**
+ * A candidate gets its own intro: the run there asks what the setting does at all, not whether a
+ * known limit is enforced, and its first step is turning protection off rather than setting a limit.
+ */
+private fun LazyListScope.introStep(candidate: Boolean) {
+    if (candidate) {
+        item { SectionTitle(stringResource(R.string.qualification_intro_candidate_title)) }
+        item { BodyText(stringResource(R.string.qualification_intro_candidate_body)) }
+        item { BodyText(stringResource(R.string.qualification_intro_candidate_what_happens)) }
+    } else {
+        item { SectionTitle(stringResource(R.string.qualification_intro_title)) }
+        item { BodyText(stringResource(R.string.qualification_intro_body)) }
+        item { BodyText(stringResource(R.string.qualification_intro_what_happens)) }
+    }
     item { BodyText(stringResource(R.string.qualification_intro_restore)) }
 }
 
-private fun LazyListScope.precheckStep(state: QualificationUiState) {
+private fun LazyListScope.precheckStep(
+    state: QualificationUiState,
+    onOpenShizuku: () -> Unit,
+    onAllowShizuku: () -> Unit,
+) {
     item { SectionTitle(stringResource(R.string.qualification_precheck_title)) }
     state.precheck?.let { precheck -> item { PrecheckStatusCard(precheck) } }
     when (val eligibility = state.eligibility) {
@@ -214,12 +235,58 @@ private fun LazyListScope.precheckStep(state: QualificationUiState) {
             }
         }
 
-        is RunEligibility.Ineligible -> item {
-            BodyText(
-                eligibility.maxStartPercent
-                    ?.let { stringResource(eligibility.reason.messageRes(), it) }
-                    ?: stringResource(eligibility.reason.messageRes()),
-            )
+        is RunEligibility.Ineligible -> {
+            item {
+                BodyText(
+                    eligibility.maxStartPercent
+                        ?.let { stringResource(eligibility.reason.messageRes(), it) }
+                        ?: stringResource(eligibility.reason.messageRes()),
+                )
+            }
+            when (eligibility.reason) {
+                // The run can only restore a setting it can read, and on a candidate only some of
+                // the OEM's own choices read as one, so say which to pick.
+                IneligibleReason.BASELINE_UNREADABLE -> state.candidateBaselineHint?.let { hint ->
+                    item { BodyText(stringResource(hint)) }
+                }
+
+                IneligibleReason.ACCESS_NOT_READY -> item {
+                    AccessAction(state.shizuku, onOpenShizuku, onAllowShizuku)
+                }
+
+                else -> Unit
+            }
+        }
+    }
+}
+
+/**
+ * The way out of [IneligibleReason.ACCESS_NOT_READY], mirroring the contribution wizard's access
+ * card. A ready manager renders nothing: the block is stale and lifts on the next eligibility
+ * resolution (see `liveFigures`).
+ */
+@Composable
+private fun AccessAction(
+    shizuku: BackendStatus?,
+    onOpenShizuku: () -> Unit,
+    onAllowShizuku: () -> Unit,
+) {
+    val managerName = shizuku.managerName().asComposable()
+    when {
+        shizuku == null || shizuku.ready -> Unit
+        !shizuku.installed -> QualificationCard {
+            BodyText(stringResource(R.string.qualification_access_not_installed_body))
+            Button(onClick = onOpenShizuku) {
+                Text(stringResource(R.string.qualification_access_setup_action))
+            }
+        }
+
+        shizuku.available && !shizuku.granted -> Button(onClick = onAllowShizuku) {
+            Text(stringResource(R.string.qualification_access_allow_action, managerName))
+        }
+
+        !shizuku.available -> Button(onClick = onOpenShizuku) {
+            Text(stringResource(R.string.qualification_access_open_action, managerName))
         }
     }
 }
@@ -563,6 +630,102 @@ private fun QualificationScreenBlockedOnBatteryPreview() = PreviewWrapper {
     )
 }
 
+// A candidate adapter: Amply doesn't know what the build's setting does, so the intro describes a run
+// that switches protection off first and then watches charging stop at 80%.
+@AmplyPreview
+@Composable
+private fun QualificationScreenCandidateIntroPreview() = PreviewWrapper {
+    PreviewScreen(QualificationUiState(step = QualificationStep.INTRO, candidate = true))
+}
+
+// The candidate's current setting doesn't read as one Amply could restore, so the screen says which
+// native choice to make.
+@AmplyPreview
+@Composable
+private fun QualificationScreenCandidateBaselinePreview() = PreviewWrapper {
+    PreviewScreen(
+        QualificationUiState(
+            step = QualificationStep.PRECHECK,
+            eligibility = RunEligibility.Ineligible(IneligibleReason.BASELINE_UNREADABLE),
+            candidate = true,
+            candidateBaselineHint = R.string.adapter_candidate_hint_samsung_oneui9,
+            precheck = PrecheckStatusUi(currentPercent = 52, charging = true),
+        ),
+    )
+}
+
+// A candidate run has to watch the battery climb into the cap, so it can't start this high.
+@AmplyPreview
+@Composable
+private fun QualificationScreenCandidateTooHighPreview() = PreviewWrapper {
+    PreviewScreen(
+        QualificationUiState(
+            step = QualificationStep.PRECHECK,
+            eligibility = RunEligibility.Ineligible(IneligibleReason.ABOVE_APPROACH_START, maxStartPercent = 65),
+            candidate = true,
+            precheck = PrecheckStatusUi(currentPercent = 72, charging = true),
+        ),
+    )
+}
+
+// Porter is running but hasn't granted Amply yet: the block comes with the button that fixes it.
+@AmplyPreview
+@Composable
+private fun QualificationScreenAccessPreview() = PreviewWrapper {
+    PreviewScreen(
+        QualificationUiState(
+            step = QualificationStep.PRECHECK,
+            eligibility = RunEligibility.Ineligible(IneligibleReason.ACCESS_NOT_READY),
+            candidate = true,
+            shizuku = BackendStatus(
+                available = true,
+                granted = false,
+                detail = "Porter permission not granted".toCaString(),
+                manager = ManagerBackend.PORTER,
+            ),
+            precheck = PrecheckStatusUi(currentPercent = 48, charging = true),
+        ),
+    )
+}
+
+// A candidate's first cut waits for the battery to climb into the cap too, so its bar runs against
+// the longer candidate budget.
+@AmplyPreview
+@Composable
+private fun QualificationScreenCandidateRunningPreview() = PreviewWrapper {
+    PreviewScreen(
+        QualificationUiState(
+            step = QualificationStep.RUNNING,
+            candidate = true,
+            run = RunProgressUi(
+                phase = RunPhase.CUT_1,
+                shape = RunShape.FIXED_CAP,
+                lowCap = 80,
+                elapsedMillis = 52 * 60_000L,
+                phaseElapsedMillis = 38 * 60_000L,
+                phaseBudgetMillis = phaseBudgetMillis(RunPhase.CUT_1, candidate = true),
+                percent = 74,
+                charging = true,
+                commanded = ChargePolicy.FixedLimit(80),
+                commandAcked = true,
+            ),
+        ),
+    )
+}
+
+@AmplyPreview
+@Composable
+private fun QualificationScreenNoApproachPreview() = PreviewWrapper {
+    PreviewScreen(
+        QualificationUiState(
+            step = QualificationStep.RESULT,
+            outcome = RunTerminal.Inconclusive(InconclusiveReason.NO_APPROACH),
+            restorePresentation = QualificationRestorePresentation.APPLIED,
+            candidate = true,
+        ),
+    )
+}
+
 @AmplyPreview
 @Composable
 private fun QualificationScreenResultPreview() = PreviewWrapper {
@@ -614,6 +777,8 @@ private fun PreviewScreen(state: QualificationUiState) {
         state = state,
         onExit = {},
         onRefresh = {},
+        onOpenShizuku = {},
+        onAllowShizuku = {},
         onStart = {},
         onCancel = {},
         onNext = {},

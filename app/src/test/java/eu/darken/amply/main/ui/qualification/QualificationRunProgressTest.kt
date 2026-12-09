@@ -2,6 +2,7 @@ package eu.darken.amply.main.ui.qualification
 
 import eu.darken.amply.R
 import eu.darken.amply.charging.core.ChargePolicy
+import eu.darken.amply.charging.core.qualification.QualificationProtocol
 import eu.darken.amply.charging.core.qualification.RunPhase
 import eu.darken.amply.charging.core.qualification.RunShape
 import io.kotest.matchers.shouldBe
@@ -64,6 +65,32 @@ class QualificationRunProgressTest {
                     else -> (step != null && step.index in 1..step.total) shouldBe true
                 }
             }
+        }
+    }
+
+    /** A candidate's first cut also waits for the climb into the cap, so its bar has the longer budget. */
+    @Test
+    fun `a candidate's first cut is scaled to the candidate cut budget`() {
+        phaseBudgetMillis(RunPhase.CUT_1, candidate = true) shouldBe 102 * 60_000L
+        phaseBudgetMillis(RunPhase.CUT_1, candidate = true) shouldBe
+            QualificationProtocol.CANDIDATE_CUT_BUDGET_MILLIS
+    }
+
+    @Test
+    fun `every other cut and resume is scaled to the phase budget`() {
+        phaseBudgetMillis(RunPhase.CUT_1, candidate = false) shouldBe QualificationProtocol.PHASE_BUDGET_MILLIS
+        phaseBudgetMillis(RunPhase.CUT_2, candidate = true) shouldBe QualificationProtocol.PHASE_BUDGET_MILLIS
+        phaseBudgetMillis(RunPhase.CUT_2, candidate = false) shouldBe QualificationProtocol.PHASE_BUDGET_MILLIS
+        phaseBudgetMillis(RunPhase.RESUME, candidate = true) shouldBe QualificationProtocol.PHASE_BUDGET_MILLIS
+    }
+
+    /** Only the first cut differs: the phases with budgets of their own keep them on a candidate too. */
+    @Test
+    fun `the phases with their own budgets ignore the candidate flag`() {
+        listOf(true, false).forEach { candidate ->
+            phaseBudgetMillis(RunPhase.PREFLIGHT, candidate) shouldBe QualificationProtocol.PREFLIGHT_BUDGET_MILLIS
+            phaseBudgetMillis(RunPhase.CHARGE_UP, candidate) shouldBe QualificationProtocol.CHARGE_UP_BUDGET_MILLIS
+            phaseBudgetMillis(RunPhase.BASELINE, candidate) shouldBe QualificationProtocol.BASELINE_WINDOW_MILLIS
         }
     }
 
