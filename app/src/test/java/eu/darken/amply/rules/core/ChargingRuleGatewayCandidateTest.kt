@@ -95,8 +95,8 @@ class RuleGatewayCandidateGlobalShadow {
 }
 
 /**
- * A candidate's policies are a guess until a guided run licenses them, so the rules layer sees them
- * only once control is enabled — and then exactly the licensed set (`RedF7Test` covers the refusal).
+ * A candidate's value mapping is a guess, so the rules layer never sees its policies, with or without
+ * a guided-run pass (`RedF7Test` covers the refusal on an unpassed candidate).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], shadows = [RuleGatewayCandidateGlobalShadow::class])
@@ -211,7 +211,7 @@ class ChargingRuleGatewayCandidateTest {
 
     @Test
     fun `a candidate offers rules nothing before its state resolves or without a pass`() = runTest {
-        // Unresolved: the cached adapter is a candidate, and nothing says control is on yet.
+        // Unresolved: the cached adapter is a candidate, which alone decides.
         gateway.supportedPolicyIds() shouldBe emptySet()
 
         repository.refresh()
