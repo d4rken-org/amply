@@ -12,28 +12,28 @@ class QualificationRunProgressTest {
 
     @Test
     fun `a variable-cap run is four steps`() {
-        runStep(RunPhase.BASELINE, RunShape.VARIABLE_CAP) shouldBe
+        runStep(RunPhase.BASELINE, RunShape.VARIABLE_CAP, candidate = false, cap = 80) shouldBe
             RunStepUi(index = 1, total = 4, nameRes = R.string.qualification_phase_step_baseline)
-        runStep(RunPhase.CUT_1, RunShape.VARIABLE_CAP) shouldBe
+        runStep(RunPhase.CUT_1, RunShape.VARIABLE_CAP, candidate = false, cap = 80) shouldBe
             RunStepUi(index = 2, total = 4, nameRes = R.string.qualification_phase_step_cut_1)
-        runStep(RunPhase.RESUME, RunShape.VARIABLE_CAP) shouldBe
+        runStep(RunPhase.RESUME, RunShape.VARIABLE_CAP, candidate = false, cap = 80) shouldBe
             RunStepUi(index = 3, total = 4, nameRes = R.string.qualification_phase_step_resume)
-        runStep(RunPhase.CUT_2, RunShape.VARIABLE_CAP) shouldBe
+        runStep(RunPhase.CUT_2, RunShape.VARIABLE_CAP, candidate = false, cap = 80) shouldBe
             RunStepUi(index = 4, total = 4, nameRes = R.string.qualification_phase_step_cut_2)
     }
 
     /** The charge-up shifts every later step by one, which is the whole reason the total is derived. */
     @Test
     fun `a fixed-cap run is five steps, led by the charge-up`() {
-        runStep(RunPhase.CHARGE_UP, RunShape.FIXED_CAP) shouldBe
+        runStep(RunPhase.CHARGE_UP, RunShape.FIXED_CAP, candidate = false, cap = 80) shouldBe
             RunStepUi(index = 1, total = 5, nameRes = R.string.qualification_phase_step_charge_up)
-        runStep(RunPhase.BASELINE, RunShape.FIXED_CAP) shouldBe
+        runStep(RunPhase.BASELINE, RunShape.FIXED_CAP, candidate = false, cap = 80) shouldBe
             RunStepUi(index = 2, total = 5, nameRes = R.string.qualification_phase_step_baseline)
-        runStep(RunPhase.CUT_1, RunShape.FIXED_CAP) shouldBe
+        runStep(RunPhase.CUT_1, RunShape.FIXED_CAP, candidate = false, cap = 80) shouldBe
             RunStepUi(index = 3, total = 5, nameRes = R.string.qualification_phase_step_cut_1)
-        runStep(RunPhase.RESUME, RunShape.FIXED_CAP) shouldBe
+        runStep(RunPhase.RESUME, RunShape.FIXED_CAP, candidate = false, cap = 80) shouldBe
             RunStepUi(index = 4, total = 5, nameRes = R.string.qualification_phase_step_resume)
-        runStep(RunPhase.CUT_2, RunShape.FIXED_CAP) shouldBe
+        runStep(RunPhase.CUT_2, RunShape.FIXED_CAP, candidate = false, cap = 80) shouldBe
             RunStepUi(index = 5, total = 5, nameRes = R.string.qualification_phase_step_cut_2)
     }
 
@@ -43,14 +43,34 @@ class QualificationRunProgressTest {
      */
     @Test
     fun `preflight is not a step`() {
-        runStep(RunPhase.PREFLIGHT, RunShape.VARIABLE_CAP) shouldBe null
-        runStep(RunPhase.PREFLIGHT, RunShape.FIXED_CAP) shouldBe null
+        runStep(RunPhase.PREFLIGHT, RunShape.VARIABLE_CAP, candidate = false, cap = 80) shouldBe null
+        runStep(RunPhase.PREFLIGHT, RunShape.FIXED_CAP, candidate = false, cap = 80) shouldBe null
     }
 
     /** A variable-cap run never charges up, so the phase has no position there. */
     @Test
     fun `charge-up is not a step of a variable-cap run`() {
-        runStep(RunPhase.CHARGE_UP, RunShape.VARIABLE_CAP) shouldBe null
+        runStep(RunPhase.CHARGE_UP, RunShape.VARIABLE_CAP, candidate = false, cap = 80) shouldBe null
+    }
+
+    /** A candidate charges up to well under its cap, and the caption says to which level. */
+    @Test
+    fun `a candidate's charge-up step names its start level`() {
+        runStep(RunPhase.CHARGE_UP, RunShape.FIXED_CAP, candidate = true, cap = 80) shouldBe
+            RunStepUi(
+                index = 1,
+                total = 5,
+                nameRes = R.string.qualification_phase_step_charge_up_candidate,
+                namePercent = 80 - QualificationProtocol.CANDIDATE_APPROACH_MARGIN,
+            )
+    }
+
+    @Test
+    fun `a candidate's other steps keep their captions`() {
+        listOf(RunPhase.BASELINE, RunPhase.CUT_1, RunPhase.RESUME, RunPhase.CUT_2).forEach { phase ->
+            runStep(phase, RunShape.FIXED_CAP, candidate = true, cap = 80) shouldBe
+                runStep(phase, RunShape.FIXED_CAP, candidate = false, cap = 80)
+        }
     }
 
     /** Every phase is accounted for in both shapes — either a step, or explicitly not one. */
@@ -58,7 +78,7 @@ class QualificationRunProgressTest {
     fun `every phase resolves in both shapes`() {
         RunShape.entries.forEach { shape ->
             RunPhase.entries.forEach { phase ->
-                val step = runStep(phase, shape)
+                val step = runStep(phase, shape, candidate = false, cap = 80)
                 when {
                     phase == RunPhase.PREFLIGHT -> step shouldBe null
                     phase == RunPhase.CHARGE_UP && shape == RunShape.VARIABLE_CAP -> step shouldBe null
@@ -98,10 +118,13 @@ class QualificationRunProgressTest {
         phase: RunPhase = RunPhase.CUT_1,
         commanded: ChargePolicy? = ChargePolicy.FixedLimit(70),
         commandAcked: Boolean = false,
+        candidate: Boolean = false,
+        lowCap: Int = 70,
     ) = RunProgressUi(
         phase = phase,
-        shape = RunShape.VARIABLE_CAP,
-        lowCap = 70,
+        shape = if (candidate) RunShape.FIXED_CAP else RunShape.VARIABLE_CAP,
+        lowCap = lowCap,
+        candidate = candidate,
         elapsedMillis = 0,
         phaseElapsedMillis = 0,
         phaseBudgetMillis = 1,
@@ -147,5 +170,29 @@ class QualificationRunProgressTest {
     fun `a phase that commanded nothing keeps its phase message`() {
         runMessage(progress(phase = RunPhase.PREFLIGHT, commanded = null)) shouldBe
             RunMessageUi(R.string.qualification_phase_preflight, 70)
+    }
+
+    /** The screen renders the same candidate sentence the notification does, via the same function. */
+    @Test
+    fun `an acknowledged candidate cut renders the candidate sentence`() {
+        runMessage(
+            progress(candidate = true, lowCap = 80, commanded = ChargePolicy.FixedLimit(80), commandAcked = true),
+        ) shouldBe RunMessageUi(R.string.qualification_phase_cut_1_candidate, 80)
+    }
+
+    @Test
+    fun `an acknowledged candidate charge-up names the start level`() {
+        runMessage(
+            progress(
+                phase = RunPhase.CHARGE_UP,
+                candidate = true,
+                lowCap = 80,
+                commanded = ChargePolicy.Unrestricted,
+                commandAcked = true,
+            ),
+        ) shouldBe RunMessageUi(
+            R.string.qualification_phase_charge_up_candidate,
+            80 - QualificationProtocol.CANDIDATE_APPROACH_MARGIN,
+        )
     }
 }

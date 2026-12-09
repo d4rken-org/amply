@@ -38,6 +38,7 @@ import eu.darken.amply.charging.core.access.shizuku.ManagerBackend
 import eu.darken.amply.charging.core.qualification.AbortReason
 import eu.darken.amply.charging.core.qualification.IneligibleReason
 import eu.darken.amply.charging.core.qualification.InconclusiveReason
+import eu.darken.amply.charging.core.qualification.QualificationProtocol
 import eu.darken.amply.charging.core.qualification.QualificationRestorePresentation
 import eu.darken.amply.charging.core.qualification.RunEligibility
 import eu.darken.amply.charging.core.qualification.RunPhase
@@ -226,10 +227,18 @@ private fun LazyListScope.precheckStep(
                             eligibility.plan.lowCap,
                         )
 
-                        RunShape.FIXED_CAP -> stringResource(
-                            R.string.qualification_precheck_plan_fixed,
-                            eligibility.plan.lowCap,
-                        )
+                        RunShape.FIXED_CAP -> if (eligibility.isCandidate) {
+                            stringResource(
+                                R.string.qualification_precheck_plan_fixed_candidate,
+                                QualificationProtocol.candidateStartPercent(eligibility.plan.lowCap),
+                                eligibility.plan.lowCap,
+                            )
+                        } else {
+                            stringResource(
+                                R.string.qualification_precheck_plan_fixed,
+                                eligibility.plan.lowCap,
+                            )
+                        }
                     },
                 )
             }
@@ -363,7 +372,7 @@ private fun LazyListScope.runningStep(state: QualificationUiState) {
     item {
         val message = runMessage(run)
         BodyText(
-            message.capPercent
+            message.percent
                 ?.let { stringResource(message.messageRes, it) }
                 ?: stringResource(message.messageRes),
         )
@@ -380,13 +389,15 @@ private fun LazyListScope.runningStep(state: QualificationUiState) {
 @Composable
 private fun RunProgressCard(run: RunProgressUi) {
     QualificationCard {
-        runStep(run.phase, run.shape)?.let { step ->
+        runStep(run.phase, run.shape, run.candidate, run.lowCap)?.let { step ->
             Text(
                 stringResource(
                     R.string.qualification_running_step,
                     step.index,
                     step.total,
-                    stringResource(step.nameRes),
+                    step.namePercent
+                        ?.let { stringResource(step.nameRes, it) }
+                        ?: stringResource(step.nameRes),
                 ),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
@@ -543,6 +554,7 @@ private fun QualificationScreenRunningPreview() = PreviewWrapper {
                 phase = RunPhase.CUT_1,
                 shape = RunShape.VARIABLE_CAP,
                 lowCap = 70,
+                candidate = false,
                 elapsedMillis = 8 * 60_000L,
                 phaseElapsedMillis = 5 * 60_000L,
                 phaseBudgetMillis = 25 * 60_000L,
@@ -566,6 +578,7 @@ private fun QualificationScreenChargeUpPreview() = PreviewWrapper {
                 phase = RunPhase.CHARGE_UP,
                 shape = RunShape.FIXED_CAP,
                 lowCap = 80,
+                candidate = false,
                 elapsedMillis = 22 * 60_000L,
                 phaseElapsedMillis = 22 * 60_000L,
                 phaseBudgetMillis = 120 * 60_000L,
@@ -590,6 +603,7 @@ private fun QualificationScreenApplyingPreview() = PreviewWrapper {
                 phase = RunPhase.CUT_1,
                 shape = RunShape.VARIABLE_CAP,
                 lowCap = 70,
+                candidate = false,
                 elapsedMillis = 8 * 60_000L,
                 phaseElapsedMillis = 4_000L,
                 phaseBudgetMillis = 25 * 60_000L,
@@ -688,6 +702,32 @@ private fun QualificationScreenAccessPreview() = PreviewWrapper {
     )
 }
 
+// A candidate charges up with the limit off to a level well under the cap, so the first cut can be
+// watched from below.
+@AmplyPreview
+@Composable
+private fun QualificationScreenCandidateChargeUpPreview() = PreviewWrapper {
+    PreviewScreen(
+        QualificationUiState(
+            step = QualificationStep.RUNNING,
+            candidate = true,
+            run = RunProgressUi(
+                phase = RunPhase.CHARGE_UP,
+                shape = RunShape.FIXED_CAP,
+                lowCap = 80,
+                candidate = true,
+                elapsedMillis = 14 * 60_000L,
+                phaseElapsedMillis = 14 * 60_000L,
+                phaseBudgetMillis = phaseBudgetMillis(RunPhase.CHARGE_UP, candidate = true),
+                percent = 58,
+                charging = true,
+                commanded = ChargePolicy.Unrestricted,
+                commandAcked = true,
+            ),
+        ),
+    )
+}
+
 // A candidate's first cut waits for the battery to climb into the cap too, so its bar runs against
 // the longer candidate budget.
 @AmplyPreview
@@ -701,6 +741,7 @@ private fun QualificationScreenCandidateRunningPreview() = PreviewWrapper {
                 phase = RunPhase.CUT_1,
                 shape = RunShape.FIXED_CAP,
                 lowCap = 80,
+                candidate = true,
                 elapsedMillis = 52 * 60_000L,
                 phaseElapsedMillis = 38 * 60_000L,
                 phaseBudgetMillis = phaseBudgetMillis(RunPhase.CUT_1, candidate = true),

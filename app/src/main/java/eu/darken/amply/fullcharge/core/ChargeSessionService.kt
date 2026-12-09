@@ -1249,7 +1249,8 @@ class ChargeSessionService : Service() {
     private suspend fun watcherNotification(): android.app.Notification {
         val run = runCatching { qualificationRunStore.currentRun() }.getOrNull()
         return if (run != null) {
-            SessionNotifications.qualification(this, run.phase.messageRes, run.lowCap)
+            val message = run.phase.message(cap = run.lowCap, candidate = run.candidate)
+            SessionNotifications.qualification(this, message.res, message.percent)
         } else {
             SessionNotifications.monitoring(this)
         }

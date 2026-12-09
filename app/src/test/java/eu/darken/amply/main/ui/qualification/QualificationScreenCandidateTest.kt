@@ -9,10 +9,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.amply.R
+import eu.darken.amply.charging.core.ChargePolicy
 import eu.darken.amply.charging.core.access.BackendStatus
 import eu.darken.amply.charging.core.access.shizuku.ManagerBackend
 import eu.darken.amply.charging.core.qualification.IneligibleReason
 import eu.darken.amply.charging.core.qualification.RunEligibility
+import eu.darken.amply.charging.core.qualification.RunPhase
+import eu.darken.amply.charging.core.qualification.RunShape
 import eu.darken.amply.common.ca.toCaString
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
@@ -125,6 +128,43 @@ class QualificationScreenCandidateTest {
         val text = string(R.string.qualification_blocked_above_approach_start, 65)
         text.contains("65%") shouldBe true
         shown(text)
+    }
+
+    @Test
+    fun `a running candidate's first cut shows the candidate sentence`() {
+        render(
+            QualificationUiState(
+                step = QualificationStep.RUNNING,
+                candidate = true,
+                run = RunProgressUi(
+                    phase = RunPhase.CUT_1,
+                    shape = RunShape.FIXED_CAP,
+                    lowCap = 80,
+                    candidate = true,
+                    elapsedMillis = 52 * 60_000L,
+                    phaseElapsedMillis = 38 * 60_000L,
+                    phaseBudgetMillis = phaseBudgetMillis(RunPhase.CUT_1, candidate = true),
+                    percent = 74,
+                    charging = true,
+                    commanded = ChargePolicy.FixedLimit(80),
+                    commandAcked = true,
+                ),
+            ),
+        )
+
+        shown(string(R.string.qualification_phase_cut_1_candidate, 80))
+        compose.onNodeWithText(string(R.string.qualification_phase_cut_1, 80)).assertDoesNotExist()
+    }
+
+    /** Every phase sentence formats with the one argument [RunPhase.message] supplies, on both kinds of run. */
+    @Test
+    fun `every phase sentence formats its percentage`() {
+        listOf(false, true).forEach { candidate ->
+            RunPhase.entries.forEach { phase ->
+                val message = phase.message(cap = 80, candidate = candidate)
+                string(message.res, message.percent).contains("${message.percent}%") shouldBe true
+            }
+        }
     }
 
     @Test

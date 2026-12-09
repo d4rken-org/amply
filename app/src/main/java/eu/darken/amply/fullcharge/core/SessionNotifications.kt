@@ -117,7 +117,7 @@ object SessionNotifications {
      * are waiting on invisible: this names the phase and offers a way to stop it without reopening
      * the app.
      */
-    fun qualification(context: Context, @StringRes phaseRes: Int, lowCap: Int): Notification {
+    fun qualification(context: Context, @StringRes phaseRes: Int, percent: Int): Notification {
         ensureChannels(context)
         val cancelPendingIntent = PendingIntent.getService(
             context,
@@ -136,8 +136,8 @@ object SessionNotifications {
         return NotificationCompat.Builder(context, MONITOR_CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(context.getString(R.string.qualification_notification_title))
-            .setContentText(context.getString(phaseRes, lowCap))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(phaseRes, lowCap)))
+            .setContentText(context.getString(phaseRes, percent))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(phaseRes, percent)))
             .setContentIntent(openPendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
