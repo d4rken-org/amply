@@ -7,6 +7,7 @@ import eu.darken.amply.R
 import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
 import eu.darken.amply.charging.core.DeviceInfo
+import eu.darken.amply.charging.core.SettingProbe
 import eu.darken.amply.charging.core.access.AccessBackend
 import eu.darken.amply.charging.core.access.SettingMutation
 import eu.darken.amply.charging.core.access.SettingNamespace
@@ -46,6 +47,7 @@ abstract class SamsungChargingAdapter : ChargingAdapter {
                 else -> R.string.adapter_detail_samsung_ready
             },
             contributionWanted = matched && !device.hasProtectBattery,
+            requiredSettingMissing = matched && device.protectBatteryProbe == SettingProbe.ABSENT,
         )
     }
 

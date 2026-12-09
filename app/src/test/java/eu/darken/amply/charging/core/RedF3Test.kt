@@ -223,4 +223,42 @@ class RedF3Test {
         RedF3GlobalShadow.puts shouldBe emptyList()
         result.success shouldBe false
     }
+
+    /**
+     * The runner merges the next phase in before its write lands, so the record's `commanded` is
+     * already the policy being written; the policy the setting must still read is passed explicitly.
+     */
+    @Test
+    fun `an explicit expectedPrevious after a phase merge is what the run write is checked against`() = runTest {
+        openRun(RunPhase.CUT_1, commanded = ChargePolicy.FixedLimit(80))
+        // Still the baseline phase's released cap.
+        RedF3GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
+
+        val result = repository.applyForQualification(
+            ChargePolicy.FixedLimit(80),
+            "token-f3",
+            expectedPrevious = ChargePolicy.Unrestricted,
+        )
+
+        result.success shouldBe true
+        result.configurationDrift shouldBe false
+        RedF3GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] shouldBe "1"
+    }
+
+    @Test
+    fun `an explicit expectedPrevious after a phase merge still catches a native change`() = runTest {
+        openRun(RunPhase.CUT_1, commanded = ChargePolicy.FixedLimit(80))
+        // The user switched protection back on natively between the tick and the write.
+        RedF3GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
+
+        val result = repository.applyForQualification(
+            ChargePolicy.FixedLimit(80),
+            "token-f3",
+            expectedPrevious = ChargePolicy.Unrestricted,
+        )
+
+        RedF3GlobalShadow.puts shouldBe emptyList()
+        result.success shouldBe false
+        result.configurationDrift shouldBe true
+    }
 }

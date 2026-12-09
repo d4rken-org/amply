@@ -486,6 +486,28 @@ class ChargingRepository @Inject constructor(
         }
         val adapter = selection.adapter
         if (adapter == null || !selection.support.controlEnabled) {
+            // A run's write refused by a probe that matched its adapter: the setting may have been
+            // reset natively since the tick read it (Samsung drops `protect_battery`, so the probe no
+            // longer enables control). That is the user's newer choice, not a failed write. Drift
+            // ends the run without a restore, so a read error keeps the ordinary failure; the probe's
+            // missing-setting state decides only where there is no sync read to take.
+            if (gate == WriteGate.QUALIFICATION_RUN && adapter != null && selection.support.matched &&
+                expectedPrevious != null
+            ) {
+                val drift = if (adapter.verification == VerificationStrategy.SYNC_READBACK) {
+                    freshReadLocked(adapter)?.takeIf { it.driftsFrom(expectedPrevious) }
+                } else if (selection.support.requiredSettingMissing) {
+                    ChargeObservation.Unknown(selection.support.detail.toCaString(), unrecognizedValue = true)
+                } else {
+                    null
+                }
+                if (drift != null) {
+                    log(TAG, Logging.Priority.WARN) {
+                        "Not writing ${policy.stableId}: control refused after a native change, read $drift"
+                    }
+                    return ApplyResult(false, drift, "Configuration changed natively", configurationDrift = true)
+                }
+            }
             val detail = selection.support.detail.toCaString()
             val observation = ChargeObservation.Unsupported(detail)
             // Also drop the standing ready note, any hardware-unconfirmed warning and the
@@ -533,18 +555,8 @@ class ChargingRepository @Inject constructor(
         if (expectedPrevious != null && adapter.verification == VerificationStrategy.SYNC_READBACK) {
             // A fresh read, the last thing before the first mutation. An unreadable state proceeds:
             // a read error — a timed-out Shizuku bind included — is no evidence that anything changed.
-            val current = try {
-                readSyncWithFallback(adapter)
-            } catch (e: TimeoutCancellationException) {
-                currentCoroutineContext().ensureActive()
-                null
-            }
-            val drifted = when (current) {
-                is ChargeObservation.Verified -> current.policy != expectedPrevious
-                is ChargeObservation.Unknown -> current.unrecognizedValue
-                else -> false
-            }
-            if (drifted && current != null) {
+            val current = freshReadLocked(adapter)
+            if (current != null && current.driftsFrom(expectedPrevious)) {
                 log(TAG, Logging.Priority.WARN) {
                     "Not writing ${policy.stableId}: expected ${expectedPrevious.stableId}, read $current"
                 }
@@ -725,6 +737,24 @@ class ChargingRepository @Inject constructor(
         )
         scheduleSettle(now)
         return ApplyResult(true, observation, message.get(context))
+    }
+
+    /** A sync read for a drift check, where a timed-out read is no evidence and reads as null. */
+    private suspend fun freshReadLocked(adapter: ChargingAdapter): ChargeObservation? = try {
+        readSyncWithFallback(adapter)
+    } catch (e: TimeoutCancellationException) {
+        currentCoroutineContext().ensureActive()
+        null
+    }
+
+    /**
+     * A verified other policy, or a value that was read but maps to nothing the adapter knows. A read
+     * error is not drift.
+     */
+    private fun ChargeObservation.driftsFrom(expected: ChargePolicy): Boolean = when (this) {
+        is ChargeObservation.Verified -> policy != expected
+        is ChargeObservation.Unknown -> unrecognizedValue
+        else -> false
     }
 
     /** Best-effort: a scheduler failure must never replace or suppress the outcome just published. */
