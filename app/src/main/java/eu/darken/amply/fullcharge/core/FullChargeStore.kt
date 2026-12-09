@@ -292,26 +292,6 @@ class FullChargeStore @Inject constructor(
         return cleared
     }
 
-    /**
-     * Put [replacement] (null empties the slot) back **only if the slot still holds the target
-     * [workId] registered** — the same ownership rule as [clearPendingRecoveryTargetIfOwnedBy], for a
-     * producer handing back a slot it took for a write that never happened.
-     *
-     * @return true when the slot was replaced; false when it belongs to someone else and was left alone.
-     */
-    suspend fun replaceRecoveryIfOwnedBy(workId: String, replacement: RecoveryRecord?): Boolean {
-        var replaced = false
-        recoveryValue.update { current ->
-            if (current?.workId == workId) {
-                replaced = true
-                replacement
-            } else {
-                current
-            }
-        }
-        return replaced
-    }
-
     /** The boot count during which Amply last ran — used to spot re-delivered BOOT_COMPLETED broadcasts. */
     suspend fun lastSeenBootCount(): Int? = lastSeenBootCountValue.value()
 
