@@ -98,6 +98,11 @@ data class ApplyResult(
     val success: Boolean,
     val observation: ChargeObservation,
     val message: String,
+    /**
+     * Nothing was written because the setting no longer read as the caller expected: a native change
+     * landed first. Only `ChargingRepository.applyForQualification` sets it.
+     */
+    val configurationDrift: Boolean = false,
 )
 
 /**
