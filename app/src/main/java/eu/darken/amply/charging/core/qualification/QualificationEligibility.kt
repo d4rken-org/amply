@@ -165,17 +165,19 @@ fun qualificationEligibility(
     if (pendingRecovery) return RunEligibility.Ineligible(IneligibleReason.RECOVERY_PENDING)
     if (ruleOwnsPolicy) return RunEligibility.Ineligible(IneligibleReason.RULE_ACTIVE)
     if (!baselineReadable) return RunEligibility.Ineligible(IneligibleReason.BASELINE_UNREADABLE)
+    val candidate = candidateMapping(adapter)
+    val caps = testableCaps(adapter)
+    // An unplugged candidate above its start level is told to let it drop first. Answering "plug in"
+    // there would contradict the advice it was given while plugged, and the two would alternate.
+    if (!plugged && candidate) {
+        aboveApproachStart(caps, adapter.supportedPolicies, percent)?.let { return it }
+    }
     if (!plugged) return RunEligibility.Ineligible(IneligibleReason.NOT_CHARGING)
 
     if (percent >= QualificationProtocol.NEAR_FULL_PERCENT) {
         return RunEligibility.Ineligible(IneligibleReason.BATTERY_TOO_FULL)
     }
 
-    val caps = adapter.supportedPolicies.filterIsInstance<ChargePolicy.FixedLimit>()
-        .map { it.percent }
-        .filter { it < 100 }
-        .distinct()
-        .sorted()
     if (caps.isEmpty()) return RunEligibility.Ineligible(IneligibleReason.NO_TESTABLE_CAP)
 
     val plan = resolvePlan(caps, adapter.supportedPolicies, percent)
@@ -183,14 +185,26 @@ fun qualificationEligibility(
             IneligibleReason.BATTERY_LEVEL,
             requiredPercent = minimumStartPercent(caps, adapter.supportedPolicies),
         )
-    val candidate = candidateMapping(adapter)
     if (candidate) {
-        val maxStart = plan.lowCap - QualificationProtocol.CANDIDATE_APPROACH_MARGIN
-        if (percent > maxStart) {
-            return RunEligibility.Ineligible(IneligibleReason.ABOVE_APPROACH_START, maxStartPercent = maxStart)
-        }
+        aboveApproachStart(caps, adapter.supportedPolicies, percent)?.let { return it }
     }
     return RunEligibility.Eligible(adapter, plan, isCandidate = candidate)
+}
+
+private fun testableCaps(adapter: ChargingAdapter): List<Int> =
+    adapter.supportedPolicies.filterIsInstance<ChargePolicy.FixedLimit>()
+        .map { it.percent }
+        .filter { it < 100 }
+        .distinct()
+        .sorted()
+
+/** [IneligibleReason.ABOVE_APPROACH_START] for a valid [percent] above a candidate's start level, else null. */
+private fun aboveApproachStart(caps: List<Int>, policies: List<ChargePolicy>, percent: Int): RunEligibility? {
+    if (caps.isEmpty()) return null
+    val plan = resolvePlan(caps, policies, percent) ?: return null
+    val maxStart = plan.lowCap - QualificationProtocol.CANDIDATE_APPROACH_MARGIN
+    if (percent <= maxStart) return null
+    return RunEligibility.Ineligible(IneligibleReason.ABOVE_APPROACH_START, maxStartPercent = maxStart)
 }
 
 /**
