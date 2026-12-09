@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -83,6 +84,12 @@ class EnforcementRecorder @Inject constructor(
     private var previousPlugged: Boolean? = null
     private var plugSessionId: Long = 0L
 
+    /**
+     * How many offered ticks have been fully processed, failed ones included. Test-only: lets a test
+     * wait for one tick to finish before it changes what the next one will read.
+     */
+    internal val processedTicks = MutableStateFlow(0L)
+
     init {
         scope.launch {
             for (tick in ticks) {
@@ -93,6 +100,7 @@ class EnforcementRecorder @Inject constructor(
                 } catch (e: Exception) {
                     log(TAG, Logging.Priority.WARN) { "Enforcement tick failed: ${e.message}" }
                 }
+                processedTicks.value += 1
             }
         }
     }

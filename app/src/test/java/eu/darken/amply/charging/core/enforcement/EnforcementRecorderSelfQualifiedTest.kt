@@ -120,6 +120,7 @@ class EnforcementRecorderSelfQualifiedTest {
     private lateinit var enforcementStore: EnforcementEvidenceStore
     private lateinit var repository: ChargingRepository
     private lateinit var recorder: EnforcementRecorder
+    private var offered = 0L
 
     @Before
     fun setup() {
@@ -221,7 +222,7 @@ class EnforcementRecorderSelfQualifiedTest {
         ShadowSystemProperties.reset()
     }
 
-    /** Offer one plugged tick and drain the recorder until it goes quiet. */
+    /** Offer one plugged tick and run the recorder until it has fully processed it. */
     private fun tick(percent: Int, at: Long) {
         recorder.offer(
             RawEnforcementTick(
@@ -232,8 +233,12 @@ class EnforcementRecorderSelfQualifiedTest {
                 wallMillis = at,
             ),
         )
+        // Done when the recorder reports this tick processed, not when its queue merely looks idle:
+        // a tick parked on store I/O leaves the queue empty without being finished.
+        offered++
         val deadline = System.currentTimeMillis() + 8_000L
-        while (System.currentTimeMillis() < deadline && steps.step()) Unit
+        while (recorder.processedTicks.value < offered && System.currentTimeMillis() < deadline) steps.step()
+        recorder.processedTicks.value shouldBe offered
     }
 
     private fun stored() = runBlocking { enforcementStore.currentState() }
@@ -276,6 +281,6 @@ class EnforcementRecorderSelfQualifiedTest {
             queued.add(block)
         }
 
-        fun step(): Boolean = queued.poll(300L, TimeUnit.MILLISECONDS)?.also { it.run() } != null
+        fun step(): Boolean = queued.poll(50L, TimeUnit.MILLISECONDS)?.also { it.run() } != null
     }
 }

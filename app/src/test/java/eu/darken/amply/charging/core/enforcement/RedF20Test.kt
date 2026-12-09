@@ -123,6 +123,7 @@ class RedF20Test {
     private lateinit var runStore: QualificationRunStore
     private lateinit var enforcementStore: EnforcementEvidenceStore
     private lateinit var recorder: EnforcementRecorder
+    private var offered = 0L
     private val steps = StepDispatcher()
     private lateinit var repository: ChargingRepository
 
@@ -216,8 +217,12 @@ class RedF20Test {
                 wallMillis = at,
             ),
         )
+        // Done when the recorder reports this tick processed, not when its queue merely looks idle:
+        // a tick parked on store I/O leaves the queue empty without being finished.
+        offered++
         val deadline = System.currentTimeMillis() + 8_000L
-        while (System.currentTimeMillis() < deadline && steps.step()) Unit
+        while (recorder.processedTicks.value < offered && System.currentTimeMillis() < deadline) steps.step()
+        recorder.processedTicks.value shouldBe offered
     }
 
     @Test
@@ -256,6 +261,6 @@ class RedF20Test {
             queued.add(block)
         }
 
-        fun step(): Boolean = queued.poll(300L, TimeUnit.MILLISECONDS)?.also { it.run() } != null
+        fun step(): Boolean = queued.poll(50L, TimeUnit.MILLISECONDS)?.also { it.run() } != null
     }
 }
