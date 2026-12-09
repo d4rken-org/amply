@@ -10,6 +10,7 @@ import eu.darken.amply.battery.core.BatteryReadout
 import eu.darken.amply.charging.core.access.AccessBackend
 import eu.darken.amply.charging.core.access.AccessResolver
 import eu.darken.amply.charging.core.access.AccessSnapshot
+import eu.darken.amply.charging.core.access.SettingMutation
 import eu.darken.amply.charging.core.access.shizuku.PrivilegedManager
 import eu.darken.amply.charging.core.access.shizuku.ShizukuController
 import eu.darken.amply.charging.core.access.withManagerName
@@ -337,7 +338,12 @@ class ChargingRepository @Inject constructor(
             val observation = ChargeObservation.Unsupported(
                 R.string.charging_reason_qualification_not_running.toCaString(),
             )
-            return@withLock ApplyResult(false, observation, "No qualification run in progress")
+            return@withLock ApplyResult(
+                false,
+                observation,
+                "No qualification run in progress",
+                refusedBeforeWrite = true,
+            )
         }
         val expected = expectedPrevious
             ?: live.commanded?.let { ChargePolicy.fromStableId(it) }
@@ -505,7 +511,13 @@ class ChargingRepository @Inject constructor(
                     log(TAG, Logging.Priority.WARN) {
                         "Not writing ${policy.stableId}: control refused after a native change, read $drift"
                     }
-                    return ApplyResult(false, drift, "Configuration changed natively", configurationDrift = true)
+                    return ApplyResult(
+                        false,
+                        drift,
+                        "Configuration changed natively",
+                        configurationDrift = true,
+                        refusedBeforeWrite = true,
+                    )
                 }
             }
             val detail = selection.support.detail.toCaString()
@@ -521,7 +533,12 @@ class ChargingRepository @Inject constructor(
                 unconfirmedTarget = null,
                 capAwaitsHardwareConfirmation = false,
             )
-            return ApplyResult(false, observation, context.getString(selection.support.detail))
+            return ApplyResult(
+                false,
+                observation,
+                context.getString(selection.support.detail),
+                refusedBeforeWrite = true,
+            )
         }
         // The licensed set, not the adapter's raw one: a self-qualified tier proves only the policies
         // its run exercised, and the display narrowing above would be cosmetic if a write could still
@@ -537,7 +554,7 @@ class ChargingRepository @Inject constructor(
                     )
                 },
             )
-            return ApplyResult(false, observation, "Unsupported policy")
+            return ApplyResult(false, observation, "Unsupported policy", refusedBeforeWrite = true)
         }
         val backend = accessResolver.writeBackend(preferShizuku = adapter.preferShizukuForWrites)
         if (backend == null) {
@@ -550,7 +567,7 @@ class ChargingRepository @Inject constructor(
                 unconfirmedTarget = null,
                 capAwaitsHardwareConfirmation = false,
             )
-            return ApplyResult(false, observation, "Setup required")
+            return ApplyResult(false, observation, "Setup required", refusedBeforeWrite = true)
         }
         if (expectedPrevious != null && adapter.verification == VerificationStrategy.SYNC_READBACK) {
             // A fresh read, the last thing before the first mutation. An unreadable state proceeds:
@@ -560,7 +577,13 @@ class ChargingRepository @Inject constructor(
                 log(TAG, Logging.Priority.WARN) {
                     "Not writing ${policy.stableId}: expected ${expectedPrevious.stableId}, read $current"
                 }
-                return ApplyResult(false, current, "Configuration changed natively", configurationDrift = true)
+                return ApplyResult(
+                    false,
+                    current,
+                    "Configuration changed natively",
+                    configurationDrift = true,
+                    refusedBeforeWrite = true,
+                )
             }
         }
 
@@ -580,8 +603,11 @@ class ChargingRepository @Inject constructor(
             busy = true,
             message = caString { it.getString(R.string.charging_message_applying, policy.label.get(it)) },
         )
+        // Counts the adapter's backend writes, so a refusal it reaches before touching anything (a
+        // prerequisite read that does not decode) can be told from a write that failed part-way.
+        val counted = WriteCountingBackend(backend)
         val written = runPolicyWrite(
-            write = { if (forceNotify) adapter.reapply(policy, backend) else adapter.apply(policy, backend) },
+            write = { if (forceNotify) adapter.reapply(policy, counted) else adapter.apply(policy, counted) },
             onTimeout = { log(TAG, Logging.Priority.ERROR) { "Settings write timed out for ${policy.stableId}" } },
         )
         if (!written) {
@@ -599,7 +625,7 @@ class ChargingRepository @Inject constructor(
                 capAwaitsHardwareConfirmation = false,
                 message = R.string.charging_message_write_failed.toCaString(),
             )
-            return ApplyResult(false, observation, "Write failed")
+            return ApplyResult(false, observation, "Write failed", refusedBeforeWrite = counted.writes == 0)
         }
 
         // The physical write committed. Record it durably even under cancellation (the setting already
@@ -947,6 +973,18 @@ class ChargingRepository @Inject constructor(
 
     private companion object {
         val TAG = logTag("Charging", "Repository")
+    }
+}
+
+/** Delegates to [delegate], counting every write attempted, successful or not. */
+internal class WriteCountingBackend(private val delegate: AccessBackend) : AccessBackend by delegate {
+    @Volatile
+    var writes = 0
+        private set
+
+    override suspend fun write(mutation: SettingMutation): Boolean {
+        writes++
+        return delegate.write(mutation)
     }
 }
 

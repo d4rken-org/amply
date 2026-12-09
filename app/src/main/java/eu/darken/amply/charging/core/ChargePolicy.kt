@@ -103,6 +103,12 @@ data class ApplyResult(
      * landed first. Only `ChargingRepository.applyForQualification` sets it.
      */
     val configurationDrift: Boolean = false,
+    /**
+     * The write was refused before any setting was touched: a precondition failed, or the adapter
+     * gave up having issued no backend write. False whenever a write was attempted, even a failed one,
+     * since that may have changed something.
+     */
+    val refusedBeforeWrite: Boolean = false,
 )
 
 /**
