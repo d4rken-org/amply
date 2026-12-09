@@ -114,10 +114,16 @@ class EnforcementRecorderTest {
     }
 
     @Test
-    fun `a verified mapping is unaffected by a self-qualified tier`() {
-        // LineageOS keeps the opt-in gate exactly as before.
-        observe(mappingVerified = true, selfQualified = true, verificationStarted = false) shouldBe false
+    fun `a self-qualified verified mapping observes without the opt-in`() {
+        // LineageOS: a pass grants control without the opt-in, and a refutation must still outrank it.
+        observe(mappingVerified = true, selfQualified = true, verificationStarted = false) shouldBe true
+    }
+
+    @Test
+    fun `a verified mapping without a pass still needs the opt-in`() {
+        observe(mappingVerified = true, selfQualified = false, verificationStarted = false) shouldBe false
         observe(mappingVerified = true, selfQualified = false, verificationStarted = true) shouldBe true
+        observe(mappingVerified = true, selfQualified = true, verificationStarted = true) shouldBe true
     }
 
     private val licensed = listOf(ChargePolicy.FixedLimit(80), ChargePolicy.Unrestricted)
@@ -175,21 +181,44 @@ class EnforcementRecorderTest {
     @Test
     fun `a verified mapping evaluates on the opt-in whatever the read-back, as before`() {
         listOf(verified(ChargePolicy.FixedLimit(70)), unrecognized, null).forEach { configured ->
-            enforcementTickAction(
-                mappingVerified = true,
-                selfQualified = false,
-                verificationStarted = true,
-                licensedPolicies = null,
-                configured = configured,
-            ) shouldBe EnforcementTickAction.EVALUATE
-            enforcementTickAction(
-                mappingVerified = true,
-                selfQualified = true,
-                verificationStarted = false,
-                licensedPolicies = licensed,
-                configured = configured,
-            ) shouldBe EnforcementTickAction.IGNORE
+            listOf(false, true).forEach { selfQualified ->
+                enforcementTickAction(
+                    mappingVerified = true,
+                    selfQualified = selfQualified,
+                    verificationStarted = true,
+                    licensedPolicies = licensed,
+                    configured = configured,
+                ) shouldBe EnforcementTickAction.EVALUATE
+            }
         }
+    }
+
+    @Test
+    fun `a verified mapping without the opt-in or a pass is ignored`() {
+        enforcementTickAction(
+            mappingVerified = true,
+            selfQualified = false,
+            verificationStarted = false,
+            licensedPolicies = licensed,
+            configured = verified(ChargePolicy.FixedLimit(80)),
+        ) shouldBe EnforcementTickAction.IGNORE
+    }
+
+    private fun selfQualifiedVerifiedAction(configured: ChargeObservation?) = enforcementTickAction(
+        mappingVerified = true,
+        selfQualified = true,
+        verificationStarted = false,
+        licensedPolicies = licensed,
+        configured = configured,
+    )
+
+    @Test
+    fun `a self-qualified verified mapping without the opt-in evaluates only a verified licensed read-back`() {
+        selfQualifiedVerifiedAction(verified(ChargePolicy.FixedLimit(80))) shouldBe EnforcementTickAction.EVALUATE
+        selfQualifiedVerifiedAction(verified(ChargePolicy.Unrestricted)) shouldBe EnforcementTickAction.EVALUATE
+        selfQualifiedVerifiedAction(verified(ChargePolicy.FixedLimit(70))) shouldBe EnforcementTickAction.RESET
+        selfQualifiedVerifiedAction(unrecognized) shouldBe EnforcementTickAction.RESET
+        selfQualifiedVerifiedAction(null) shouldBe EnforcementTickAction.RESET
     }
 
     private fun tick(percent: Int, configured: ChargeObservation?, index: Int) = EnforcementSample(
