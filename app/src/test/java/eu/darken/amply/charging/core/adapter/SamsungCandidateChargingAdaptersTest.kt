@@ -269,9 +269,40 @@ class SamsungCandidateChargingAdaptersTest {
 
     @Test
     fun `apply fails when the read back does not decode to the policy`() = runTest {
-        // The write lands but a foreign threshold stays behind, so the state is not one the adapter wrote.
-        oneUi67.apply(ChargePolicy.FixedLimit(80), FakeBackend(rows("0", "85"))) shouldBe false
         oneUi9.apply(ChargePolicy.FixedLimit(80), FakeBackend(dropWrites = true)) shouldBe false
+    }
+
+    /**
+     * A threshold the write leaves alone and the decode refuses would make the read-back fail only
+     * after `protect_battery` changed, so nothing is written at all.
+     */
+    @Test
+    fun `a threshold the write leaves undecodable refuses before any write`() = runTest {
+        val refused = listOf(
+            Triple(oneUi67, ChargePolicy.FixedLimit(80), rows("0", "85")),
+            Triple(oneUi67, ChargePolicy.Unrestricted, rows("1", "85")),
+            Triple(oneUi67, ChargePolicy.Unrestricted, rows("1", "")),
+            Triple(oneUi9, ChargePolicy.Unrestricted, rows("1", "95")),
+            Triple(oneUi9, ChargePolicy.Unrestricted, rows("1", null)),
+        )
+        refused.forEach { (adapter, policy, original) ->
+            val backend = FakeBackend(original.toMutableMap())
+
+            adapter.apply(policy, backend) shouldBe false
+
+            backend.writes shouldBe emptyList()
+            backend.values shouldBe original
+        }
+        val unreadable = FakeBackend(rows("1", "80"), unreadable = setOf(threshold))
+        oneUi67.apply(ChargePolicy.Unrestricted, unreadable) shouldBe false
+        unreadable.writes shouldBe emptyList()
+    }
+
+    @Test
+    fun `one ui 9's limit write sets the threshold itself, so any prior threshold is fine`() = runTest {
+        listOf(rows("0", null), rows("0", "95")).forEach { original ->
+            oneUi9.apply(ChargePolicy.FixedLimit(80), FakeBackend(original)) shouldBe true
+        }
     }
 
     @Test
@@ -299,15 +330,17 @@ class SamsungCandidateChargingAdaptersTest {
             ChargePolicy.Adaptive,
             ChargePolicy.PauseAtFull,
         ) + (50..100).map { ChargePolicy.FixedLimit(it) }
+        // Seeded with a threshold both generations decode, so every supported write gets past its
+        // pre-write check and actually emits its mutations.
         candidates.forEach { adapter ->
             adapter.supportedPolicies.forEach { policy ->
-                val backend = FakeBackend()
+                val backend = FakeBackend(rows(null, "80"))
                 adapter.apply(policy, backend)
                 adapter.reapply(policy, backend)
                 backend.writes.isNotEmpty() shouldBe true
             }
             policies.forEach { policy ->
-                val backend = FakeBackend()
+                val backend = FakeBackend(rows(null, "80"))
                 adapter.apply(policy, backend)
                 adapter.reapply(policy, backend)
                 backend.writes.forEach { mutation ->

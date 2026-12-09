@@ -198,23 +198,27 @@ class OplusColorOs16CandidateAdapterTest {
         )
     }
 
+    /** Unrestricted too: it decodes only at level 80 as well, and the level is never written. */
     @Test
-    fun `fixed limit writes nothing unless the level is exactly 80`() = runTest {
-        listOf(
-            rows("0", "0", "85"),
-            rows("0", "0", null),
-            rows("0", "0", "080"),
-        ).forEach { original ->
-            val backend = FakeBackend(original.toMutableMap())
+    fun `nothing is written unless the level is exactly 80`() = runTest {
+        listOf(ChargePolicy.FixedLimit(80), ChargePolicy.Unrestricted).forEach { policy ->
+            listOf(
+                rows("0", "0", "85"),
+                rows("1", "0", "90"),
+                rows("0", "0", null),
+                rows("0", "0", "080"),
+            ).forEach { original ->
+                val backend = FakeBackend(original.toMutableMap())
 
-            adapter.apply(ChargePolicy.FixedLimit(80), backend) shouldBe false
+                adapter.apply(policy, backend) shouldBe false
 
-            backend.writes shouldBe emptyList()
-            backend.values shouldBe original
+                backend.writes shouldBe emptyList()
+                backend.values shouldBe original
+            }
+            val blocked = FakeBackend(rows("0", "0", "80"), unreadable = setOf(level))
+            adapter.apply(policy, blocked) shouldBe false
+            blocked.writes shouldBe emptyList()
         }
-        val blocked = FakeBackend(rows("0", "0", "80"), unreadable = setOf(level))
-        adapter.apply(ChargePolicy.FixedLimit(80), blocked) shouldBe false
-        blocked.writes shouldBe emptyList()
     }
 
     @Test
@@ -232,8 +236,7 @@ class OplusColorOs16CandidateAdapterTest {
     @Test
     fun `apply fails when the read back does not decode to the policy`() = runTest {
         adapter.apply(ChargePolicy.FixedLimit(80), FakeBackend(rows("0", "0", "80"), dropWrites = true)) shouldBe false
-        // The switches land but the level is not one the adapter decodes.
-        adapter.apply(ChargePolicy.Unrestricted, FakeBackend(rows("1", "0", "90"))) shouldBe false
+        adapter.apply(ChargePolicy.Unrestricted, FakeBackend(rows("1", "0", "80"), dropWrites = true)) shouldBe false
     }
 
     @Test

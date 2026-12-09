@@ -219,14 +219,14 @@ class OplusColorOs16CandidateAdapter @Inject constructor() : ChargingAdapter {
     override suspend fun apply(policy: ChargePolicy, backend: AccessBackend): Boolean {
         // Write the "off" key first to avoid a transient both-on state during the transition.
         val changes = when (policy) {
-            ChargePolicy.FixedLimit(CANDIDATE_LIMIT) -> {
-                val level = backend.read(SettingNamespace.SYSTEM, KEY_LEVEL)
-                if (!level.readable || level.value != LEVEL_CANDIDATE) return false
-                listOf(KEY_SMART to OFF, KEY_REGULAR to ON)
-            }
+            ChargePolicy.FixedLimit(CANDIDATE_LIMIT) -> listOf(KEY_SMART to OFF, KEY_REGULAR to ON)
             ChargePolicy.Unrestricted -> listOf(KEY_REGULAR to OFF, KEY_SMART to OFF)
             else -> return false
         }
+        // Every state decodes only at level 80, Unrestricted included, and the level is never
+        // written: at any other level the switches would change and then fail the read-back.
+        val level = backend.read(SettingNamespace.SYSTEM, KEY_LEVEL)
+        if (!level.readable || level.value != LEVEL_CANDIDATE) return false
         val mutations = changes.map { (key, value) -> SettingMutation(SettingNamespace.SYSTEM, key, value) }
         if (!mutations.all { backend.write(it) }) return false
         val observed = read(backend)
