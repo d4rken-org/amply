@@ -238,16 +238,17 @@ internal fun shouldObserveEnforcement(
 }
 
 /**
- * Whether this adapter's cap is watched for a refutation. On a verified mapping that takes the user's
- * opt-in for this build. On a candidate it takes a guided-run pass, and the opt-in is ignored as the
- * gate ignores it: without a pass the written value is a guess, and charging past a guessed cap says
- * the guess is wrong, not that the hardware ignores it.
+ * Whether this adapter's cap is watched for a refutation. A guided-run pass always enables it, so a
+ * refutation can still outrank the pass. On a verified mapping the user's opt-in for this build enables
+ * it as well. On a candidate the opt-in is ignored as the gate ignores it: without a pass the written
+ * value is a guess, and charging past a guessed cap says the guess is wrong, not that the hardware
+ * ignores it.
  */
 internal fun enforcementObservationEnabled(
     mappingVerified: Boolean,
     selfQualified: Boolean,
     verificationStarted: Boolean,
-): Boolean = if (mappingVerified) verificationStarted else selfQualified
+): Boolean = selfQualified || (mappingVerified && verificationStarted)
 
 internal fun AdapterSelection.isSelfQualified(): Boolean = support.enforcement == EnforcementStatus.SELF_QUALIFIED
 
@@ -264,9 +265,10 @@ internal enum class EnforcementTickAction {
 /**
  * What one tick may do to the observation progress.
  *
- * On a self-qualified candidate only a [ChargeObservation.Verified] read-back of a policy the pass
- * licensed is evaluated, and anything else resets rather than skips. Skipping would keep the climb
- * across the gap:
+ * A verified mapping the user opted into evaluates every observed tick. When observation rests on a
+ * guided-run pass alone (a candidate, or a verified mapping without the opt-in), only a
+ * [ChargeObservation.Verified] read-back of a policy the pass licensed is evaluated, and anything else
+ * resets rather than skips. Skipping would keep the climb across the gap:
  *
  * ```
  * licensed 80% at 79 → native mode the pass never exercised, level climbs to 85 → licensed 80% at 85
@@ -282,7 +284,7 @@ internal fun enforcementTickAction(
     configured: ChargeObservation?,
 ): EnforcementTickAction = when {
     !enforcementObservationEnabled(mappingVerified, selfQualified, verificationStarted) -> EnforcementTickAction.IGNORE
-    mappingVerified -> EnforcementTickAction.EVALUATE
+    mappingVerified && verificationStarted -> EnforcementTickAction.EVALUATE
     configured is ChargeObservation.Verified && configured.policy in licensedPolicies.orEmpty() ->
         EnforcementTickAction.EVALUATE
     else -> EnforcementTickAction.RESET
