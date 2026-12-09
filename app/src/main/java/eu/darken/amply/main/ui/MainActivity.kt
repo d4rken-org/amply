@@ -628,6 +628,8 @@ class MainActivity : ComponentActivity() {
                                 state = qualificationState,
                                 onExit = { destination = SettingsDestination.DASHBOARD },
                                 onRefresh = qualificationViewModel::refreshEligibility,
+                                onOpenShizuku = viewModel::openShizuku,
+                                onAllowShizuku = viewModel::requestShizukuPermission,
                                 onStart = qualificationViewModel::start,
                                 onCancel = qualificationViewModel::cancel,
                                 onNext = qualificationViewModel::goNext,

@@ -3,6 +3,7 @@ package eu.darken.amply.main.ui.qualification
 import androidx.annotation.StringRes
 import eu.darken.amply.R
 import eu.darken.amply.charging.core.ChargePolicy
+import eu.darken.amply.charging.core.qualification.QualificationProtocol
 import eu.darken.amply.charging.core.qualification.RunPhase
 import eu.darken.amply.charging.core.qualification.RunShape
 
@@ -51,6 +52,26 @@ internal fun runStep(phase: RunPhase, shape: RunShape): RunStepUi? {
     if (index < 0) return null
     val nameRes = phase.stepNameRes() ?: return null
     return RunStepUi(index = index + 1, total = phases.size, nameRes = nameRes)
+}
+
+/** What the running step's progress bar is scaled to: the engine's own time limit for [phase]. */
+internal fun phaseBudgetMillis(phase: RunPhase, candidate: Boolean): Long = when (phase) {
+    RunPhase.PREFLIGHT -> QualificationProtocol.PREFLIGHT_BUDGET_MILLIS
+    // Charging up to the cap is bounded by the charger rather than by the protocol, and is much the
+    // longest phase, so its progress bar is scaled to its own budget.
+    RunPhase.CHARGE_UP -> QualificationProtocol.CHARGE_UP_BUDGET_MILLIS
+    // The baseline's bounded window IS its budget — it never reaches the general phase budget — so
+    // scaling the bar to the latter would fill it to about 40% and then jump, in the one phase the
+    // user is explicitly asked to wait through.
+    RunPhase.BASELINE -> QualificationProtocol.BASELINE_WINDOW_MILLIS
+    // A candidate's first cut also waits for the battery to climb into the cap, so on the general
+    // budget the bar would sit full for most of that wait.
+    RunPhase.CUT_1 -> if (candidate) {
+        QualificationProtocol.CANDIDATE_CUT_BUDGET_MILLIS
+    } else {
+        QualificationProtocol.PHASE_BUDGET_MILLIS
+    }
+    RunPhase.RESUME, RunPhase.CUT_2 -> QualificationProtocol.PHASE_BUDGET_MILLIS
 }
 
 /**

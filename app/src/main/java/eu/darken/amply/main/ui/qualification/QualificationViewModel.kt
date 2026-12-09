@@ -2,6 +2,7 @@ package eu.darken.amply.main.ui.qualification
 
 import android.content.Context
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,10 +12,11 @@ import eu.darken.amply.BuildConfig
 import eu.darken.amply.battery.core.BatteryReadout
 import eu.darken.amply.battery.core.BatteryReadoutSource
 import eu.darken.amply.charging.core.ChargePolicy
+import eu.darken.amply.charging.core.ChargingRepository
 import eu.darken.amply.charging.core.DeviceInfo
+import eu.darken.amply.charging.core.access.BackendStatus
 import eu.darken.amply.charging.core.enforcement.BuildIdentitySource
 import eu.darken.amply.charging.core.qualification.IneligibleReason
-import eu.darken.amply.charging.core.qualification.QualificationProtocol
 import eu.darken.amply.charging.core.qualification.QualificationReport
 import eu.darken.amply.charging.core.qualification.QualificationRestorePresentation
 import eu.darken.amply.charging.core.qualification.QualificationRunRecord
@@ -97,6 +99,16 @@ data class QualificationUiState(
     val issueUrl: String = "",
     /** Live pre-check figures; only present while the pre-check step is on screen. */
     val precheck: PrecheckStatusUi? = null,
+    /**
+     * The selected adapter's value mapping is a guess (`ChargingAdapter.mappingVerified` false), so
+     * the intro describes the candidate run. Known before eligibility is, which only says so once
+     * the run could start.
+     */
+    val candidate: Boolean = false,
+    /** A candidate adapter's `candidateBaselineHint`; null on every other adapter. */
+    @get:StringRes val candidateBaselineHint: Int? = null,
+    /** Privileged-manager status, for the access action when the pre-check blocks on access. */
+    val shizuku: BackendStatus? = null,
 ) {
     val eligible: Boolean get() = eligibility is RunEligibility.Eligible
     val ineligibleReason: IneligibleReason?
@@ -119,13 +131,21 @@ class QualificationViewModel @Inject constructor(
     private val runStore: QualificationRunStore,
     private val buildIdentity: BuildIdentitySource,
     private val batteryReadoutSource: BatteryReadoutSource,
+    private val repository: ChargingRepository,
 ) : ViewModel() {
 
     private val step = MutableStateFlow(QualificationStep.INTRO)
     private val eligibility = MutableStateFlow<RunEligibility?>(null)
     private val delivery = MutableStateFlow(Delivery())
+    private val candidateInfo = MutableStateFlow(CandidateInfo())
 
     private data class Delivery(val reportText: String = "", val issueUrl: String = "")
+
+    private data class CandidateInfo(val candidate: Boolean = false, @StringRes val baselineHint: Int? = null)
+
+    private val shizukuStatus: Flow<BackendStatus?> = repository.state
+        .map { it.access?.shizuku }
+        .distinctUntilChanged()
 
     /** Everything the UI state is made of except the live battery figures. */
     private data class Snapshot(
@@ -176,8 +196,8 @@ class QualificationViewModel @Inject constructor(
         resolveEligibility = { runner.eligibility() },
     ).onEach { figures -> figures.eligibility?.let { eligibility.value = it } }
 
-    val state: StateFlow<QualificationUiState> = snapshots
-        .combine(live) { snapshot, live ->
+    val state: StateFlow<QualificationUiState> =
+        combine(snapshots, live, candidateInfo, shizukuStatus) { snapshot, live, candidacy, shizuku ->
             QualificationUiState(
                 step = snapshot.step,
                 eligibility = snapshot.eligibility,
@@ -188,6 +208,9 @@ class QualificationViewModel @Inject constructor(
                 issueUrl = snapshot.delivery.issueUrl,
                 // Only on the step that renders it: a stale block must never outlive the pre-check.
                 precheck = live.precheck.takeIf { snapshot.step == QualificationStep.PRECHECK },
+                candidate = candidacy.candidate,
+                candidateBaselineHint = candidacy.baselineHint,
+                shizuku = shizuku,
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), QualificationUiState())
@@ -223,6 +246,10 @@ class QualificationViewModel @Inject constructor(
 
     fun refreshEligibility() = viewModelScope.launch {
         eligibility.value = runner.eligibility()
+        candidateInfo.value = repository.currentSelection().adapter
+            ?.takeIf { !it.mappingVerified }
+            ?.let { CandidateInfo(candidate = true, baselineHint = it.candidateBaselineHint) }
+            ?: CandidateInfo()
     }
 
     fun start() = viewModelScope.launch {
@@ -317,17 +344,7 @@ class QualificationViewModel @Inject constructor(
             lowCap = lowCap,
             elapsedMillis = (now - runStartedAtWallMillis).coerceAtLeast(0),
             phaseElapsedMillis = (now - phaseStartedAtWallMillis).coerceAtLeast(0),
-            phaseBudgetMillis = when (phase) {
-                RunPhase.PREFLIGHT -> QualificationProtocol.PREFLIGHT_BUDGET_MILLIS
-                // Charging up to the cap is bounded by the charger rather than by the protocol, and
-                // is much the longest phase, so its progress bar is scaled to its own budget.
-                RunPhase.CHARGE_UP -> QualificationProtocol.CHARGE_UP_BUDGET_MILLIS
-                // The baseline's bounded window IS its budget — it never reaches the general phase
-                // budget — so scaling the bar to the latter would fill it to about 40% and then jump,
-                // in the one phase the user is explicitly asked to wait through.
-                RunPhase.BASELINE -> QualificationProtocol.BASELINE_WINDOW_MILLIS
-                else -> QualificationProtocol.PHASE_BUDGET_MILLIS
-            },
+            phaseBudgetMillis = phaseBudgetMillis(phase, candidate),
             percent = readout?.levelPercent,
             charging = readout?.chargingOrNull(),
             commanded = ChargePolicy.fromStableId(commanded),
