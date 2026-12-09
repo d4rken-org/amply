@@ -41,12 +41,17 @@ import eu.darken.amply.common.compose.asComposable
  * [platformLabel] names whatever is actually unmapped, which is not always the manufacturer: on a
  * custom ROM the hardware vendor may well be supported already (a LineageOS Pixel would otherwise be
  * told "not mapped for Google devices", which is false), so the caller passes the ROM there instead.
+ *
+ * [candidateMapping] is a candidate adapter's device, which the dashboard is already offering the
+ * guided check for: "isn't supported" would contradict that offer, so the card asks for help mapping
+ * the build's other modes instead, with the same actions.
  */
 @Composable
 fun UnsupportedDeviceCard(
     modifier: Modifier = Modifier,
     platformLabel: String,
     showGuidedWizard: Boolean = true,
+    candidateMapping: Boolean = false,
     /** Null while access is still being probed — renders no action rather than guessing at a state. */
     shizuku: BackendStatus? = null,
     onOpenWizard: () -> Unit,
@@ -61,12 +66,18 @@ fun UnsupportedDeviceCard(
         verticalArrangement = Arrangement.spacedBy(AmplyCardDefaults.ItemSpacing),
     ) {
         AmplyCardHeader(
-            title = stringResource(R.string.setup_unsupported_title),
+            title = stringResource(
+                if (candidateMapping) R.string.setup_unsupported_candidate_title else R.string.setup_unsupported_title,
+            ),
             icon = Icons.TwoTone.Info,
             titleStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         )
         Text(
-            text = stringResource(R.string.setup_unsupported_body, platformLabel),
+            text = if (candidateMapping) {
+                stringResource(R.string.setup_unsupported_candidate_body)
+            } else {
+                stringResource(R.string.setup_unsupported_body, platformLabel)
+            },
             style = MaterialTheme.typography.bodyMedium,
         )
         // Primary path: the guided wizard, which produces the far more useful setting-discovery report.
@@ -146,6 +157,20 @@ private fun UnsupportedDeviceCardPreview() = PreviewWrapper {
     UnsupportedDeviceCard(
         modifier = Modifier.padding(16.dp),
         platformLabel = "Samsung",
+        onOpenWizard = {},
+        onEmail = {},
+        onHelp = {},
+    )
+}
+
+/** A candidate build: the dashboard already offers the guided check, so this card asks for the other modes. */
+@AmplyPreview
+@Composable
+private fun UnsupportedDeviceCardCandidatePreview() = PreviewWrapper {
+    UnsupportedDeviceCard(
+        modifier = Modifier.padding(16.dp),
+        platformLabel = "Samsung",
+        candidateMapping = true,
         onOpenWizard = {},
         onEmail = {},
         onHelp = {},
