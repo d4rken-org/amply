@@ -145,3 +145,125 @@ class OnePlusChargingAdapter @Inject constructor() : ChargingAdapter {
         const val QUALIFIED_OPLUS_VERSION = 15
     }
 }
+
+/**
+ * ColorOS/OxygenOS 16 candidate. 16 builds (GitHub #134 realme RMX5000, #139 OnePlus CPH2663) carry the same
+ * two switch keys plus [KEY_LEVEL], the user-chosen limit (80–100 in 5% steps, kept while the switch is off,
+ * off-step values accepted by the firmware). Hold evidence on 16 is weak and partly contradictory, so "regular
+ * switch on = cap at the level" is a guess only a guided run proves.
+ *
+ * Offers only FixedLimit(80) and Unrestricted, and decodes only with the level reading exactly `80`. The level
+ * is read, never written: a FixedLimit(80) write refuses unless the user already set 80. An absent switch row
+ * decodes as off, like on ColorOS 15, so re-applying such a state may create a `0` row where none was.
+ */
+@Singleton
+class OplusColorOs16CandidateAdapter @Inject constructor() : ChargingAdapter {
+    override val id = "oplus-coloros16-candidate-v1"
+    override val displayName = R.string.adapter_name_oplus_protection.toCaString()
+
+    override val mappingVerified = false
+    override val enforcementEvidenceRequired = true
+    override val candidateBaselineHint = R.string.adapter_candidate_hint_oplus_coloros16
+
+    override val supportedPolicies = listOf(
+        ChargePolicy.FixedLimit(CANDIDATE_LIMIT),
+        ChargePolicy.Unrestricted,
+    )
+    override val sessionOverridePolicy = ChargePolicy.Unrestricted
+    override val defaultProtectivePolicy = ChargePolicy.FixedLimit(CANDIDATE_LIMIT)
+    override val verification = VerificationStrategy.SYNC_READBACK
+    override val reconnectGestureSupport = ReconnectSupport.NONE
+    override val preferShizukuForWrites = true
+
+    override fun probe(device: DeviceInfo): AdapterSupport {
+        val matched = device.oplusRomVersion == CANDIDATE_OPLUS_VERSION
+        return AdapterSupport(
+            matched = matched,
+            controlEnabled = matched && device.isSystemUser,
+            detail = when {
+                !matched -> R.string.adapter_detail_requires_oplus
+                !device.isSystemUser -> R.string.adapter_detail_secondary_user
+                else -> R.string.adapter_detail_oplus_ready
+            },
+            // Smart charging and every level but 80 are still unmapped.
+            contributionWanted = matched,
+        )
+    }
+
+    override suspend fun read(backend: AccessBackend): ChargeObservation {
+        val regular = backend.read(SettingNamespace.SYSTEM, KEY_REGULAR)
+        val smart = backend.read(SettingNamespace.SYSTEM, KEY_SMART)
+        val level = backend.read(SettingNamespace.SYSTEM, KEY_LEVEL)
+        if (!regular.readable || !smart.readable || !level.readable) {
+            return ChargeObservation.Unknown(
+                regular.error ?: smart.error ?: level.error
+                    ?: R.string.charging_reason_settings_unreadable.toCaString(),
+            )
+        }
+        val regularOn = regular.enabled() ?: return unrecognized(KEY_REGULAR, regular.value)
+        val smartOn = smart.enabled() ?: return unrecognized(KEY_SMART, smart.value)
+        if (regularOn && smartOn) {
+            return ChargeObservation.Unknown(
+                R.string.charging_reason_values_unrecognized.toCaString(
+                    KEY_REGULAR, regular.value.toString(), KEY_SMART, smart.value.toString(),
+                ),
+                unrecognizedValue = true,
+            )
+        }
+        if (smartOn) return unrecognized(KEY_SMART, smart.value)
+        if (level.value != LEVEL_CANDIDATE) return unrecognized(KEY_LEVEL, level.value)
+        val policy = if (regularOn) ChargePolicy.FixedLimit(CANDIDATE_LIMIT) else ChargePolicy.Unrestricted
+        return ChargeObservation.Verified(policy, backend.kind)
+    }
+
+    override suspend fun apply(policy: ChargePolicy, backend: AccessBackend): Boolean {
+        // Write the "off" key first to avoid a transient both-on state during the transition.
+        val changes = when (policy) {
+            ChargePolicy.FixedLimit(CANDIDATE_LIMIT) -> {
+                val level = backend.read(SettingNamespace.SYSTEM, KEY_LEVEL)
+                if (!level.readable || level.value != LEVEL_CANDIDATE) return false
+                listOf(KEY_SMART to OFF, KEY_REGULAR to ON)
+            }
+            ChargePolicy.Unrestricted -> listOf(KEY_REGULAR to OFF, KEY_SMART to OFF)
+            else -> return false
+        }
+        val mutations = changes.map { (key, value) -> SettingMutation(SettingNamespace.SYSTEM, key, value) }
+        if (!mutations.all { backend.write(it) }) return false
+        val observed = read(backend)
+        return observed is ChargeObservation.Verified && observed.policy == policy
+    }
+
+    override val observedSettingUris
+        get() = listOf(
+            Settings.System.getUriFor(KEY_REGULAR),
+            Settings.System.getUriFor(KEY_SMART),
+            Settings.System.getUriFor(KEY_LEVEL),
+        )
+
+    override fun nativeSettingsIntent(context: Context): Intent = OemChargingShortcuts.genericBatterySettings(context)
+
+    /** null value or "0" = off, "1" = on, anything else = unrecognized (returns null). */
+    private fun SettingRead.enabled(): Boolean? = when (value) {
+        null, OFF -> false
+        ON -> true
+        else -> null
+    }
+
+    private fun unrecognized(key: String, value: String?) = ChargeObservation.Unknown(
+        R.string.charging_reason_value_unrecognized.toCaString(key, value.toString()),
+        unrecognizedValue = true,
+    )
+
+    companion object {
+        const val KEY_REGULAR = OnePlusChargingAdapter.KEY_REGULAR
+        const val KEY_SMART = OnePlusChargingAdapter.KEY_SMART
+        const val ON = OnePlusChargingAdapter.ON
+        const val OFF = OnePlusChargingAdapter.OFF
+
+        /** The user-chosen "Charging limit" level. Read only; not in the write allowlist. */
+        const val KEY_LEVEL = "regular_charge_protection_open_power_level"
+        const val LEVEL_CANDIDATE = "80"
+        const val CANDIDATE_LIMIT = 80
+        const val CANDIDATE_OPLUS_VERSION = 16
+    }
+}

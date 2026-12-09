@@ -35,6 +35,7 @@ class AdapterRegistry @Inject constructor(
     xiaomiHyperOs3: XiaomiHyperOs3ChargingAdapter,
     xiaomiLab: XiaomiLabAdapter,
     onePlus: OnePlusChargingAdapter,
+    oplusColorOs16Candidate: OplusColorOs16CandidateAdapter,
     onePlusLab: OnePlusLabAdapter,
     nothing: NothingChargingAdapter,
     lenovo: LenovoChargingAdapter,
@@ -54,7 +55,7 @@ class AdapterRegistry @Inject constructor(
     private val adapters = listOf(
         lineage, lineageLab, grapheneOs,
         pixel, samsungModern, samsungLegacy, samsungOneUi9Candidate, samsungOneUi67Candidate, samsungLab,
-        xiaomi, xiaomiHyperOs3, xiaomiLab, onePlus, onePlusLab,
+        xiaomi, xiaomiHyperOs3, xiaomiLab, onePlus, oplusColorOs16Candidate, onePlusLab,
         nothing, lenovo,
     )
 
