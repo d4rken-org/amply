@@ -13,6 +13,8 @@ internal fun DashboardScreenUnderTest(
     onAllowShizuku: () -> Unit = {},
     onUpgrade: () -> Unit = {},
     onStartVerification: () -> Unit = {},
+    onProveLimit: () -> Unit = {},
+    proveLimitAvailable: Boolean = false,
 ) {
     DashboardScreen(
         state = state,
@@ -30,6 +32,8 @@ internal fun DashboardScreenUnderTest(
         onOpenBatteryHub = {},
         onRetryCapture = {},
         onStartVerification = onStartVerification,
+        onProveLimit = onProveLimit,
+        proveLimitAvailable = proveLimitAvailable,
         onPinWidget = {},
         onAddTile = {},
         onDismissQuickAccess = {},

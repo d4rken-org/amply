@@ -232,6 +232,7 @@ fun DashboardScreen(
                             onStartVerification = onStartVerification,
                             onProveLimit = onProveLimit,
                             proveLimitAvailable = proveLimitAvailable,
+                            candidateMapping = state.charging.candidateMapping,
                         )
                     }
                 }
@@ -533,10 +534,16 @@ private fun StatusCard(
                     stringResource(R.string.dashboard_session_returns, it.restorePolicy.shortLabel().asComposable())
                 }
             } else if (gatedTier == EnforcementStatus.CANDIDATE) {
-                // There is no policy to describe yet, so this slot points at the opt-in card instead.
+                // There is no policy to describe yet, so this slot points at the enforcement card instead.
                 // REFUTED gets no line here: its title already carries the sense, and the provenance
                 // line below states the refutation — repeating the card's paragraph would be noise.
-                stringResource(R.string.dashboard_enforcement_candidate_hero_body)
+                stringResource(
+                    if (state.charging.candidateMapping) {
+                        R.string.dashboard_enforcement_candidate_mapping_hero_body
+                    } else {
+                        R.string.dashboard_enforcement_candidate_hero_body
+                    },
+                )
             } else {
                 observation.policyOrNull()?.description()?.asComposable()
             }
@@ -2009,6 +2016,76 @@ private fun DashboardScreenEnforcementCandidatePreview() = PreviewWrapper {
         onOpenBatteryHub = {},
         onRetryCapture = {},
         onStartVerification = {},
+        onPinWidget = {},
+        onAddTile = {},
+        onDismissQuickAccess = {},
+        onDismissInterruption = {},
+        onNativeSettings = {},
+        onOpenShizuku = {},
+        onAllowShizuku = {},
+        onGrantWss = {},
+        onCopyAdb = {},
+        onCopyWebUsbLink = {},
+        onOpenContribution = {},
+        onEmailSupport = {},
+        onHelp = {},
+    )
+}
+
+// A candidate adapter (Samsung One UI 9): Amply's value mapping for this build is a guess, so control
+// stays off with no opt-in, and the guided run in the card under the hero is the only offer.
+@AmplyPreview
+@Composable
+private fun DashboardScreenEnforcementCandidateMappingPreview() = PreviewWrapper {
+    DashboardScreen(
+        state = DashboardUiState(
+            onboardingComplete = true,
+            batteryReadout = BatteryReadout(
+                levelPercent = 58,
+                status = android.os.BatteryManager.BATTERY_STATUS_CHARGING,
+                plugged = android.os.BatteryManager.BATTERY_PLUGGED_AC,
+                temperatureTenthsC = 296,
+            ),
+            charging = ChargingState(
+                device = DeviceInfo(
+                    "samsung",
+                    "SM-F916B",
+                    36,
+                    "preview",
+                    oneUiVersion = 90000,
+                    protectBatteryProbe = SettingProbe.PRESENT,
+                ),
+                adapterName = "Samsung battery protection".toCaString(),
+                adapterId = "samsung-oneui9-candidate-v1",
+                supportedPolicies = listOf(ChargePolicy.FixedLimit(80), ChargePolicy.Unrestricted),
+                controlEnabled = false,
+                enforcement = EnforcementStatus.CANDIDATE,
+                candidateMapping = true,
+                syncVerification = true,
+                access = AccessSnapshot(
+                    direct = BackendStatus(true, true, "Charge-control access granted".toCaString()),
+                    shizuku = BackendStatus(true, true, "Shizuku ready".toCaString(), manager = ManagerBackend.SHIZUKU),
+                ),
+                observation = ChargeObservation.Unsupported(
+                    R.string.adapter_detail_enforcement_candidate.toCaString(),
+                ),
+            ),
+        ),
+        adbCommand = "adb shell pm grant eu.darken.amply android.permission.WRITE_SECURE_SETTINGS",
+        onRefresh = {},
+        onSettings = {},
+        onStartFull = {},
+        onRestore = {},
+        onApply = {},
+        onQuickFullChargeChange = {},
+        onAlarmEnabledChange = {},
+        onAlarmTargetChange = {},
+        onFixNotifications = {},
+        onOpenConditions = {},
+        onOpenBatteryHub = {},
+        onRetryCapture = {},
+        onStartVerification = {},
+        proveLimitAvailable = true,
         onPinWidget = {},
         onAddTile = {},
         onDismissQuickAccess = {},

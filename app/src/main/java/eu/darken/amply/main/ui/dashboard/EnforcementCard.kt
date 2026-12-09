@@ -55,6 +55,8 @@ fun EnforcementCard(
     onProveLimit: () -> Unit = {},
     /** Whether the guided run is available in this build (`BuildConfig.ENABLE_QUALIFICATION_RUN`). */
     proveLimitAvailable: Boolean = false,
+    /** See `ChargingState.candidateMapping`: the guided run is the only way to control, no opt-in. */
+    candidateMapping: Boolean = false,
 ) {
     when (status) {
         EnforcementStatus.CONFIRMED -> Unit
@@ -82,28 +84,48 @@ fun EnforcementCard(
             verticalArrangement = Arrangement.spacedBy(AmplyCardDefaults.ItemSpacing),
         ) {
             AmplyCardHeader(
-                title = stringResource(R.string.dashboard_enforcement_candidate_title),
+                title = stringResource(
+                    if (candidateMapping) {
+                        R.string.dashboard_enforcement_candidate_mapping_title
+                    } else {
+                        R.string.dashboard_enforcement_candidate_title
+                    },
+                ),
                 icon = Icons.TwoTone.Shield,
                 iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
             )
             Text(
-                stringResource(R.string.dashboard_enforcement_candidate_body),
+                stringResource(
+                    if (candidateMapping) {
+                        R.string.dashboard_enforcement_candidate_mapping_body
+                    } else {
+                        R.string.dashboard_enforcement_candidate_body
+                    },
+                ),
                 style = MaterialTheme.typography.bodySmall,
             )
-            // Where the guided run exists it is the primary action: it can actually answer the
-            // question this card is about, while the opt-in only accepts not knowing. So the opt-in
-            // demotes to a text button rather than disappearing — the run needs the charger connected
-            // for up to an hour and a half, and someone who just wants their limit back now should
-            // not be forced through it.
-            if (proveLimitAvailable) {
-                Button(onClick = onProveLimit, modifier = Modifier.align(Alignment.End)) {
-                    Text(stringResource(R.string.dashboard_enforcement_prove_action))
+            when {
+                // Enabling anyway would write a value whose meaning on this build is a guess, so the
+                // run is the only action, and without it there is none.
+                candidateMapping -> if (proveLimitAvailable) {
+                    Button(onClick = onProveLimit, modifier = Modifier.align(Alignment.End)) {
+                        Text(stringResource(R.string.dashboard_enforcement_prove_action))
+                    }
                 }
-                TextButton(onClick = onStartVerification, modifier = Modifier.align(Alignment.End)) {
-                    Text(stringResource(R.string.dashboard_enforcement_candidate_action))
+                // Where the guided run exists it is the primary action: it can actually answer the
+                // question this card is about, while the opt-in only accepts not knowing. So the opt-in
+                // demotes to a text button rather than disappearing — the run needs the charger
+                // connected for up to an hour and a half, and someone who just wants their limit back
+                // now should not be forced through it.
+                proveLimitAvailable -> {
+                    Button(onClick = onProveLimit, modifier = Modifier.align(Alignment.End)) {
+                        Text(stringResource(R.string.dashboard_enforcement_prove_action))
+                    }
+                    TextButton(onClick = onStartVerification, modifier = Modifier.align(Alignment.End)) {
+                        Text(stringResource(R.string.dashboard_enforcement_candidate_action))
+                    }
                 }
-            } else {
-                Button(onClick = onStartVerification, modifier = Modifier.align(Alignment.End)) {
+                else -> Button(onClick = onStartVerification, modifier = Modifier.align(Alignment.End)) {
                     Text(stringResource(R.string.dashboard_enforcement_candidate_action))
                 }
             }
@@ -149,7 +171,25 @@ fun EnforcementCard(
 private fun EnforcementCardPreview() = PreviewWrapper {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         EnforcementCard(status = EnforcementStatus.CANDIDATE, onStartVerification = {})
+        EnforcementCard(
+            status = EnforcementStatus.CANDIDATE,
+            onStartVerification = {},
+            proveLimitAvailable = true,
+        )
         EnforcementCard(status = EnforcementStatus.UNVERIFIED, onStartVerification = {})
         EnforcementCard(status = EnforcementStatus.REFUTED, onStartVerification = {})
     }
+}
+
+// A candidate adapter (Samsung One UI 9 here): its value mapping is a guess, so the guided run is the
+// only action and there is no "Enable anyway" beside it.
+@AmplyPreview
+@Composable
+private fun EnforcementCardCandidateMappingPreview() = PreviewWrapper {
+    EnforcementCard(
+        status = EnforcementStatus.CANDIDATE,
+        onStartVerification = {},
+        proveLimitAvailable = true,
+        candidateMapping = true,
+    )
 }

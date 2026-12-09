@@ -39,12 +39,17 @@ class DashboardEnforcementCardTest {
 
     private fun string(res: Int): String = context.getString(res)
 
-    private fun state(status: EnforcementStatus?, controlEnabled: Boolean) = DashboardUiState(
+    private fun state(
+        status: EnforcementStatus?,
+        controlEnabled: Boolean,
+        candidateMapping: Boolean = false,
+    ) = DashboardUiState(
         onboardingComplete = true,
         charging = ChargingState(
-            adapterId = "lineageos-chargingcontrol-v1",
+            adapterId = if (candidateMapping) "samsung-oneui9-candidate-v1" else "lineageos-chargingcontrol-v1",
             controlEnabled = controlEnabled,
             enforcement = status,
+            candidateMapping = candidateMapping,
             syncVerification = true,
             observation = if (controlEnabled) {
                 ChargeObservation.Verified(ChargePolicy.FixedLimit(80), BackendKind.SHIZUKU)
@@ -54,10 +59,31 @@ class DashboardEnforcementCardTest {
         ),
     )
 
-    private fun render(state: DashboardUiState, onStartVerification: () -> Unit = {}) {
+    private fun render(
+        state: DashboardUiState,
+        proveLimitAvailable: Boolean = false,
+        onProveLimit: () -> Unit = {},
+        onStartVerification: () -> Unit = {},
+    ) {
         compose.setContent {
-            DashboardScreenUnderTest(state = state, onStartVerification = onStartVerification)
+            DashboardScreenUnderTest(
+                state = state,
+                onStartVerification = onStartVerification,
+                onProveLimit = onProveLimit,
+                proveLimitAvailable = proveLimitAvailable,
+            )
         }
+    }
+
+    /** Scoped to the enforcement card, so a string that also appears elsewhere can't satisfy it. */
+    private fun cardText(res: Int) = compose.onNode(cardTextMatcher(res))
+
+    private fun cardTextMatcher(res: Int) =
+        hasText(string(res)) and hasAnyAncestor(hasTestTag(ENFORCEMENT_CARD_TEST_TAG))
+
+    private fun clickCardAction(res: Int) {
+        compose.onNode(hasScrollAction()).performScrollToNode(cardTextMatcher(res))
+        cardText(res).performClick()
     }
 
     private fun scrollToCard() {
@@ -78,6 +104,65 @@ class DashboardEnforcementCardTest {
         compose.onNodeWithText(string(R.string.dashboard_enforcement_candidate_title)).assertExists()
         compose.onNodeWithText(string(R.string.dashboard_enforcement_candidate_action)).performClick()
         started shouldBe true
+    }
+
+    @Test
+    fun `a verified-mapping candidate keeps the opt-in beside the guided run`() {
+        var started = false
+        var proved = false
+        render(
+            state(EnforcementStatus.CANDIDATE, controlEnabled = false),
+            proveLimitAvailable = true,
+            onProveLimit = { proved = true },
+        ) { started = true }
+
+        scrollToCard()
+        cardText(R.string.dashboard_enforcement_candidate_title).assertExists()
+        cardText(R.string.dashboard_enforcement_candidate_body).assertExists()
+        clickCardAction(R.string.dashboard_enforcement_prove_action)
+        clickCardAction(R.string.dashboard_enforcement_candidate_action)
+        proved shouldBe true
+        started shouldBe true
+    }
+
+    @Test
+    fun `a candidate mapping offers the guided run and no opt-in`() {
+        var started = false
+        var proved = false
+        render(
+            state(EnforcementStatus.CANDIDATE, controlEnabled = false, candidateMapping = true),
+            proveLimitAvailable = true,
+            onProveLimit = { proved = true },
+        ) { started = true }
+
+        scrollToCard()
+        cardText(R.string.dashboard_enforcement_candidate_mapping_title).assertExists()
+        cardText(R.string.dashboard_enforcement_candidate_mapping_body).assertExists()
+        cardText(R.string.dashboard_enforcement_candidate_body).assertDoesNotExist()
+        cardText(R.string.dashboard_enforcement_candidate_action).assertDoesNotExist()
+        clickCardAction(R.string.dashboard_enforcement_prove_action)
+        proved shouldBe true
+        started shouldBe false
+    }
+
+    @Test
+    fun `a candidate mapping without the guided run offers no action at all`() {
+        render(state(EnforcementStatus.CANDIDATE, controlEnabled = false, candidateMapping = true))
+
+        scrollToCard()
+        cardText(R.string.dashboard_enforcement_candidate_mapping_body).assertExists()
+        cardText(R.string.dashboard_enforcement_candidate_action).assertDoesNotExist()
+        cardText(R.string.dashboard_enforcement_prove_action).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a candidate mapping hero does not point at an opt-in`() {
+        render(state(EnforcementStatus.CANDIDATE, controlEnabled = false, candidateMapping = true))
+
+        compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag(HERO_CARD_TEST_TAG))
+        heroText(R.string.dashboard_enforcement_candidate_hero_title).assertExists()
+        heroText(R.string.dashboard_enforcement_candidate_mapping_hero_body).assertExists()
+        heroText(R.string.dashboard_enforcement_candidate_hero_body).assertDoesNotExist()
     }
 
     @Test
