@@ -497,18 +497,24 @@ class ChargingRepository @Inject constructor(
             // A run's write refused by a probe that matched its adapter: the setting may have been
             // reset natively since the tick read it (Samsung drops `protect_battery`, so the probe no
             // longer enables control). That is the user's newer choice, not a failed write. Drift
-            // ends the run without a restore, so a read error keeps the ordinary failure; the probe's
-            // missing-setting state decides only where there is no sync read to take.
+            // ends the run without a restore, so it needs a positive observation: a sync read that
+            // drifts, or the probe having seen the required row absent, which stands even when the
+            // re-read finds it recreated at the expected value. A read error alone stays the ordinary
+            // failure.
             if (gate == WriteGate.QUALIFICATION_RUN && adapter != null && selection.support.matched &&
                 expectedPrevious != null
             ) {
-                val drift = if (adapter.verification == VerificationStrategy.SYNC_READBACK) {
-                    freshReadLocked(adapter)?.takeIf { it.driftsFrom(expectedPrevious) }
-                } else if (selection.support.requiredSettingMissing) {
-                    ChargeObservation.Unknown(selection.support.detail.toCaString(), unrecognizedValue = true)
+                val reread = if (adapter.verification == VerificationStrategy.SYNC_READBACK) {
+                    freshReadLocked(adapter)
                 } else {
                     null
                 }
+                val drift = reread?.takeIf { it.driftsFrom(expectedPrevious) }
+                    ?: if (selection.support.requiredSettingMissing) {
+                        ChargeObservation.Unknown(selection.support.detail.toCaString(), unrecognizedValue = true)
+                    } else {
+                        null
+                    }
                 if (drift != null) {
                     log(TAG, Logging.Priority.WARN) {
                         "Not writing ${policy.stableId}: control refused after a native change, read $drift"
