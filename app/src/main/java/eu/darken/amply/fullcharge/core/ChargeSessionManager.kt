@@ -70,16 +70,20 @@ class ChargeSessionManager @Inject constructor(
         // authoritative for the start decision — both for refusing on an unrecognized value and
         // for the verified current policy.
         val syncRead = repository.syncReadback()
+        // A candidate's restore target must be what this exact read verified: the refresh observation
+        // is an earlier read, and falling back to it would remove the cap with no authoritative
+        // baseline to put back.
+        val candidate = adapter?.mappingVerified == false
         val decision = SessionStartDecider.decide(
             verifiedCurrent = (syncRead as? ChargeObservation.Verified)?.policy
-                ?: (observation as? ChargeObservation.Verified)?.policy,
+                ?: (observation as? ChargeObservation.Verified)?.policy?.takeIf { !candidate },
             lastRequested = (observation as? ChargeObservation.LastRequested)?.policy,
             overridePolicy = overridePolicy,
             storedProtective = preferences.protectivePolicyNow(),
             supportedPolicies = adapter?.supportedPolicies.orEmpty(),
             defaultProtective = adapter?.defaultProtectivePolicy ?: ChargePolicy.FixedLimit(80),
             currentUnrecognized = syncRead is ChargeObservation.Unknown && syncRead.unrecognizedValue,
-            requireVerifiedBaseline = adapter?.mappingVerified == false,
+            requireVerifiedBaseline = candidate,
         )
         if (decision is SessionStartDecision.AlreadyChargesFull) {
             return@withLock ApplyResult(
