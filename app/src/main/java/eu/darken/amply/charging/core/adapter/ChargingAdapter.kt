@@ -51,6 +51,12 @@ data class AdapterSupport(
      * nothing about what `3` does. Null means no restriction, which is every other tier.
      */
     val licensedPolicies: List<ChargePolicy>? = null,
+    /**
+     * The adapter matched, but a setting its control depends on read back absent (Samsung's
+     * `protect_battery`); a refused read does not count. Mid-run that is a native reset rather than a
+     * capability the device lacks.
+     */
+    val requiredSettingMissing: Boolean = false,
 )
 
 /** How an adapter's applied configuration can be confirmed. */
