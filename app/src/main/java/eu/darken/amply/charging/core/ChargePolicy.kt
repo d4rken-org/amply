@@ -104,9 +104,9 @@ data class ApplyResult(
      */
     val configurationDrift: Boolean = false,
     /**
-     * The write was refused before any setting was touched: a precondition failed, or the adapter
-     * gave up having issued no backend write. False whenever a write was attempted, even a failed one,
-     * since that may have changed something.
+     * The repository refused before handing the write to the adapter: no live qualification run for
+     * the token, a gate or capability refusal, an unsupported policy, no write backend, or a native
+     * change caught by the drift check. False once the adapter was called, even if its write failed.
      */
     val refusedBeforeWrite: Boolean = false,
 )

@@ -10,7 +10,6 @@ import eu.darken.amply.battery.core.BatteryReadout
 import eu.darken.amply.charging.core.access.AccessBackend
 import eu.darken.amply.charging.core.access.AccessResolver
 import eu.darken.amply.charging.core.access.AccessSnapshot
-import eu.darken.amply.charging.core.access.SettingMutation
 import eu.darken.amply.charging.core.access.shizuku.PrivilegedManager
 import eu.darken.amply.charging.core.access.shizuku.ShizukuController
 import eu.darken.amply.charging.core.access.withManagerName
@@ -611,11 +610,8 @@ class ChargingRepository @Inject constructor(
             busy = true,
             message = caString { it.getString(R.string.charging_message_applying, policy.label.get(it)) },
         )
-        // Counts the adapter's backend writes, so a refusal it reaches before touching anything (a
-        // prerequisite read that does not decode) can be told from a write that failed part-way.
-        val counted = WriteCountingBackend(backend)
         val written = runPolicyWrite(
-            write = { if (forceNotify) adapter.reapply(policy, counted) else adapter.apply(policy, counted) },
+            write = { if (forceNotify) adapter.reapply(policy, backend) else adapter.apply(policy, backend) },
             onTimeout = { log(TAG, Logging.Priority.ERROR) { "Settings write timed out for ${policy.stableId}" } },
         )
         if (!written) {
@@ -633,7 +629,7 @@ class ChargingRepository @Inject constructor(
                 capAwaitsHardwareConfirmation = false,
                 message = R.string.charging_message_write_failed.toCaString(),
             )
-            return ApplyResult(false, observation, "Write failed", refusedBeforeWrite = counted.writes == 0)
+            return ApplyResult(false, observation, "Write failed")
         }
 
         // The physical write committed. Record it durably even under cancellation (the setting already
@@ -977,18 +973,6 @@ class ChargingRepository @Inject constructor(
 
     private companion object {
         val TAG = logTag("Charging", "Repository")
-    }
-}
-
-/** Delegates to [delegate], counting every write attempted, successful or not. */
-internal class WriteCountingBackend(private val delegate: AccessBackend) : AccessBackend by delegate {
-    @Volatile
-    var writes = 0
-        private set
-
-    override suspend fun write(mutation: SettingMutation): Boolean {
-        writes++
-        return delegate.write(mutation)
     }
 }
 
