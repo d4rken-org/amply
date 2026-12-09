@@ -67,6 +67,12 @@ data class FinalizationIntent(
     @SerialName("abortReason") val abortReason: AbortReason? = null,
     /** When the terminal was decided, so a replay writes the same evidence rather than a later one. */
     @SerialName("decidedAtWallMillis") val decidedAtWallMillis: Long = 0L,
+    /**
+     * The run read a native change newer than its baseline, so the close-out must not restore. Set
+     * for [AbortReason.CONFIGURATION_DRIFT], and kept when a committed cancel or write failure
+     * downgrades that intent at the claim: the reason shown changes, the newer choice does not.
+     */
+    @SerialName("restoreSuppressed") val restoreSuppressed: Boolean = false,
 ) {
 
     /**
@@ -105,6 +111,7 @@ data class FinalizationIntent(
                 kind = TerminalKind.ABORTED,
                 abortReason = terminal.reason,
                 decidedAtWallMillis = decidedAtWallMillis,
+                restoreSuppressed = terminal.reason == AbortReason.CONFIGURATION_DRIFT,
             )
         }
     }
@@ -173,6 +180,7 @@ data class QualificationRunRecord(
     @SerialName("windowStartCounter") val windowStartCounter: Int? = null,
     @SerialName("windowSignalChanges") val windowSignalChanges: Int = 0,
     @SerialName("lastSignalValue") val lastSignalValue: Long? = null,
+    @SerialName("lastCandidatePercent") val lastCandidatePercent: Int = -1,
     /** The within-run control: accumulation per hour measured in the baseline phase. */
     @SerialName("baselineRatePerHour") val baselineRatePerHour: Long = 0L,
     @SerialName("impliedFullCapacity") val impliedFullCapacity: Long = 0L,
@@ -315,12 +323,12 @@ class QualificationRunStore @Inject constructor(
                         it.cancelled -> FinalizationIntent.of(
                             RunTerminal.Aborted(AbortReason.USER_CANCELLED),
                             proposed.decidedAtWallMillis,
-                        )
+                        ).copy(restoreSuppressed = proposed.restoreSuppressed)
 
                         it.writeFailed -> FinalizationIntent.of(
                             RunTerminal.Aborted(AbortReason.WRITE_FAILED),
                             proposed.decidedAtWallMillis,
-                        )
+                        ).copy(restoreSuppressed = proposed.restoreSuppressed)
 
                         else -> proposed
                     }

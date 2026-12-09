@@ -173,6 +173,16 @@ class QualificationRunnerContractTest {
     )
 
     /**
+     * A record past its first command. A PREFLIGHT record with nothing commanded proves no write was
+     * issued and owes no restore, so the close-out cases about a restore need this one.
+     */
+    private fun QualificationRunRecord.commandedCut() = copy(
+        phase = RunPhase.CUT_1,
+        commanded = ChargePolicy.FixedLimit(lowCap).stableId,
+        commandAckedAtWallMillis = 2_000L,
+    )
+
+    /**
      * The collision the run's own recovery target makes possible. A session start that merely skipped
      * `beginOrResume` would fall through to the pending-recovery arm, find the target the run
      * registered before its first write, and start repaying it — restoring and clearing the baseline
@@ -225,7 +235,7 @@ class QualificationRunnerContractTest {
         val runStore = deps.runStore()
         val fullChargeStore = deps.fullChargeStore()
         runBlocking {
-            runStore.put(record(runId = "run-17", token = "token-17"))
+            runStore.put(record(runId = "run-17", token = "token-17").commandedCut())
             fullChargeStore.setPendingRecoveryTarget(
                 policy = ChargePolicy.FixedLimit(80),
                 workId = "run-17",
@@ -269,7 +279,7 @@ class QualificationRunnerContractTest {
             // Re-stated rather than assumed: the service instance above fed its own runner ticks that
             // may have closed this record out. What the case is about is the target surviving, and the
             // close-out below has to start from a run that exists.
-            runStore.put(record(runId = "run-17", token = "token-17"))
+            runStore.put(record(runId = "run-17", token = "token-17").commandedCut())
             Logging.install(writes)
             try {
                 // Contained like the other finalization cases: the surface push at the very end cannot
@@ -364,7 +374,8 @@ class QualificationRunnerContractTest {
         // out — the repair under test is the one invoked below.
         val runner = runner(StandardTestDispatcher(TestCoroutineScheduler()), runStore = runStore)
         runBlocking {
-            runStore.put(record(runId = "run-19", token = "token-19").copy(provenance = deadProcess()))
+            // Past its first command, so the dead process may have written and the baseline is owed.
+            runStore.put(record(runId = "run-19", token = "token-19").copy(provenance = deadProcess()).commandedCut())
             fullChargeStore.setPendingRecoveryTarget(
                 policy = ChargePolicy.FixedLimit(80),
                 workId = "run-19",
@@ -510,7 +521,8 @@ class QualificationRunnerContractTest {
         // Never advanced: the runner's own startup repair stays queued, so the only thing the stepping
         // below moves is the finish() under test.
         val runner = runner(StandardTestDispatcher(TestCoroutineScheduler()))
-        runBlocking { runStore.put(record(runId = "run-4", token = "token-4")) }
+        // Past its first command, so finalization has a restore to park in.
+        runBlocking { runStore.put(record(runId = "run-4", token = "token-4").commandedCut()) }
 
         // finish() runs on a dispatcher this test hands one continuation at a time, which turns "cancel
         // somewhere inside finalization" from a race into a step: when finalization's opening line has
@@ -1182,18 +1194,90 @@ class QualificationRunnerContractTest {
     }
 
     /**
+     * The tick read a native change and proposed drift, but a cancel committed before the claim: the
+     * stop reason shown becomes the cancel, and the native choice it read is still the newer one, so
+     * the close-out still must not write the baseline over it.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `a cancel that lands before a drift claim keeps the restore suppressed`() {
+        val runStore = deps.runStore()
+        val fullChargeStore = deps.fullChargeStore()
+        val runner = runner(StandardTestDispatcher(TestCoroutineScheduler()), runStore = runStore)
+        val writes = LogWatcher("apply(policy=")
+        runBlocking {
+            runStore.put(record(runId = "run-22c", token = "token-22c").copy(phase = RunPhase.CUT_1))
+            fullChargeStore.setPendingRecoveryTarget(
+                policy = ChargePolicy.FixedLimit(80),
+                workId = "run-22c",
+                origin = RecoveryOrigin.SESSION_RESTORE,
+            )
+            runStore.requestCancel()
+
+            Logging.install(writes)
+            try {
+                runCatching { runner.finish(RunTerminal.Aborted(AbortReason.CONFIGURATION_DRIFT)) }
+            } finally {
+                Logging.remove(writes)
+            }
+
+            runner.lastResult.value?.terminal shouldBe RunTerminal.Aborted(AbortReason.USER_CANCELLED)
+            writes.seen shouldBe false
+            runner.lastResult.value?.restorePresentation shouldBe QualificationRestorePresentation.OMIT
+            fullChargeStore.pendingRecoveryTarget() shouldBe null
+        }
+    }
+
+    /**
+     * The runner persists a phase transition before it dispatches the write, so a commanded but
+     * unacknowledged phase may have written: its close-out still restores. Only PREFLIGHT with nothing
+     * commanded proves no write happened (`RedF17Test`).
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `a commanded but unacknowledged first write still restores`() {
+        fakeWritableDevice()
+        val runStore = deps.runStore()
+        val fullChargeStore = deps.fullChargeStore()
+        val runner = runner(StandardTestDispatcher(TestCoroutineScheduler()), runStore = runStore)
+        val writes = LogWatcher("apply(policy=")
+        runBlocking {
+            runStore.put(
+                record(runId = "run-22d", token = "token-22d").copy(
+                    phase = RunPhase.BASELINE,
+                    commanded = ChargePolicy.FixedLimit(85).stableId,
+                    commandAckedAtWallMillis = 0L,
+                ),
+            )
+            fullChargeStore.setPendingRecoveryTarget(
+                policy = ChargePolicy.FixedLimit(80),
+                workId = "run-22d",
+                origin = RecoveryOrigin.SESSION_RESTORE,
+            )
+
+            Logging.install(writes)
+            try {
+                runCatching { runner.finish(RunTerminal.Aborted(AbortReason.PROCESS_DEATH)) }
+            } finally {
+                Logging.remove(writes)
+            }
+
+            writes.seen shouldBe true
+        }
+    }
+
+    /**
      * A run refused before its service ever started. Its own copy says nothing was changed, so any
      * sentence about the charge setting — the reassuring one included — would describe a change the
      * user never saw, and the failure one would alarm them about a setting never taken away.
      *
-     * The close-out still *runs* the restore (the recovery target is registered before the first
-     * write, so a run that died a moment later would owe it), and here that write fails. This is
-     * therefore the case that separates what is said from what was done: every other silent terminal
-     * is silent because no write was made at all.
+     * Nothing was changed indeed: the record is still in PREFLIGHT with nothing commanded, which the
+     * runner only leaves after persisting the first command, so no write was ever issued and none is
+     * owed. The close-out writes nothing and drops the recovery target this run registered.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `a run refused its service says nothing about the setting even when the restore fails`() {
+    fun `a run refused its service writes nothing and says nothing about the setting`() {
         val runStore = deps.runStore()
         val fullChargeStore = deps.fullChargeStore()
         val runner = runner(StandardTestDispatcher(TestCoroutineScheduler()), runStore = runStore)
@@ -1213,14 +1297,9 @@ class QualificationRunnerContractTest {
                 Logging.remove(writes)
             }
 
-            writes.seen shouldBe true
+            writes.seen shouldBe false
             runner.lastResult.value?.restorePresentation shouldBe QualificationRestorePresentation.OMIT
-            // And the behaviour the silence does not touch: the write could not land, so the
-            // obligation stays behind for boot recovery exactly as on any other failure.
-            fullChargeStore.pendingRecoveryTarget() shouldBe ChargePolicy.FixedLimit(80)
-
-            // The recovery slot is process-wide; this one is left owed on purpose above.
-            fullChargeStore.clearPendingRecoveryTarget()
+            fullChargeStore.pendingRecoveryTarget() shouldBe null
         }
     }
 
@@ -1258,7 +1337,8 @@ class QualificationRunnerContractTest {
         // out — the repair under test is the one invoked below.
         val runner = runner(StandardTestDispatcher(TestCoroutineScheduler()), runStore = runStore)
         runBlocking {
-            runStore.put(record(runId = "run-20", token = "token-20").copy(provenance = deadProcess()))
+            // Past its first command, so the dead process may have written and the baseline is owed.
+            runStore.put(record(runId = "run-20", token = "token-20").copy(provenance = deadProcess()).commandedCut())
             fullChargeStore.setPendingRecoveryTarget(
                 policy = ChargePolicy.FixedLimit(80),
                 workId = "run-20",

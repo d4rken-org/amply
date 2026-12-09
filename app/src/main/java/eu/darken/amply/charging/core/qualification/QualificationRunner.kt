@@ -646,8 +646,14 @@ class QualificationRunner @Inject constructor(
         // start and session start are serialized through the charge service's command queue, and the
         // session is refused while a run is live, so this abort can only come from a stale flag — and
         // then the baseline is still owed.
-        val supersededByUser = terminal is RunTerminal.Aborted &&
-            terminal.reason == AbortReason.CONFIGURATION_DRIFT
+        // The intent's flag keeps that true when a cancel committed before the claim and the shown
+        // reason became USER_CANCELLED: the native change was still read, and is still newer.
+        val drifted = terminal is RunTerminal.Aborted && terminal.reason == AbortReason.CONFIGURATION_DRIFT
+        val supersededByUser = drifted || record.finalization?.restoreSuppressed == true
+        // The runner persists a phase transition before dispatching its write, so a record still in
+        // PREFLIGHT with nothing commanded proves no write was ever issued: there is nothing to put
+        // back, and writing the baseline anyway could overwrite a native change made since.
+        val nothingWritten = record.phase == RunPhase.PREFLIGHT && record.commanded == null
         // The behavioural flag and what a surface may say are computed side by side, never derived
         // from one another. [restored] answers "does this run still owe a write" and drives the
         // recovery-target clearing below; it is equally true of a restore that landed, of a newer
@@ -657,6 +663,9 @@ class QualificationRunner @Inject constructor(
             log(TAG, Logging.Priority.INFO) {
                 "Run ${record.runId} superseded by a newer choice; leaving the current policy alone"
             }
+            true to QualificationRestorePresentation.OMIT
+        } else if (nothingWritten) {
+            log(TAG, Logging.Priority.INFO) { "Run ${record.runId} never wrote anything; nothing to restore" }
             true to QualificationRestorePresentation.OMIT
         } else {
             // Ownership-gated, because this whole method is replayable: an interrupted finalization
@@ -822,6 +831,7 @@ internal fun QualificationRunRecord.toProgress() = QualificationProgress(
     impliedFullCapacity = impliedFullCapacity,
     candidate = candidate,
     observedHoldPercent = observedHoldPercent,
+    lastCandidatePercent = lastCandidatePercent,
     baseline = baseline,
 )
 
@@ -833,6 +843,10 @@ internal fun QualificationRunRecord.toProgress() = QualificationProgress(
  * [exitCounter] are that same sample's readings, passed explicitly for the same reason: the next
  * phase's anchors are empty until its own window opens, so reading them off the advanced state would
  * write a phase log full of blanks.
+ *
+ * A candidate's first cut re-anchors its window on every rise through the band, so its anchors end up
+ * describing the last rise rather than the cut. Its entry is therefore taken from the sample that
+ * commanded it — the control's exit — so the report shows the approach: entry 72, exit 80, not 80, 80.
  */
 internal fun QualificationRunRecord.merge(
     progress: QualificationProgress,
@@ -841,6 +855,9 @@ internal fun QualificationRunRecord.merge(
     exitCounter: Int? = null,
 ): QualificationRunRecord {
     val phaseChanged = progress.phase != phase
+    val commandedFrom = phaseLog.lastOrNull()?.takeIf {
+        candidate && phase == RunPhase.CUT_1 && it.phase == RunPhase.BASELINE
+    }
     return copy(
         phase = progress.phase,
         phaseStartedAtWallMillis = progress.phaseStartedAt,
@@ -856,13 +873,14 @@ internal fun QualificationRunRecord.merge(
         baselineRatePerHour = progress.baselineRatePerHour,
         impliedFullCapacity = progress.impliedFullCapacity,
         observedHoldPercent = progress.observedHoldPercent,
+        lastCandidatePercent = progress.lastCandidatePercent,
         phaseLog = if (phaseChanged) {
             phaseLog + PhaseRecord(
                 phase = phase,
                 commanded = commanded.orEmpty(),
                 enteredAtWallMillis = phaseStartedAtWallMillis,
-                entryPercent = windowStartPercent,
-                entryCounter = windowStartCounter,
+                entryPercent = commandedFrom?.exitPercent ?: windowStartPercent,
+                entryCounter = if (commandedFrom != null) commandedFrom.exitCounter else windowStartCounter,
                 exitAtWallMillis = progress.phaseStartedAt,
                 exitPercent = exitPercent,
                 exitCounter = exitCounter,

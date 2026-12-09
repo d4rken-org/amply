@@ -72,6 +72,20 @@ class QualificationReportTest {
         text shouldContain "build_identity=abc123"
     }
 
+    /** A candidate that kept climbing held nowhere, so its mismatch report carries no hold level. */
+    @Test
+    fun `a mapping mismatch from a climb reports no hold level`() {
+        val text = formatQualificationReport(
+            report(
+                terminal = RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH),
+                rec = record().copy(candidate = true, observedHoldPercent = null),
+            ),
+        )
+
+        text shouldContain "outcome=inconclusive:cap_mismatch"
+        text shouldContain "observed_hold_percent=none"
+    }
+
     @Test
     fun `the outcome is spelled out for every terminal`() {
         RunTerminal.Passed.reportId() shouldBe "passed"

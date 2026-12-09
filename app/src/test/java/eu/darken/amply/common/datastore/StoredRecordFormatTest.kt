@@ -260,10 +260,11 @@ class StoredRecordFormatTest {
             """"phase":"PREFLIGHT","runStartedAtWallMillis":0,"phaseStartedAtWallMillis":0,"lowCap":70,""" +
             """"releasePolicy":"fixed:85","commandedAtWallMillis":0,"commandAckedAtWallMillis":0,""" +
             """"windowAnchoredAtWallMillis":0,"windowStartPercent":-1,"windowSignalChanges":0,""" +
+            """"lastCandidatePercent":-1,""" +
             """"baselineRatePerHour":0,"impliedFullCapacity":0,"signal":"COUNTER","observedHoldPercent":71,""" +
             """"writeFailed":false,"cancelled":false,"finalizing":true,""" +
             """"finalization":{"kind":"ABORTED","abortReason":"RUN_CEILING",""" +
-            """"decidedAtWallMillis":1700000000000},"phaseLog":[]}"""
+            """"decidedAtWallMillis":1700000000000,"restoreSuppressed":false},"phaseLog":[]}"""
     }
 
     /**
@@ -281,7 +282,7 @@ class StoredRecordFormatTest {
 
         json.encodeToString(FinalizationIntent.serializer(), intent) shouldBe
             """{"kind":"INCONCLUSIVE","inconclusiveReason":"PLUG_SIGNAL_LOST_AT_CUT",""" +
-            """"decidedAtWallMillis":1700000000000}"""
+            """"decidedAtWallMillis":1700000000000,"restoreSuppressed":false}"""
     }
 
     /**
