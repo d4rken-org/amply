@@ -1,11 +1,4 @@
-package eu.darken.amply.rules.core
-
-import eu.darken.amply.charging.core.BackendKind
-import eu.darken.amply.charging.core.ChargeObservation
-import eu.darken.amply.charging.core.ChargePolicy
-import eu.darken.amply.charging.core.ChargingPreferences
-import eu.darken.amply.charging.core.ChargingRepository
-import eu.darken.amply.charging.core.SettleScheduler
+package eu.darken.amply.fullcharge.core
 
 import android.Manifest
 import android.app.Application
@@ -16,10 +9,10 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.amply.battery.core.BatteryReader
 import eu.darken.amply.battery.core.nonSamsungBatteryUnitCalibration
-import eu.darken.amply.charging.core.qualification.QualificationRunRecord
-import eu.darken.amply.charging.core.qualification.RunPhase
-import eu.darken.amply.charging.core.qualification.RunShape
-import eu.darken.amply.fullcharge.core.FullChargeStore
+import eu.darken.amply.charging.core.ChargePolicy
+import eu.darken.amply.charging.core.ChargingPreferences
+import eu.darken.amply.charging.core.ChargingRepository
+import eu.darken.amply.charging.core.SettleScheduler
 import eu.darken.amply.charging.core.access.AccessResolver
 import eu.darken.amply.charging.core.access.DirectSettingsBackend
 import eu.darken.amply.charging.core.access.LineageSettingsClient
@@ -54,7 +47,6 @@ import eu.darken.amply.charging.core.qualification.QualificationProtocol
 import eu.darken.amply.charging.core.qualification.QualificationRunStore
 import eu.darken.amply.common.AppDataStore
 import eu.darken.amply.common.serialization.SerializationModule
-import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineScope
@@ -78,25 +70,36 @@ import org.robolectric.shadows.ShadowSystemProperties
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
-/** Settings.Global backed by a plain map that records every put. */
+/**
+ * Settings.Global backed by a plain map, whose `protect_battery` read fails (SecurityException, as a
+ * blocked provider read does) only when it is the adapter read inside `ChargingRepository.syncReadback`.
+ */
 @Implements(Settings.Global::class)
-class RedF7GlobalShadow {
+class CandidateSessionGlobalShadow {
     companion object {
         val values = ConcurrentHashMap<String, String>()
-        val puts = java.util.concurrent.CopyOnWriteArrayList<Pair<String, String?>>()
+
+        private fun failing(name: String): Boolean {
+            if (name != SamsungChargingAdapter.KEY_PROTECT_BATTERY) return false
+            val frames = Thread.currentThread().stackTrace
+            return frames.any { it.methodName == "syncReadback" && it.className.endsWith("ChargingRepository") } &&
+                frames.any { it.methodName == "readAosp" }
+        }
 
         @JvmStatic
         @Implementation
-        fun getString(cr: ContentResolver, name: String): String? = values[name]
+        fun getString(cr: ContentResolver, name: String): String? {
+            if (failing(name)) throw SecurityException("blocked")
+            return values[name]
+        }
 
         @JvmStatic
         @Implementation
-        fun getStringForUser(cr: ContentResolver, name: String, userHandle: Int): String? = values[name]
+        fun getStringForUser(cr: ContentResolver, name: String, userHandle: Int): String? = getString(cr, name)
 
         @JvmStatic
         @Implementation
         fun putString(cr: ContentResolver, name: String, value: String?): Boolean {
-            puts += name to value
             if (value == null) values.remove(name) else values[name] = value
             return true
         }
@@ -104,8 +107,8 @@ class RedF7GlobalShadow {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], shadows = [RedF7GlobalShadow::class])
-class RedF7Test {
+@Config(sdk = [36], shadows = [CandidateSessionGlobalShadow::class])
+class CandidateSessionUnreadableBaselineTest {
 
     @get:Rule val tempFolder = TemporaryFolder()
 
@@ -118,21 +121,17 @@ class RedF7Test {
     private lateinit var preferences: ChargingPreferences
     private lateinit var fullChargeStore: FullChargeStore
     private lateinit var qualificationStore: QualificationEvidenceStore
-    private lateinit var runStore: QualificationRunStore
-    private lateinit var rulesStore: ChargeRulesStore
-    private lateinit var applier: RuleApplier
     private lateinit var repository: ChargingRepository
 
     @Before
     fun setup() {
-        RedF7GlobalShadow.values.clear()
-        RedF7GlobalShadow.puts.clear()
+        CandidateSessionGlobalShadow.values.clear()
         // Calibration decides Samsung-ness at construction; built first so it never touches its store.
         val batteryReader = BatteryReader(context, nonSamsungBatteryUnitCalibration(context))
         ShadowBuild.setManufacturer("samsung")
         ShadowSystemProperties.override("ro.build.version.oneui", "90000")
-        RedF7GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
-        RedF7GlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
+        CandidateSessionGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
+        CandidateSessionGlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
         shadowOf(context as Application).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
 
         val appDataStore = AppDataStore(
@@ -178,19 +177,9 @@ class RedF7Test {
             batteryReader = batteryReader,
             evidenceStore = EnforcementEvidenceStore(appDataStore, buildIdentity, json),
             qualificationStore = qualificationStore,
-            runStore = QualificationRunStore(appDataStore, json).also { runStore = it },
+            runStore = QualificationRunStore(appDataStore, json),
             fullChargeStore = fullChargeStore,
             buildIdentity = buildIdentity,
-        )
-        rulesStore = ChargeRulesStore(appDataStore, json)
-        applier = RuleApplier(
-            store = rulesStore,
-            gateway = ChargingRuleGateway(repository),
-            preferences = preferences,
-            upgradeRepo = FakeUpgradeRepo(pro = true),
-            bluetooth = FakeBluetoothSource(),
-            bootCountProvider = bootCount(7),
-            qualificationRunStore = runStore,
         )
     }
 
@@ -201,23 +190,36 @@ class RedF7Test {
     }
 
     @Test
-    fun `a matching rule on an unpassed candidate does not take ownership of the policy`() = runTest {
-        // The cap is currently off; a saved rule wants the candidate's 80 whenever an AC charger is in.
-        RedF7GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
-        repository.refresh().observation.shouldBeInstanceOf<ChargeObservation.Unsupported>()
-        applier.addRule(
-            ChargeRule(
-                id = "ac",
-                label = "ac",
-                condition = RuleCondition.ChargerType(setOf(PlugKind.AC)),
-                policyId = ChargePolicy.FixedLimit(80).stableId,
+    fun `a candidate session refuses to start when the sync readback is unreadable`() = runTest {
+        // The candidate passed a guided run on this build, so control is on.
+        qualificationStore.record(
+            QualificationEvidence(
+                adapterId = "samsung-oneui9-candidate-v1",
+                buildIdentity = buildIdentity.current(),
+                protocolVersion = QualificationProtocol.PROTOCOL_VERSION,
+                signal = FlowSignal.COUNTER,
+                capPercent = 80,
+                observedHoldPercent = 80,
+                candidatePromotion = true,
+                exercisedPolicies = listOf(ChargePolicy.FixedLimit(80).stableId, ChargePolicy.Unrestricted.stableId),
             ),
+        ) shouldBe true
+        // Preconditions: refresh verifies the cap, the sync readback alone is unreadable.
+        repository.refresh().observation.shouldBeInstanceOf<eu.darken.amply.charging.core.ChargeObservation.Verified>()
+        repository.syncReadback().shouldBeInstanceOf<eu.darken.amply.charging.core.ChargeObservation.Unknown>()
+            .unrecognizedValue shouldBe false
+
+        val manager = ChargeSessionManager(
+            repository = repository,
+            preferences = preferences,
+            sessionStore = fullChargeStore,
+            processIdentity = ProcessIdentity(),
+            bootCountProvider = { 1 },
         )
+        val result = manager.begin()
 
-        applier.evaluate(plugged = true, plugKind = PlugKind.AC, sessionActive = false)
-
-        rulesStore.runtimeNow().phase shouldBe RulePhase.IDLE
-        applier.ruleOwnsPolicy() shouldBe false
-        RedF7GlobalShadow.puts shouldBe emptyList()
+        fullChargeStore.currentSession() shouldBe null
+        CandidateSessionGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] shouldBe "1"
+        result.success shouldBe false
     }
 }

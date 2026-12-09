@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class RedF9Test {
+class QualificationIntroUnresolvedTest {
     @get:Rule
     val compose = createComposeRule()
 

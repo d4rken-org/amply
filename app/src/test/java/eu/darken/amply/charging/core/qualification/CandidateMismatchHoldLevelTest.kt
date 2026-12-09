@@ -2,36 +2,19 @@ package eu.darken.amply.charging.core.qualification
 
 import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
-import eu.darken.amply.charging.core.qualification.QualificationProtocol.BASELINE_WINDOW_MILLIS
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class RedF26Test {
+class CandidateMismatchHoldLevelTest {
 
     @Test
-    fun `a level-signal candidate baseline ending at an unreadable level is an approach overshoot`() {
-        // Below the plausible-counter floor, so the run measures the level.
-        val sim = candidateSim(startPercent = 65, capacity = 40_000L)
-        sim.drive(
-            forMillis = 60 * 60_000L,
-            stopWhen = { it.progress.phase == RunPhase.BASELINE && it.progress.anchored },
-        ) { 9_600L }
-        sim.progress.signal shouldBe FlowSignal.LEVEL
-        val anchor = sim.progress.windowAnchoredAt
+    fun `a candidate that never stops records no hold level on its mapping mismatch`() {
+        val sim = candidateSim(startPercent = 60)
 
-        // Normal increases through the window...
-        while (sim.now + TICK < anchor + BASELINE_WINDOW_MILLIS) {
-            sim.step(9_600L)
-            sim.last.terminal shouldBe null
-        }
-        (sim.progress.windowSignalChanges >= QualificationProtocol.MIN_BASELINE_UPDATES) shouldBe true
+        val outcome = sim.drive(forMillis = 5 * 60 * 60_000L) { mA(1_500) }
 
-        // ...and the closing sample's level is unreadable.
-        sim.now += TICK
-        sim.counter += 9_600L * TICK / 3_600_000L
-        val outcome = sim.tick(sim.sample(percent = -1))
-
-        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT)
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH)
+        outcome.progress.observedHoldPercent shouldBe null
     }
 
     /** Minimal host for the engine: ticks every 30 s and acknowledges every command at once. */

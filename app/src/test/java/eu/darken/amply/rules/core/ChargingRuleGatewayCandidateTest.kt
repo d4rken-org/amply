@@ -96,7 +96,7 @@ class RuleGatewayCandidateGlobalShadow {
 
 /**
  * A candidate's value mapping is a guess, so the rules layer never sees its policies, with or without
- * a guided-run pass (`RedF7Test` covers the refusal on an unpassed candidate).
+ * a guided-run pass (`UnpassedCandidateRulesTest` covers the refusal on an unpassed candidate).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], shadows = [RuleGatewayCandidateGlobalShadow::class])

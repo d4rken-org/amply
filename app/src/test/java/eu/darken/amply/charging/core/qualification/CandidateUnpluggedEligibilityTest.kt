@@ -15,7 +15,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
 
-class RedF10Test {
+class CandidateUnpluggedEligibilityTest {
 
     private class CandidateAdapter : ChargingAdapter {
         override val id = "candidate"

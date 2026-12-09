@@ -12,7 +12,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
-class RedI2OneUi9RestoreTest {
+class SamsungOneUi9LimitWriteTest {
 
     private val protect = SamsungChargingAdapter.KEY_PROTECT_BATTERY
     private val threshold = SamsungChargingAdapter.KEY_THRESHOLD

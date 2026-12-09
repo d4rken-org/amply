@@ -6,7 +6,7 @@ import eu.darken.amply.charging.core.qualification.QualificationProtocol.CANDIDA
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class RedF25Test {
+class CandidateCutBudgetTest {
 
     private val phaseStart = 30 * 60_000L
 

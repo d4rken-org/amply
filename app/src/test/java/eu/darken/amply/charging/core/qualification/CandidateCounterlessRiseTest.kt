@@ -2,19 +2,40 @@ package eu.darken.amply.charging.core.qualification
 
 import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class RedF11Test {
+class CandidateCounterlessRiseTest {
 
     @Test
-    fun `a candidate that never stops records no hold level on its mapping mismatch`() {
+    fun `a counter-signal candidate whose rise sample lacks a counter still confirms the flat hold after it`() {
         val sim = candidateSim(startPercent = 60)
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = {
+                it.progress.phase == RunPhase.CUT_1 && it.progress.anchored && it.progress.windowStartPercent == 79
+            },
+        ) { mA(1_500) }
+        sim.progress.signal shouldBe FlowSignal.COUNTER
+        sim.progress.windowStartPercent shouldBe 79
 
-        val outcome = sim.drive(forMillis = 5 * 60 * 60_000L) { mA(1_500) }
+        // The 79 -> 80 rise arrives on a sample whose counter is unreadable.
+        sim.now += TICK
+        sim.counter += mA(1_500) * TICK / 3_600_000L
+        sim.percent = 80
+        sim.tick(sim.sample(chargeCounter = null))
+        sim.last.terminal shouldBe null
 
-        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH)
-        outcome.progress.observedHoldPercent shouldBe null
+        // Then the hardware holds flat at 80 with a valid, unchanging counter.
+        sim.drive(
+            forMillis = QualificationProtocol.CANDIDATE_CUT_BUDGET_MILLIS,
+            stopWhen = { it.progress.phase != RunPhase.CUT_1 },
+            levelTracks = false,
+        ) { 0L }
+
+        sim.last.terminal shouldBe null
+        sim.visited shouldContain RunPhase.RESUME
     }
 
     /** Minimal host for the engine: ticks every 30 s and acknowledges every command at once. */

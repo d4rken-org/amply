@@ -6,7 +6,7 @@ import eu.darken.amply.charging.core.ChargePolicy
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class RedF5Test {
+class SelfQualifiedLicenceResetTest {
 
     @Test
     fun `a self-qualified verified mapping resets on an unlicensed read-back even with the opt-in`() {

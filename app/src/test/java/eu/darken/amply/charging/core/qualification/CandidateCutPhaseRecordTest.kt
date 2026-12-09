@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
 
-class RedF15Test {
+class CandidateCutPhaseRecordTest {
 
     /**
      * The runner's own fold, minus its I/O: evaluate the persisted record, merge the advance back in

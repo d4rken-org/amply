@@ -90,7 +90,7 @@ import kotlin.concurrent.thread
 
 /** Settings.Global as a map whose direct `protect_battery` read is blocked, so reads fall back to Shizuku. */
 @Implements(Settings.Global::class)
-class RedF18GlobalShadow {
+class TimedOutReadbackGlobalShadow {
     companion object {
         val values = ConcurrentHashMap<String, String>()
 
@@ -115,8 +115,8 @@ class RedF18GlobalShadow {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], shadows = [RedF18GlobalShadow::class])
-class RedF18Test {
+@Config(sdk = [36], shadows = [TimedOutReadbackGlobalShadow::class])
+class TimedOutReadbackCancelTest {
 
     @get:Rule val tempFolder = TemporaryFolder()
 
@@ -145,11 +145,11 @@ class RedF18Test {
                 readsThrown++
                 throw timeout
             }
-            return RedF18GlobalShadow.values[key]
+            return TimedOutReadbackGlobalShadow.values[key]
         }
 
         override fun writeSetting(namespace: String, key: String, value: String): Boolean {
-            RedF18GlobalShadow.values[key] = value
+            TimedOutReadbackGlobalShadow.values[key] = value
             return true
         }
 
@@ -167,12 +167,12 @@ class RedF18Test {
 
     @Before
     fun setup() {
-        RedF18GlobalShadow.values.clear()
+        TimedOutReadbackGlobalShadow.values.clear()
         val batteryReader = BatteryReader(context, nonSamsungBatteryUnitCalibration(context))
         ShadowBuild.setManufacturer("samsung")
         ShadowSystemProperties.override("ro.build.version.oneui", "90000")
-        RedF18GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
-        RedF18GlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
+        TimedOutReadbackGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
+        TimedOutReadbackGlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
         shadowOf(context as Application).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
         context.sendStickyBroadcast(
             Intent(Intent.ACTION_BATTERY_CHANGED).apply {
@@ -352,7 +352,7 @@ class RedF18Test {
     private fun cancelOffStepThread() {
         val done = CountDownLatch(1)
         val failure = AtomicReference<Throwable?>(null)
-        thread(name = "f18-cancel") {
+        thread(name = "readback-cancel") {
             try {
                 runBlocking { runner.cancel() }
             } catch (e: Throwable) {

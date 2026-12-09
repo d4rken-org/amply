@@ -6,7 +6,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
 
-class RedI2LateHoldTest {
+class CandidateLateHoldDeadlineTest {
 
     private val phaseStart = 10 * 60_000L
     private val deadline = phaseStart + CANDIDATE_CUT_BUDGET_MILLIS

@@ -4,7 +4,7 @@ import eu.darken.amply.charging.core.ChargePolicy
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class RedF22Test {
+class SelfQualifiedObservationJournalTest {
 
     @Test
     fun `a self-qualified candidate keeps observing when the persistent journal is Unrestricted`() {

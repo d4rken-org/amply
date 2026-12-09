@@ -2,39 +2,45 @@ package eu.darken.amply.charging.core.qualification
 
 import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
-import io.kotest.matchers.collections.shouldNotContain
+import eu.darken.amply.charging.core.qualification.QualificationProtocol.HOLD_CONFIRM_MILLIS
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
 
-class RedF1Test {
+class CandidateLevelSignalReanchorTest {
 
     @Test
-    fun `a candidate baseline that ends inside the cap's band does not command the first cut`() {
-        val sim = candidateSim(startPercent = 79)
-        // The control charges (the counter climbs) but the level reads 81, inside 77..83.
-        sim.percent = 81
+    fun `a level-only candidate's return to its anchor level after a dip opens a fresh hold window`() {
+        // Below the plausible-counter floor, so the run measures the level.
+        val sim = candidateSim(startPercent = 65, capacity = 40_000L)
+        sim.drive(
+            forMillis = 4 * 60 * 60_000L,
+            stopWhen = {
+                it.progress.phase == RunPhase.CUT_1 && it.progress.anchored && it.progress.windowStartPercent == 79
+            },
+        ) { 9_600L }
+        sim.progress.signal shouldBe FlowSignal.LEVEL
+        sim.progress.windowStartPercent shouldBe 79
+        val anchor = sim.progress.windowAnchoredAt
 
-        val outcome = sim.drive(
-            forMillis = 60 * 60_000L,
-            stopWhen = { it.progress.phase == RunPhase.CUT_1 },
-            levelTracks = false,
-        ) { mA(1_500) }
+        // 79 for six minutes, a dip to 78, and back up to 79 thirty seconds before the hold deadline.
+        while (sim.now + TICK < anchor + HOLD_CONFIRM_MILLIS) {
+            sim.now += TICK
+            sim.percent = when {
+                sim.now < anchor + 6 * 60_000L -> 79
+                sim.now < anchor + HOLD_CONFIRM_MILLIS - TICK -> 78
+                else -> 79
+            }
+            sim.tick()
+            sim.last.terminal shouldBe null
+        }
+        sim.now += TICK
+        sim.now shouldBe anchor + HOLD_CONFIRM_MILLIS
+        sim.percent = 79
+        val outcome = sim.tick()
 
-        sim.visited shouldNotContain RunPhase.CUT_1
+        outcome.terminal shouldBe null
         outcome.command shouldBe null
-        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT)
-    }
-
-    @Test
-    fun `a mode that stops wherever it is enabled does not pass from a baseline ending in the band`() {
-        val sim = candidateSim(startPercent = 80)
-        // Stops charging at whatever level the cap is enabled, so the "hold" says nothing about 80.
-        val stopsWherever = { if (sim.progress.commanded is ChargePolicy.FixedLimit) 0L else mA(300) }
-
-        val outcome = sim.drive(forMillis = 5 * 60 * 60_000L, current = stopsWherever)
-
-        outcome.terminal shouldNotBe RunTerminal.Passed
+        sim.progress.phase shouldBe RunPhase.CUT_1
     }
 
     /** Minimal host for the engine: ticks every 30 s and acknowledges every command at once. */

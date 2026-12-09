@@ -2,40 +2,36 @@ package eu.darken.amply.charging.core.qualification
 
 import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
-import io.kotest.matchers.collections.shouldContain
+import eu.darken.amply.charging.core.qualification.QualificationProtocol.BASELINE_WINDOW_MILLIS
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class RedF24Test {
+class CandidateUnreadableBaselineExitTest {
 
     @Test
-    fun `a counter-signal candidate whose rise sample lacks a counter still confirms the flat hold after it`() {
-        val sim = candidateSim(startPercent = 60)
+    fun `a level-signal candidate baseline ending at an unreadable level is an approach overshoot`() {
+        // Below the plausible-counter floor, so the run measures the level.
+        val sim = candidateSim(startPercent = 65, capacity = 40_000L)
         sim.drive(
-            forMillis = 3 * 60 * 60_000L,
-            stopWhen = {
-                it.progress.phase == RunPhase.CUT_1 && it.progress.anchored && it.progress.windowStartPercent == 79
-            },
-        ) { mA(1_500) }
-        sim.progress.signal shouldBe FlowSignal.COUNTER
-        sim.progress.windowStartPercent shouldBe 79
+            forMillis = 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.BASELINE && it.progress.anchored },
+        ) { 9_600L }
+        sim.progress.signal shouldBe FlowSignal.LEVEL
+        val anchor = sim.progress.windowAnchoredAt
 
-        // The 79 -> 80 rise arrives on a sample whose counter is unreadable.
+        // Normal increases through the window...
+        while (sim.now + TICK < anchor + BASELINE_WINDOW_MILLIS) {
+            sim.step(9_600L)
+            sim.last.terminal shouldBe null
+        }
+        (sim.progress.windowSignalChanges >= QualificationProtocol.MIN_BASELINE_UPDATES) shouldBe true
+
+        // ...and the closing sample's level is unreadable.
         sim.now += TICK
-        sim.counter += mA(1_500) * TICK / 3_600_000L
-        sim.percent = 80
-        sim.tick(sim.sample(chargeCounter = null))
-        sim.last.terminal shouldBe null
+        sim.counter += 9_600L * TICK / 3_600_000L
+        val outcome = sim.tick(sim.sample(percent = -1))
 
-        // Then the hardware holds flat at 80 with a valid, unchanging counter.
-        sim.drive(
-            forMillis = QualificationProtocol.CANDIDATE_CUT_BUDGET_MILLIS,
-            stopWhen = { it.progress.phase != RunPhase.CUT_1 },
-            levelTracks = false,
-        ) { 0L }
-
-        sim.last.terminal shouldBe null
-        sim.visited shouldContain RunPhase.RESUME
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT)
     }
 
     /** Minimal host for the engine: ticks every 30 s and acknowledges every command at once. */
