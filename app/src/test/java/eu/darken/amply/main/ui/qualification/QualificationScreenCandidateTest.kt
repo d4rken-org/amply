@@ -33,7 +33,8 @@ class QualificationScreenCandidateTest {
 
     private val context = ApplicationProvider.getApplicationContext<Application>()
 
-    private fun string(res: Int, vararg args: Any): String = context.getString(res, *args)
+    private fun string(res: Int, vararg args: Any): String =
+        if (args.isEmpty()) context.getString(res) else context.getString(res, *args)
 
     private fun render(
         state: QualificationUiState,
