@@ -84,6 +84,19 @@ internal suspend fun runPolicyWrite(write: suspend () -> Boolean, onTimeout: () 
     false
 }
 
+/**
+ * Run [read], turning a [TimeoutCancellationException] — a stalled Shizuku bind — into null after
+ * [onTimeout]: a failed read, not a reason to stop the caller. Real cancellation of the calling
+ * coroutine still propagates, including when it surfaces as a timeout after the caller was cancelled.
+ */
+internal suspend fun <T> readOrNullOnTimeout(onTimeout: () -> Unit = {}, read: suspend () -> T): T? = try {
+    read()
+} catch (e: TimeoutCancellationException) {
+    currentCoroutineContext().ensureActive()
+    onTimeout()
+    null
+}
+
 data class ChargingState(
     val device: DeviceInfo = DeviceInfo.current(),
     val adapterName: CaString = R.string.adapter_name_detecting.toCaString(),
@@ -755,12 +768,8 @@ class ChargingRepository @Inject constructor(
     }
 
     /** A sync read for a drift check, where a timed-out read is no evidence and reads as null. */
-    private suspend fun freshReadLocked(adapter: ChargingAdapter): ChargeObservation? = try {
-        readSyncWithFallback(adapter)
-    } catch (e: TimeoutCancellationException) {
-        currentCoroutineContext().ensureActive()
-        null
-    }
+    private suspend fun freshReadLocked(adapter: ChargingAdapter): ChargeObservation? =
+        readOrNullOnTimeout { readSyncWithFallback(adapter) }
 
     /**
      * A verified other policy, or a value that was read but maps to nothing the adapter knows. A read

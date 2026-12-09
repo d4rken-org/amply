@@ -8,6 +8,7 @@ import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
 import eu.darken.amply.charging.core.ChargingRepository
 import eu.darken.amply.charging.core.QualificationRestoreOutcome
+import eu.darken.amply.charging.core.readOrNullOnTimeout
 import eu.darken.amply.charging.core.enforcement.BuildIdentitySource
 import eu.darken.amply.charging.core.enforcement.EnforcementEvidence
 import eu.darken.amply.charging.core.enforcement.EnforcementEvidenceStore
@@ -33,8 +34,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -537,15 +536,13 @@ class QualificationRunner @Inject constructor(
      * The tick's configured-state readback. A Shizuku fallback whose bind times out surfaces as a
      * [TimeoutCancellationException]; that is a failed read, not this worker being cancelled, and
      * letting it escape would stop the tick consumer — no deadline, unplug or cancel would be acted on
-     * again while protection may be off. Real cancellation still propagates via [ensureActive].
+     * again while protection may be off. Real cancellation still propagates (see [readOrNullOnTimeout]).
      */
-    private suspend fun configuredReadback(): ChargeObservation? = try {
-        repository.syncReadback()
-    } catch (e: TimeoutCancellationException) {
-        currentCoroutineContext().ensureActive()
-        log(TAG, Logging.Priority.WARN) { "Configured-state readback timed out; treating it as unreadable" }
-        null
-    }
+    private suspend fun configuredReadback(): ChargeObservation? = readOrNullOnTimeout(
+        onTimeout = {
+            log(TAG, Logging.Priority.WARN) { "Configured-state readback timed out; treating it as unreadable" }
+        },
+    ) { repository.syncReadback() }
 
     private suspend fun executeApply(
         record: QualificationRunRecord,
