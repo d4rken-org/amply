@@ -74,22 +74,43 @@ enum class RunPhase {
     ;
 
     /**
-     * A sentence describing this phase, taking the run's cap as its one format argument. Lives here
-     * rather than in the UI because both the screen and the foreground-service notification render
-     * it, and a run the user was told to walk away from must say the same thing in both places.
-     * Every phase takes the argument so the caller never has to know which ones use it.
+     * The sentence describing this phase of a run against [cap], with its one format argument. Lives
+     * here rather than in the UI because both the screen and the foreground-service notification
+     * render it, and a run the user was told to walk away from must say the same thing in both
+     * places. Every phase takes an argument so the caller never has to know which ones use it.
+     *
+     * A [candidate] run has its own sentences for [CHARGE_UP], [CUT_1] and [RESUME]: it charges up
+     * with the limit off, switches the cap on below it, and releases by removing it. Its charge-up is
+     * formatted with [QualificationProtocol.candidateStartPercent] rather than the cap.
      */
-    @get:StringRes
-    val messageRes: Int
-        get() = when (this) {
-            PREFLIGHT -> R.string.qualification_phase_preflight
-            CHARGE_UP -> R.string.qualification_phase_charge_up
-            BASELINE -> R.string.qualification_phase_baseline
-            CUT_1 -> R.string.qualification_phase_cut_1
-            RESUME -> R.string.qualification_phase_resume
-            CUT_2 -> R.string.qualification_phase_cut_2
+    fun message(cap: Int, candidate: Boolean): PhaseMessage = when (this) {
+        PREFLIGHT -> PhaseMessage(R.string.qualification_phase_preflight, cap)
+        CHARGE_UP -> if (candidate) {
+            PhaseMessage(
+                R.string.qualification_phase_charge_up_candidate,
+                QualificationProtocol.candidateStartPercent(cap),
+            )
+        } else {
+            PhaseMessage(R.string.qualification_phase_charge_up, cap)
         }
+        BASELINE -> PhaseMessage(R.string.qualification_phase_baseline, cap)
+        CUT_1 -> PhaseMessage(
+            if (candidate) R.string.qualification_phase_cut_1_candidate else R.string.qualification_phase_cut_1,
+            cap,
+        )
+        RESUME -> PhaseMessage(
+            if (candidate) R.string.qualification_phase_resume_candidate else R.string.qualification_phase_resume,
+            cap,
+        )
+        CUT_2 -> PhaseMessage(R.string.qualification_phase_cut_2, cap)
+    }
 }
+
+/** A phase sentence and the one percentage it is formatted with. See [RunPhase.message]. */
+data class PhaseMessage(
+    @get:StringRes val res: Int,
+    val percent: Int,
+)
 
 /** What the engine asks its host to do. The engine never writes anything itself. */
 sealed interface RunCommand {
@@ -313,6 +334,9 @@ object QualificationProtocol {
      * cap's band before the cut is written.
      */
     const val CANDIDATE_APPROACH_MARGIN = 15
+
+    /** The level a candidate run against [cap] charges up to before it measures anything. */
+    fun candidateStartPercent(cap: Int): Int = cap - CANDIDATE_APPROACH_MARGIN
 
     /** How long a candidate's first cut waits for the level to climb into the cap's tolerance band. */
     const val APPROACH_BUDGET_MILLIS = 90 * 60 * 1000L

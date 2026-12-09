@@ -342,6 +342,7 @@
     <string name="qualification_status_value_eta_hour">About an hour</string>
     <string name="qualification_status_value_eta_over_hour">Over an hour</string>
     <string name="qualification_precheck_plan_fixed">Your phone offers a single %1$d%% limit, so Amply will charge up to just under it first. That part can take a while.</string>
+    <string name="qualification_precheck_plan_fixed_candidate">Amply will charge up to %1$d%% first, then turn the %2$d%% limit on and watch the battery climb to it and stop there. That can take a while.</string>
 
     <string name="qualification_blocked_no_adapter">Amply doesn\'t know how to set a charge limit on this device, so there is nothing to check.</string>
     <string name="qualification_blocked_nothing_to_prove">The charge limit on this device is already known to work, so there is nothing to check.</string>
@@ -370,12 +371,18 @@
     <string name="qualification_phase_cut_1">The limit is set to %1$d%%. Waiting to see charging stop and stay stopped.</string>
     <string name="qualification_phase_resume">The limit is now above %1$d%%. Waiting to see charging start again — this is the part nothing else can fake.</string>
     <string name="qualification_phase_cut_2">The limit is back at %1$d%%. Waiting to see charging stop a second time.</string>
+    <!-- Candidate runs: protection is off while charging up, the cap is switched on below it, and the
+         release removes it again. The charge-up names the level it charges to, every other the cap. -->
+    <string name="qualification_phase_charge_up_candidate">Charging up to %1$d%% with the limit off, so the check can watch the battery climb into the limit from below. This part takes as long as your charger needs.</string>
+    <string name="qualification_phase_cut_1_candidate">The %1$d%% limit is on. Waiting for the battery to climb to %1$d%% and stop there.</string>
+    <string name="qualification_phase_resume_candidate">The %1$d%% limit is off again. Waiting to see charging start again, which is the part nothing else can fake.</string>
     <!-- Shown instead of the phase sentence while that phase's write has not been acknowledged: the
          phase is recorded before its write lands, and the phase sentences describe a finished change. -->
     <string name="qualification_running_applying_limit">Setting the limit to %1$d%%…</string>
     <string name="qualification_running_removing_limit">Removing the limit…</string>
     <string name="qualification_running_step">Step %1$d of %2$d · %3$s</string>
     <string name="qualification_phase_step_charge_up">Charging up to the limit</string>
+    <string name="qualification_phase_step_charge_up_candidate">Charging up to %1$d%%</string>
     <string name="qualification_phase_step_baseline">Measuring normal charge speed</string>
     <string name="qualification_phase_step_cut_1">Waiting for charging to stop</string>
     <string name="qualification_phase_step_resume">Waiting for charging to start again</string>

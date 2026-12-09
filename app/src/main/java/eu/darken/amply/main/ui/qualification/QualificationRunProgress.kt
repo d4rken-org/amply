@@ -8,7 +8,8 @@ import eu.darken.amply.charging.core.qualification.RunPhase
 import eu.darken.amply.charging.core.qualification.RunShape
 
 /**
- * Where the current phase sits in the run: "step [index] of [total]", plus a short name for it.
+ * Where the current phase sits in the run: "step [index] of [total]", plus a short name for it,
+ * formatted with [namePercent] when that is set.
  *
  * A run takes half an hour to an hour and a half, so the one thing the screen has to answer is how
  * far along it is. A progress bar alone can't: it fills once per phase and starts over, which reads
@@ -18,6 +19,7 @@ data class RunStepUi(
     val index: Int,
     val total: Int,
     @get:StringRes val nameRes: Int,
+    val namePercent: Int? = null,
 )
 
 /**
@@ -46,10 +48,18 @@ private fun runPhases(shape: RunShape): List<RunPhase> = when (shape) {
  * Pure, and unit-tested for both shapes, because getting the total wrong is the kind of error that
  * only shows up on a device an hour into a run.
  */
-internal fun runStep(phase: RunPhase, shape: RunShape): RunStepUi? {
+internal fun runStep(phase: RunPhase, shape: RunShape, candidate: Boolean, cap: Int): RunStepUi? {
     val phases = runPhases(shape)
     val index = phases.indexOf(phase)
     if (index < 0) return null
+    if (candidate && phase == RunPhase.CHARGE_UP) {
+        return RunStepUi(
+            index = index + 1,
+            total = phases.size,
+            nameRes = R.string.qualification_phase_step_charge_up_candidate,
+            namePercent = QualificationProtocol.candidateStartPercent(cap),
+        )
+    }
     val nameRes = phase.stepNameRes() ?: return null
     return RunStepUi(index = index + 1, total = phases.size, nameRes = nameRes)
 }
@@ -76,7 +86,7 @@ internal fun phaseBudgetMillis(phase: RunPhase, candidate: Boolean): Long = when
 
 /**
  * A few words naming what the run is doing, for the step caption. Deliberately separate from
- * [RunPhase.messageRes], which is the full explanatory sentence the paragraph and the notification
+ * [RunPhase.message], which is the full explanatory sentence the paragraph and the notification
  * render.
  */
 @StringRes
@@ -90,12 +100,12 @@ private fun RunPhase.stepNameRes(): Int? = when (this) {
 }
 
 /**
- * The sentence the running step renders, and the one argument it takes ([capPercent], null when the
+ * The sentence the running step renders, and the one argument it takes ([percent], null when the
  * string has no placeholder).
  */
 data class RunMessageUi(
     @get:StringRes val messageRes: Int,
-    val capPercent: Int?,
+    val percent: Int?,
 )
 
 /**
@@ -115,7 +125,10 @@ data class RunMessageUi(
  */
 internal fun runMessage(run: RunProgressUi): RunMessageUi {
     val commanded = run.commanded
-    if (run.commandAcked || commanded == null) return RunMessageUi(run.phase.messageRes, run.lowCap)
+    if (run.commandAcked || commanded == null) {
+        val message = run.phase.message(cap = run.lowCap, candidate = run.candidate)
+        return RunMessageUi(message.res, message.percent)
+    }
     return when (commanded) {
         is ChargePolicy.FixedLimit -> RunMessageUi(R.string.qualification_running_applying_limit, commanded.percent)
         else -> RunMessageUi(R.string.qualification_running_removing_limit, null)

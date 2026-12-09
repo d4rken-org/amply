@@ -58,6 +58,8 @@ data class RunProgressUi(
     val phase: RunPhase,
     val shape: RunShape,
     val lowCap: Int,
+    /** From the run's own record, which is what decides how its phases are worded. */
+    val candidate: Boolean,
     val elapsedMillis: Long,
     val phaseElapsedMillis: Long,
     val phaseBudgetMillis: Long,
@@ -342,6 +344,7 @@ class QualificationViewModel @Inject constructor(
             phase = phase,
             shape = shape,
             lowCap = lowCap,
+            candidate = candidate,
             elapsedMillis = (now - runStartedAtWallMillis).coerceAtLeast(0),
             phaseElapsedMillis = (now - phaseStartedAtWallMillis).coerceAtLeast(0),
             phaseBudgetMillis = phaseBudgetMillis(phase, candidate),
