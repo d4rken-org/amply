@@ -1,6 +1,7 @@
 package eu.darken.amply.common.datastore
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
@@ -67,6 +68,30 @@ class DataStoreValue<T : Any?>(
         }
 
         return Updated(old = values[0] as T, new = values[1] as T)
+    }
+
+    /** A write of [value] (null clears the key) for [writeTogether], not applied until then. */
+    @Suppress("UNCHECKED_CAST")
+    fun staged(value: T?): StagedWrite = StagedWrite(dataStore) { prefs ->
+        prefs[this.key as Preferences.Key<Any?>] = value?.let { writer(it) }
+    }
+}
+
+/** One [DataStoreValue] write, bound to the store it belongs to. See [writeTogether]. */
+class StagedWrite internal constructor(
+    internal val dataStore: DataStore<Preferences>,
+    internal val apply: (MutablePreferences) -> Unit,
+)
+
+/**
+ * Commit [writes] in a single transaction, so no reader — and no process death — can ever see some
+ * of them without the others. Every write must belong to the same store.
+ */
+suspend fun writeTogether(vararg writes: StagedWrite) {
+    val store = writes.firstOrNull()?.dataStore ?: return
+    require(writes.all { it.dataStore === store }) { "writeTogether spans more than one DataStore" }
+    store.updateData { prefs ->
+        prefs.toMutablePreferences().apply { writes.forEach { it.apply(this) } }.toPreferences()
     }
 }
 

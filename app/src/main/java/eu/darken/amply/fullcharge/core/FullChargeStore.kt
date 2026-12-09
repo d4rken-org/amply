@@ -2,6 +2,7 @@ package eu.darken.amply.fullcharge.core
 
 import eu.darken.amply.charging.core.ChargePolicy
 import eu.darken.amply.common.AppDataStore
+import eu.darken.amply.common.datastore.StagedWrite
 import eu.darken.amply.common.datastore.createValue
 import eu.darken.amply.common.datastore.value
 import eu.darken.amply.common.serialization.ChargePolicySerializer
@@ -241,6 +242,19 @@ class FullChargeStore @Inject constructor(
             RecoveryRecord(target = policy, workId = workId, provenance = provenance, origin = origin)
         }
     }
+
+    /**
+     * [setPendingRecoveryTarget] as a [StagedWrite], for a producer that must persist its own record
+     * in the same transaction (a qualification run: its record proves no write happened yet).
+     */
+    internal fun stagedRecoveryTarget(
+        policy: ChargePolicy,
+        workId: String?,
+        provenance: WorkProvenance?,
+        origin: RecoveryOrigin,
+    ): StagedWrite = recoveryValue.staged(
+        RecoveryRecord(target = policy, workId = workId, provenance = provenance, origin = origin),
+    )
 
     /** Re-stamp the pending recovery target's provenance to the current process, if one is present. */
     suspend fun adoptRecoveryOwner(provenance: WorkProvenance) {

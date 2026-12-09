@@ -2,6 +2,7 @@ package eu.darken.amply.charging.core.qualification
 
 import eu.darken.amply.charging.core.ChargePolicy
 import eu.darken.amply.common.AppDataStore
+import eu.darken.amply.common.datastore.StagedWrite
 import eu.darken.amply.common.datastore.createValue
 import eu.darken.amply.common.datastore.value
 import eu.darken.amply.common.debug.logging.Logging
@@ -239,6 +240,9 @@ class QualificationRunStore @Inject constructor(
     suspend fun put(record: QualificationRunRecord) {
         runValue.update { record }
     }
+
+    /** [put] as a [StagedWrite], for committing together with the run's recovery target. */
+    internal fun staged(record: QualificationRunRecord): StagedWrite = runValue.staged(record)
 
     /**
      * Advance the stored run inside a single read-modify-write transaction, returning the result.

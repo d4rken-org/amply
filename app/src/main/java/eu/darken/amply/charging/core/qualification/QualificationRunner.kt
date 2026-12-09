@@ -13,6 +13,7 @@ import eu.darken.amply.charging.core.enforcement.EnforcementEvidence
 import eu.darken.amply.charging.core.enforcement.EnforcementEvidenceStore
 import eu.darken.amply.charging.core.enforcement.EnforcementVerdict
 import eu.darken.amply.charging.core.enforcement.EnforcementVerdictEngine
+import eu.darken.amply.common.datastore.writeTogether
 import eu.darken.amply.common.debug.logging.Logging
 import eu.darken.amply.common.debug.logging.log
 import eu.darken.amply.common.debug.logging.logTag
@@ -270,7 +271,9 @@ class QualificationRunner @Inject constructor(
      *
      * Ordering is deliberate and matches `ChargeSessionService.setPersistentPolicy`: persist both the
      * recovery target and the run record **before** the first policy write, so a death between any
-     * two steps leaves work that is owed rather than a device in a state nothing remembers.
+     * two steps leaves work that is owed rather than a device in a state nothing remembers. The two
+     * are one transaction: a recovery target without its record would be repaid at boot as an
+     * ordinary owed restore, with no record left to show that no run write was ever issued.
      */
     suspend fun start(eligible: RunEligibility.Eligible): Boolean {
         val adapter = eligible.adapter
@@ -289,33 +292,34 @@ class QualificationRunner @Inject constructor(
             }
             val now = System.currentTimeMillis()
             val runId = UUID.randomUUID().toString()
-            fullChargeStore.setPendingRecoveryTarget(
-                policy = baselinePolicy,
-                workId = runId,
+            val runRecord = QualificationRunRecord(
+                baseline = baselinePolicy,
+                runId = runId,
+                runToken = UUID.randomUUID().toString(),
+                adapterId = adapter.id,
+                buildIdentity = buildIdentity.current(),
+                protocolVersion = QualificationProtocol.PROTOCOL_VERSION,
+                enforcementAlgorithmVersion = EnforcementVerdictEngine.ALGORITHM_VERSION,
+                shape = plan.shape,
+                // Whether the commanded values are a guess is the eligibility layer's answer, not
+                // a literal here: it is what stops a guessed mapping from producing a terminal
+                // refutation, and a second copy of that decision would eventually disagree.
+                candidate = eligible.isCandidate,
+                baselineVerified = true,
+                phase = RunPhase.PREFLIGHT,
+                runStartedAtWallMillis = now,
+                phaseStartedAtWallMillis = now,
+                lowCap = plan.lowCap,
+                releasePolicy = plan.releasePolicy,
                 provenance = provenance(now),
-                origin = RecoveryOrigin.SESSION_RESTORE,
             )
-            runStore.put(
-                QualificationRunRecord(
-                    baseline = baselinePolicy,
-                    runId = runId,
-                    runToken = UUID.randomUUID().toString(),
-                    adapterId = adapter.id,
-                    buildIdentity = buildIdentity.current(),
-                    protocolVersion = QualificationProtocol.PROTOCOL_VERSION,
-                    enforcementAlgorithmVersion = EnforcementVerdictEngine.ALGORITHM_VERSION,
-                    shape = plan.shape,
-                    // Whether the commanded values are a guess is the eligibility layer's answer, not
-                    // a literal here: it is what stops a guessed mapping from producing a terminal
-                    // refutation, and a second copy of that decision would eventually disagree.
-                    candidate = eligible.isCandidate,
-                    baselineVerified = true,
-                    phase = RunPhase.PREFLIGHT,
-                    runStartedAtWallMillis = now,
-                    phaseStartedAtWallMillis = now,
-                    lowCap = plan.lowCap,
-                    releasePolicy = plan.releasePolicy,
+            writeTogether(
+                runStore.staged(runRecord),
+                fullChargeStore.stagedRecoveryTarget(
+                    policy = baselinePolicy,
+                    workId = runId,
                     provenance = provenance(now),
+                    origin = RecoveryOrigin.SESSION_RESTORE,
                 ),
             )
             runActiveNow = true
