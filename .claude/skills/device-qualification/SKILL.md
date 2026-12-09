@@ -55,6 +55,21 @@ maintainer row becomes a matter of covering the remaining steps rather than star
 Treat an incoming qualification report the way the `tanzanite` enforcement evidence was treated: strong evidence
 for one question, explicitly scoped, recorded with its gaps named.
 
+**Candidate reports** (`candidate_promotion=true`, `adapter=` one of the `*-candidate-v1` ids; see the
+`oem-adapters` skill) carry a second question: whether the guessed value means the cap at all. The run's first cut
+is approached from below and its hold must sit within cap ± 3, so a pass shows that on this unit and build the
+guessed **80%** value stops charging at 80 and the guessed **Off** value resumes it. It leaves open the
+generation's other modes and values (the candidate refuses them rather than mapping them), whether other models and
+builds of the generation mean the same by those two values, the wireless leg of step 2, and steps 3-5. An
+`outcome=inconclusive:cap_mismatch` report is mapping evidence too: `observed_hold_percent` is where the commanded
+value actually held.
+
+Turning candidate passes into live control is an ordinary gate widening: the gate may only be as wide as the models
+the passes cover (one model justifies one model-scoped entry, as `tanzanite` did for HyperOS 3), the remaining
+protocol steps are covered on at least one device, a "Verified devices" row lands, and the live adapter carries only
+the value table the evidence supports. Live adapters match before candidates, so a widened live range shadows the
+candidate there; drop that range from the candidate in the same change. A pass count alone never promotes anything.
+
 ## Verified devices (physically tested)
 
 The gate's supported *scope* (see Capability Gates) is broader than what has been physically tested below. Widen a gate
@@ -409,6 +424,11 @@ only after adding a row here. Detailed run narratives live in each adapter's lan
         top-level Xiaomi gap above); only mode `2` has demonstrated hardware enforcement.
       - The gate cannot widen past the codename allowlist: record any new HyperOS 3 device here plus a
         Verified-devices row before adding its codename to `XiaomiHyperOs3ChargingAdapter.QUALIFIED_CODENAMES`.
+- **Samsung One UI 6/7 and 9, ColorOS/OxygenOS 16 — candidate adapters, no ledger row.** These generations get
+  control only from a local guided-run pass, in debug/beta builds; release builds keep them diagnostics-only.
+  Mappings and the evidence behind them are in the `oem-adapters` skill. Still open: One UI 9 values `3`/`4`
+  (#127 and #140 contradict) and what an absent threshold means there; any One UI 7 evidence at all (One UI 6.1
+  rests on #144 alone); ColorOS 16 hold evidence, Smart charging and every level but 80 (#134, #139).
 - **Samsung One UI 8 — automatic long-term-charging protection (`protect_battery=2`)** — found 2026-09-23 on the Tab
   A9+ SM-X210 (One UI 8.0, `X210XXSCEZG6`, Device Care `com.samsung.android.lool` 13.8.82.1) after weeks on the
   hub's USB power: `protect_battery=2`, `key_ltc_state=2`, `prev_protect_battery_ltc=1` (the user's prior mode),
