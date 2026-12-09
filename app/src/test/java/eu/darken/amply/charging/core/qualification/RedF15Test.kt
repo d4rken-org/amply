@@ -56,5 +56,9 @@ class RedF15Test {
         (cut1CommandedAt!! < 77) shouldBe true
         val cut1 = record.phaseLog.single { it.phase == RunPhase.CUT_1 }
         cut1.entryPercent shouldBe cut1CommandedAt
+        cut1.exitPercent shouldBe 80
+        val baseline = record.phaseLog.single { it.phase == RunPhase.BASELINE }
+        cut1.entryCounter shouldNotBe null
+        cut1.entryCounter shouldBe baseline.exitCounter
     }
 }

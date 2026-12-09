@@ -260,7 +260,7 @@ class StoredRecordFormatTest {
             """"phase":"PREFLIGHT","runStartedAtWallMillis":0,"phaseStartedAtWallMillis":0,"lowCap":70,""" +
             """"releasePolicy":"fixed:85","commandedAtWallMillis":0,"commandAckedAtWallMillis":0,""" +
             """"windowAnchoredAtWallMillis":0,"windowStartPercent":-1,"windowSignalChanges":0,""" +
-            """"lastCandidatePercent":-1,""" +
+            """"lastCandidatePercent":-1,"candidateBelowBandSeen":false,""" +
             """"baselineRatePerHour":0,"impliedFullCapacity":0,"signal":"COUNTER","observedHoldPercent":71,""" +
             """"writeFailed":false,"cancelled":false,"finalizing":true,""" +
             """"finalization":{"kind":"ABORTED","abortReason":"RUN_CEILING",""" +

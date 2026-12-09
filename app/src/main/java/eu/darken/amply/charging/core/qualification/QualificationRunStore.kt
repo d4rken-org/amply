@@ -181,6 +181,7 @@ data class QualificationRunRecord(
     @SerialName("windowSignalChanges") val windowSignalChanges: Int = 0,
     @SerialName("lastSignalValue") val lastSignalValue: Long? = null,
     @SerialName("lastCandidatePercent") val lastCandidatePercent: Int = -1,
+    @SerialName("candidateBelowBandSeen") val candidateBelowBandSeen: Boolean = false,
     /** The within-run control: accumulation per hour measured in the baseline phase. */
     @SerialName("baselineRatePerHour") val baselineRatePerHour: Long = 0L,
     @SerialName("impliedFullCapacity") val impliedFullCapacity: Long = 0L,

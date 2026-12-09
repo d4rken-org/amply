@@ -110,6 +110,11 @@ data class QualificationProgress(
     /** A candidate's first cut only: the last valid level seen, so a rise is told from a repeat. */
     val lastCandidatePercent: Int = -1,
     /**
+     * A candidate's first cut only: a settled valid sample below the cap's band was seen, so the climb
+     * into the band was observed rather than assumed.
+     */
+    val candidateBelowBandSeen: Boolean = false,
+    /**
      * The policy the run owes the user back. Before the first write the configured state must still
      * read as this; null skips that comparison.
      */
@@ -282,6 +287,10 @@ object QualificationRunEngine {
      * about the commanded value. That wait is bounded by [APPROACH_BUDGET_MILLIS] and ends
      * [InconclusiveReason.NO_APPROACH], never a refutation — including for a first in-band sample that
      * arrives at or after the deadline, which is too late to anchor on.
+     *
+     * The approach has to be *seen*: a settled valid sample below the band must come first. A first
+     * settled level already at or above the band's floor climbed there while the cut was settling, and
+     * ends [InconclusiveReason.APPROACH_OVERSHOT] — 75 → 77 anchors, a first settled 78 does not.
      */
     private fun anchorOrWait(
         progress: QualificationProgress,
@@ -295,8 +304,19 @@ object QualificationRunEngine {
         }
         val eligible = progress.windowEligibleAt
         val settled = eligible > 0L && sample.nowMillis >= eligible
-        val ready = settled && (!progress.awaitsApproach || reachedApproach(progress, sample))
-        if (!ready) return QualificationOutcome(progress)
+        if (!settled) return QualificationOutcome(progress)
+        if (progress.awaitsApproach) {
+            if (sample.percent !in 0..100) return QualificationOutcome(progress)
+            if (!reachedApproach(progress, sample)) {
+                return QualificationOutcome(progress.copy(candidateBelowBandSeen = true))
+            }
+            if (!progress.candidateBelowBandSeen) {
+                return QualificationOutcome(
+                    progress,
+                    terminal = RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT),
+                )
+            }
+        }
         return QualificationOutcome(anchoredOn(progress, sample))
     }
 
@@ -504,10 +524,14 @@ object QualificationRunEngine {
             restarted
         }
         val elapsed = sample.nowMillis - window.windowAnchoredAt
-        // A candidate's first hold counts only if its whole window fits the phase's absolute budget;
-        // a sample arriving late (Doze) must not confirm a hold the budget had already run out on.
+        // A candidate's first hold counts only if its whole window fits the phase's absolute budget,
+        // and only over a window ending by the deadline. Every on-time sample was already judged when
+        // it arrived, so the last one before the deadline is the window's end: a sample arriving late
+        // (Doze) must not confirm a hold whose average only dropped below the bar after the budget ran
+        // out. A sample exactly at the deadline is still on time.
+        val deadline = window.phaseStartedAt + CANDIDATE_CUT_BUDGET_MILLIS
         val withinBudget = !window.awaitsApproach ||
-            window.windowAnchoredAt + HOLD_CONFIRM_MILLIS <= window.phaseStartedAt + CANDIDATE_CUT_BUDGET_MILLIS
+            (window.windowAnchoredAt + HOLD_CONFIRM_MILLIS <= deadline && sample.nowMillis <= deadline)
         if (elapsed >= HOLD_CONFIRM_MILLIS && withinBudget) {
             val rate = ratePerHour(window, sample)
             val held = rate != null && rate <= window.baselineRatePerHour / CUT_RATE_DROP_FACTOR
@@ -534,7 +558,7 @@ object QualificationRunEngine {
             }
         }
         val timedOut = if (window.awaitsApproach) {
-            sample.nowMillis - window.phaseStartedAt >= CANDIDATE_CUT_BUDGET_MILLIS
+            sample.nowMillis >= deadline
         } else {
             elapsed >= PHASE_BUDGET_MILLIS
         }
@@ -604,6 +628,7 @@ object QualificationRunEngine {
             windowSignalChanges = 0,
             lastSignalValue = null,
             lastCandidatePercent = -1,
+            candidateBelowBandSeen = false,
         )
         return QualificationOutcome(next, command = RunCommand.Apply(policy))
     }

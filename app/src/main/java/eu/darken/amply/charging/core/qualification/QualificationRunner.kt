@@ -867,6 +867,7 @@ internal fun QualificationRunRecord.toProgress() = QualificationProgress(
     candidate = candidate,
     observedHoldPercent = observedHoldPercent,
     lastCandidatePercent = lastCandidatePercent,
+    candidateBelowBandSeen = candidateBelowBandSeen,
     baseline = baseline,
 )
 
@@ -909,6 +910,7 @@ internal fun QualificationRunRecord.merge(
         impliedFullCapacity = progress.impliedFullCapacity,
         observedHoldPercent = progress.observedHoldPercent,
         lastCandidatePercent = progress.lastCandidatePercent,
+        candidateBelowBandSeen = progress.candidateBelowBandSeen,
         phaseLog = if (phaseChanged) {
             phaseLog + PhaseRecord(
                 phase = phase,
