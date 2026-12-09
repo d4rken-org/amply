@@ -71,8 +71,12 @@ unqualified device — record the device in the qualification ledger (`device-qu
 Samsung control requires **all** of: Samsung manufacturer, a **verified One UI range** (One UI 8.x for the
 multi-mode adapter; One UI 4.x/5.x for the legacy toggle adapter — read from `ro.build.version.oneui`), a present
 `global protect_battery` key, and the **system user** (the keys are device-wide; sessions are per-user). One UI
-6.x/7.x and 9.x+ are unverified and fall through to the diagnostics-only lab adapter — do not widen the ranges
-without a qualified device; record results in the qualification ledger (`device-qualification` skill).
+6.x/7.x and 9.x are unverified and reach **candidate adapters** (`samsung-oneui67-candidate-v1`,
+`samsung-oneui9-candidate-v1`, same preconditions): guessed mappings offering only FixedLimit(80) and Unrestricted,
+selected only in debug/beta builds and controllable only after a guided-run pass on the user's build (see
+Enforcement Evidence Gate). Release builds and One UI 10+ fall through to the diagnostics-only lab adapter. Do not
+widen the live ranges or promote a candidate without a qualified device; record results in the qualification ledger
+(`device-qualification` skill).
 
 Unlike Pixel's hidden secure settings, Samsung's `global` keys are world-readable: configured-state verification
 works without Shizuku, and writes apply synchronously (no Settings-Intelligence-style async middleman).
@@ -82,8 +86,11 @@ works without Shizuku, and writes apply synchronously (no Settings-Intelligence-
 Oplus control requires **all** of: `ro.build.version.oplusrom == 15` (ColorOS/OxygenOS 15 — the property is
 Oplus-exclusive and covers OnePlus/Oppo/Realme) and the system user. **Writes require Shizuku**: the two keys are in
 the `system` namespace, which `WRITE_SECURE_SETTINGS` cannot write (reads are unprivileged). The adapter sets
-`preferShizukuForWrites` and read-back-verifies, so a WSS-only write fails honestly. Do not widen to ColorOS 16+
-without a qualified device; record results in the qualification ledger (`device-qualification` skill).
+`preferShizukuForWrites` and read-back-verifies, so a WSS-only write fails honestly. `oplusrom == 16` reaches the
+**candidate adapter** `oplus-coloros16-candidate-v1` (same keys and write path, plus a read-only level key) under
+the same candidate rules as Samsung's; release builds and other versions fall to the lab adapter. Do not widen the
+live adapter or promote the candidate without a qualified device; record results in the qualification ledger
+(`device-qualification` skill).
 
 ### Xiaomi
 
@@ -231,8 +238,9 @@ limits, or an absent/malformed `enabled` — so a temporary session never clobbe
 
 ## Enforcement Evidence Gate
 
-For adapters that set `ChargingAdapter.enforcementEvidenceRequired` (LineageOS today), a settings read-back is
-**not** a licence to offer control: it proves the ROM stored the value, not that the charging hardware acts on it.
+For adapters that set `ChargingAdapter.enforcementEvidenceRequired` (LineageOS and the candidate adapters), a
+settings read-back is **not** a licence to offer control: it proves the ROM stored the value, not that the charging
+hardware acts on it.
 `AdapterRegistry.select()` therefore takes an explicit `EnforcementEvidenceState` — **no default**, so "the caller
 forgot", "not read yet" and "genuinely nothing stored" cannot collapse into control-enabled — and resolves a tier in
 this order: **REFUTED** (or a corrupt record, which may be one) → control off, contribution wanted; **CONFIRMED**
@@ -242,10 +250,24 @@ Callers that only need adapter *capabilities* pass `EnforcementEvidenceState.Loa
 control. A probe that **already** refused control (secondary user, missing provider) short-circuits the whole
 resolution: enforcement stays null and no surface offers an opt-in that could not change anything.
 
+**Candidate adapters** (`ChargingAdapter.mappingVerified = false`) guess the value mapping itself, not just the
+hardware's obedience, so the UNVERIFIED opt-in does not exist for them: `resolveEnforcement` ignores it and
+`startEnforcementVerification()` refuses to record it. A candidate leaves CANDIDATE only through a guided-run pass
+(`SELF_QUALIFIED`, below) and loses control to a refutation like any other adapter. A candidate session needs a
+**verified** current state as its restore target (`SessionStartDecision.UnverifiedCurrentState` otherwise): every
+fallback (last request, stored protective policy, adapter default) is a value the guessed mapping has not proven
+it can put back. Candidates are matched only where `@CandidateAdaptersEnabled` (`ENABLE_QUALIFICATION_RUN`) holds;
+elsewhere the registry skips them and the same-OEM lab adapter matches.
+
 The gate governs **new control only**. A restore the user is already owed — the session restore, its rollback, boot
 recovery of one — goes through `ChargingRepository.restorePersistent()`, which applies every adapter precondition
 but not the evidence tier: an OTA mid-session changes the build identity, and refusing the owed protective write
-would strand the device in the session's Unrestricted state.
+would strand the device in the session's Unrestricted state. Its selection, `AdapterRegistry.selectForRestore()`,
+also matches candidates **whatever the build flag says**, as do the lookups that restore depends on
+(`syncReadback()`, and the running session's observed URIs, override policy, plug latching and hardware decode in
+`ChargeSessionService`): a session or run started on a beta must still restore after an update to a release build.
+A guided run's own writes use `selectForQualificationRun()` — ungated tier, but flag-respecting, since they are new
+control — and everything that can arm or start something new stays on the flag-respecting selection.
 
 Pending recovery work is **not** automatically an owed restore, so every recovery target carries a persisted
 `RecoveryOrigin` and `writeRecoveryTarget()` dispatches on it: `SESSION_RESTORE` takes the ungated path,
@@ -263,9 +285,9 @@ ticks, persisted by `EnforcementEvidenceStore`. Three properties are load-bearin
   device was actively charging at level 70 under an 80% cap — it means "limit mode is enabled for this plug
   session", exactly as `StatsLimitHitDetector`'s KDoc documents for Pixel. The only field that differs between a
   cap hold and a thermal pause is `EXTRA_STATUS`, which both produce. So Amply never claims a cap is verified from
-  observation; the confirmed tier comes solely from physical qualification. Earning a real confirmation would take
-  a **guided two-cap challenge** (write a cap below the current level and watch charging cut, raise it and watch it
-  resume, cut again) — known, and deliberately not implemented. **REFUTE keys on an upward level trend** through
+  observation; the confirmed tier comes solely from physical qualification. Earning a real confirmation takes an
+  active challenge, which is the guided run below, and its pass is a separate record, never a verdict here.
+  **REFUTE keys on an upward level trend** through
   the cap from any starting level, needs no hardware signal, and deliberately ignores the reported battery status,
   which a ROM can misreport while charging past the limit.
 - Evidence is scoped to a **composite build identity** (fingerprint + incremental + build time + provider version
@@ -273,22 +295,47 @@ ticks, persisted by `EnforcementEvidenceStore`. Three properties are load-bearin
 - A refutation is **terminal** for its scope, and a corrupt record is treated as a refutation. Both are fail-closed
   on purpose — the one error this gate exists to prevent is claiming protection that isn't there.
 
+`EnforcementRecorder` watches a build when the user opted in on a verified mapping (every tick evaluated), or when
+its tier is `SELF_QUALIFIED` on any mapping, so a refutation can outrank a pass even without the opt-in. Watched on
+the pass alone, a tick is evaluated only for a `Verified` readback of a licensed policy; any other tick **resets**
+the climb instead of skipping it, so a native excursion the pass never exercised cannot splice into a refutation
+(worked example in `enforcementTickAction`'s KDoc). A stale opt-in on an unqualified candidate is ignored here as in
+the gate: charging past a guessed cap refutes the guess, not the hardware.
+
 ## Guided Qualification Run
 
 `charging/core/qualification/` is the **active** counterpart to the passive gate above: instead of watching, it
 drives the cap and watches the hardware answer. Behind `BuildConfig.ENABLE_QUALIFICATION_RUN` (debug/beta only
-until a real device pass). `QualificationRunEngine`'s cut → resume → cut sequence is the "guided two-cap
-challenge" `EnforcementVerdictEngine`'s KDoc names as the only way to earn a real confirmation.
+until a real device pass), which also gates candidate-adapter selection: a run is the only way a candidate earns
+control. `QualificationRunEngine`'s cut → resume → cut sequence is the "guided two-cap challenge"
+`EnforcementVerdictEngine`'s KDoc names as the only way to earn a real confirmation.
 
 Rules that must not be relaxed:
 
 - **A phase timeout is `INCONCLUSIVE`, never `REFUTED`.** Refutation stays reachable only from an observed climb
   past the cap, with the same `OVERSHOOT_ALLOWANCE` the passive engine uses. A cold room or a weak charger must
   never permanently disable control on a working device.
-- **A run may not refute a mapping it guessed.** On a candidate adapter (PR 2; the engine already implements it)
-  the commanded value is an assumption — a One UI 6/7 device whose `protect_battery` means "cap at 85" charges
-  past a commanded 80 while enforcing perfectly. That is `CAP_MISMATCH` plus the observed hold level, never a
-  refutation.
+- **A run may not refute a mapping it guessed.** On a candidate adapter the commanded value is an assumption — a
+  One UI 6/7 device whose `protect_battery` means "cap at 85" charges past a commanded 80 while enforcing
+  perfectly. That is `CAP_MISMATCH` plus the observed hold level, never a refutation.
+- **A candidate's first cut must approach the cap from below**, because only a hold reached by climbing into the
+  cap shows that the guessed value means that cap; a cut engaged above it shows only that charging stops. A
+  candidate run starts at `cap - CANDIDATE_APPROACH_MARGIN` or lower (65 for an 80 cap; above it eligibility
+  answers `ABOVE_APPROACH_START`) and charges up to that level with the cap off. A control phase that ends above
+  cap + `OVERSHOOT_ALLOWANCE`, or at an unreadable level, is `APPROACH_OVERSHOT`. CUT_1 then writes the cap while
+  the level is still below it and anchors only at a readable level of at least cap − allowance (`NO_APPROACH` after
+  `APPROACH_BUDGET_MILLIS`); its hold counts only at a readable level within cap ± allowance (`CAP_MISMATCH`
+  outside). CUT_2 follows the resume from above and only has to stop. All of these are inconclusive, never refuted.
+- **A phase window is never re-anchored mid-phase, with one bounded exception.** Re-anchoring on activity
+  reintroduces the "long enough without a big enough jump" logic that made a slow charge look like a stopped one.
+  The exception is a candidate's CUT_1, which re-anchors on every valid level *rise* that stays below cap +
+  allowance, so the hold is judged since the last rise rather than across the approach; a drop never re-anchors,
+  and the phase is bounded from its write by `CANDIDATE_CUT_BUDGET_MILLIS` instead of the anchor-relative
+  `PHASE_BUDGET_MILLIS`. Do not extend it to any other phase.
+- **Configuration drift aborts without restoring.** Once a phase's write has settled, a `Verified` readback of
+  another policy *or* an `Unknown(unrecognizedValue)` readback is `CONFIGURATION_DRIFT`; in PREFLIGHT, before any
+  write, the same two conditions are checked against the run's captured baseline. A newer native choice must not
+  be overwritten by the close-out restore. A read error or a merely last-requested state is not drift.
 - **A pass is stored in its own record**, `qualification.result.v1`, never as a constant in `EnforcementVerdict`.
   The two record different things — passive observation versus a driven experiment with a protocol version, a run
   shape and a measurement signal — and only one of them can ever be positive. (An earlier version of this note
@@ -304,7 +351,8 @@ Rules that must not be relaxed:
   is the restrictive one.
 - **A pass licenses only the policies the run exercised** (`AdapterSupport.licensedPolicies`), enforced at both
   the display and the write path. A run writes two policies and proves nothing about the adapter's others, which
-  matters most on a candidate device where the value mapping is itself a guess.
+  matters most on a candidate device where the value mapping is itself a guess. A candidate run is single-cap, so
+  its pass licenses exactly FixedLimit(80) and Unrestricted, the only two policies a candidate offers.
 - **Every phase is judged against the run's own baseline rate**, never an absolute threshold. A fixed
   "charging has stopped" bar is simultaneously too high for a weak supply — a phone charging steadily at 100 mA
   sits under it forever and reads as held, which is a false pass — and meaningless on a battery whose capacity or

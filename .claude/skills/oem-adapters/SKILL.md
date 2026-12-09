@@ -26,12 +26,31 @@ Two live adapters, gated by `ro.build.version.oneui` ranges plus `protect_batter
 
 Writes apply **synchronously** (`VerificationStrategy.SYNC_READBACK`): `apply()` requires read-back equality, no
 pending-settle window, boot recovery converges on settings readback, and no reapply-inversion trick is needed.
-The reconnect gesture runs in `ReconnectSupport.ANY_LEVEL_ONLY` mode: One UI publishes no charging-policy hold
-signal, so the limit-hold basis can never arm and the any-level basis is implied on (the sub-option is hidden).
-One UI 6/7 and 9+ fall through to the
-diagnostics-only lab adapter. An external `protect_battery=0` makes One UI forget the user's prior mode (it falls back
+The live adapters' reconnect gesture runs in `ReconnectSupport.ANY_LEVEL_ONLY` mode: One UI publishes no
+charging-policy hold signal, so the limit-hold basis can never arm and the any-level basis is implied on (the
+sub-option is hidden). An external `protect_battery=0` makes One UI forget the user's prior mode (it falls back
 to the OEM default on re-enable), so Amply restores the exact prior policy itself rather than trusting Samsung's
 bookkeeping. Verified devices + coverage: see the qualification ledger (`device-qualification` skill).
+
+**Candidate adapters** (`SamsungCandidateChargingAdapter`, `mappingVerified = false`) cover One UI 6.x/7.x and 9.x
+with guessed mappings, selected only in debug/beta builds (see `privileged-access.md`, Enforcement Evidence Gate);
+release builds and One UI 10+ fall through to the diagnostics-only lab adapter. Same probe as the live adapters
+(key present + system user), but `contributionWanted` whenever matched, since the other modes are unmapped. Both
+offer only FixedLimit(80) and Unrestricted, session override = Unrestricted, protective default = FixedLimit(80),
+`ReconnectSupport.NONE`, SYNC_READBACK. They decode exactly the rows their own writes leave behind, so re-applying a
+decoded state is byte-identical; every other row is `Unknown(unrecognizedValue)`, which refuses sessions and runs.
+
+| Adapter | `protect_battery` → policy | `battery_protection_threshold` accepted | Writes |
+|---|---|---|---|
+| `samsung-oneui9-candidate-v1` (90000..99999) | `1` → FixedLimit(80), `0` → Unrestricted, else refused | exactly `80` (absent refused) | 80%: threshold `80`, then `1`; Off: `0` |
+| `samsung-oneui67-candidate-v1` (60000..79999) | same | absent or `80` | 80%: `1`; Off: `0` (threshold never written) |
+
+Evidence: One UI 9 `1` = Maximum on #127 and #140, with an external threshold write enforced live in Maximum on
+#127; `0` = Off from #140; `3` and `4` contradict between the two reports, so they are never written. One UI 6.1
+(#144): `0` = Off, `1` = Maximum fixed at 80% (threshold reads 80, no picker), external `1`/`3` writes stopped and
+resumed charging live; an external `0` is untested and One UI 7 has no evidence. Absent threshold on 9.x has no
+verified meaning, hence the user hint (`candidateBaselineHint`) to set Maximum at 80% natively. Every written value
+is already in `SettingWritePolicy`'s domains.
 
 ## Xiaomi Adapters
 
@@ -73,6 +92,29 @@ override = Unrestricted; protective default = FixedLimit(80). **Writes require S
 namespace, which WRITE_SECURE_SETTINGS cannot write (reads are unprivileged); the adapter sets
 `preferShizukuForWrites`. Unqualified Oplus versions fall to `OnePlusLabAdapter`. Enforcement is directly
 observable (device holds at 80%). See the qualification ledger (`device-qualification` skill).
+
+**ColorOS/OxygenOS 16 candidate (`oplus-coloros16-candidate-v1`, `OplusColorOs16CandidateAdapter`)** — gated to
+`oplusrom == 16` + system user, selected only in debug/beta builds (release builds fall to the lab adapter), control
+only after a guided-run pass (`mappingVerified = false`). Same two switch keys and write path (off key first,
+Shizuku, read-back equality) plus the 16-only `regular_charge_protection_open_power_level`, the user-chosen
+"Charging limit" level. **The level is read, never written** (not in the write allowlist) and must read exactly `80`
+for any state to decode, Unrestricted included; it is in `observedSettingUris`, so a native level change reaches the
+session guard. Offers FixedLimit(80) and Unrestricted only; session override = Unrestricted; `ReconnectSupport.NONE`.
+
+| `regular` | `smart` | level | Decodes as |
+|---|---|---|---|
+| `1` | `0`/absent | `80` | FixedLimit(80) |
+| `0`/absent | `0`/absent | `80` | Unrestricted |
+| `1` | `1` | any | refused (unrecognized) |
+| `0`/absent | `1` | any | refused (Smart charging is unmapped on 16) |
+| any | any | absent or not `80` | refused |
+
+Writes: FixedLimit(80) re-reads the level and writes nothing unless it is `80`, then `smart=0`, `regular=1`;
+Unrestricted writes `regular=0`, `smart=0`. An absent switch row decodes as off, as on ColorOS 15, so re-applying
+such a state may create a `0` row where none was; every state whose switch rows exist round-trips byte-identically.
+Evidence: #134 (realme RMX5000) and #139 (OnePlus CPH2663) carry the same switch keys plus the level key (80–100 in
+5% steps, kept while the switch is off, off-step values accepted). Hold evidence on 16 is weak and partly
+contradictory, so "regular on = cap at the level" is a guess until a run proves it.
 
 ## Nothing OS Adapter
 

@@ -62,6 +62,7 @@ ordering, session overrides) lives in the **`oem-adapters` skill** — read it b
 ## Temporary Session & Recovery
 
 - Before removing the limit, Amply persists the exact verified/requested protective policy (or the stored baseline).
+  A candidate adapter accepts only a verified current policy and refuses to start otherwise.
 - A `specialUse` foreground service monitors the sticky battery broadcast (~30 s) and restores on: full charge,
   disconnect-after-connection, a 15-minute arming timeout, or a 24-hour safety timeout.
 - **Replug grace window** (plug-latched adapters only): a disconnect does not restore immediately — the engine emits
@@ -69,11 +70,13 @@ ordering, session overrides) lives in the **`oem-adapters` skill** — read it b
   a replug inside it emits `MARK_REPLUGGED` and continues the session (the plug transition is what latches the
   override), expiry or a backwards clock restores as before. `full` and the 24h safety timeout keep priority. On
   every other adapter `replugGraceMillis` is 0 and the decision table is unchanged.
-- While active, the service watches the adapter's settings URIs; an unexpected native/system change **cancels without
-  restoring**, so Amply never overwrites a newer external choice. Cancellation requires a **real** change
-  (`NativeChangeGuard`): settings notifications are dispatched asynchronously, so the session's own override write can
-  arrive after the observer registers, and an OEM provider may notify without any value change (both observed on
-  HyperOS 3 `tanzanite`, issue #48 — blind cancellation ended the session with the protective policy never restored).
+- While active, the service watches the adapter's settings URIs (resolved like an owed restore, so a candidate's
+  session is still watched after an update to a build without candidates); an unexpected native/system change
+  **cancels without restoring**, so Amply never overwrites a newer external choice. Cancellation requires a **real**
+  change (`NativeChangeGuard`): settings notifications are dispatched asynchronously, so the session's own override
+  write can arrive after the observer registers, and an OEM provider may notify without any value change (both
+  observed on HyperOS 3 `tanzanite`, issue #48 — blind cancellation ended the session with the protective policy
+  never restored).
   On sync-readback adapters a notification whose readback still decodes to the session override is ignored as noise;
   without sync readback (Pixel) any notification still cancels.
 - Boot recovery runs the restore *inside the service* with a bounded convergence check (re-write until the HAL
@@ -101,15 +104,17 @@ Which bases exist is per-adapter, via `ChargingAdapter.reconnectGestureSupport` 
 
 - `FULL` — Pixel only. It is the only adapter reporting the charging-policy hardware state the limit-hold basis
   needs while also applying writes mid-plug-session.
-- `ANY_LEVEL_ONLY` — Samsung (both generations), OnePlus/ColorOS, Xiaomi HyperOS 3, Nothing OS, Lenovo, LineageOS. A real cap that
-  reads back synchronously, but no observable hold signal, so the limit-hold basis can never arm. The any-level
-  basis is **implied on** here: the sub-option is not consulted and the settings screen hides it, because honouring
-  an "off" would leave the master switch on with no basis that could ever arm. The settings readback is what keeps
-  these off journal-only evidence, so a limit removed in the OEM's own settings revokes the basis.
-- `NONE` — everything else, for two distinct reasons. GrapheneOS (and any future `policyLatchesAtPlug` adapter)
-  because the gesture's write lands strictly after the replug the ROM already sampled, so it cannot take effect
-  until the *next* replug. Xiaomi HyperOS 2 because Adaptive is its only protective mode *and* that
-  mode's hold is unobserved on the generation (13T, 59%→100% with it configured), so the gesture
+- `ANY_LEVEL_ONLY` — Samsung (One UI 8 and 4/5), OnePlus/ColorOS 15, Xiaomi HyperOS 3, Nothing OS, Lenovo,
+  LineageOS. A real cap that reads back synchronously, but no observable hold signal, so the limit-hold basis can
+  never arm. The any-level basis is **implied on** here: the sub-option is not consulted and the settings screen
+  hides it, because honouring an "off" would leave the master switch on with no basis that could ever arm. The
+  settings readback is what keeps these off journal-only evidence, so a limit removed in the OEM's own settings
+  revokes the basis.
+- `NONE` — everything else. GrapheneOS (and any future `policyLatchesAtPlug` adapter) because the gesture's write
+  lands strictly after the replug the ROM already sampled, so it cannot take effect until the *next* replug. The
+  candidate adapters (Samsung One UI 6/7 and 9, ColorOS 16) declare it as part of their minimal surface
+  (FixedLimit(80) and Unrestricted, no gesture). Xiaomi HyperOS 2 because Adaptive is its only protective mode
+  *and* that mode's hold is unobserved on the generation (13T, 59%→100% with it configured), so the gesture
   would have nothing to lift on every tick. Being `enforcementIsConditional` is NOT itself
   disqualifying: Pixel arms on Adaptive today, and OnePlus/HyperOS 3 will too, since adaptive
   charging does hold below full before the usual unplug.
