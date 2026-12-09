@@ -46,9 +46,9 @@ records `EnforcementStatus.SELF_QUALIFIED`, which enables control **for that use
 produces a report (`qualification_schema=1`) carrying `Build.DEVICE`, the codename an allowlist entry needs.
 
 **A self-qualified pass never becomes a "Verified devices" row on its own, and never writes into a
-`QUALIFIED_CODENAMES` allowlist.** It is one run, on one unit, usually unattended, with no wireless leg, no
-access-tier matrix, no session/boot-recovery coverage and no R8 build — i.e. step 2 of the protocol partially, and
-none of steps 3-5. What it *is* good for is the thing that used to take days of email: it settles the
+`QUALIFIED_CODENAMES` allowlist.** It is one run, on one unit, usually unattended, with no independently
+established charging transport, no access-tier matrix, no session/boot-recovery coverage and no R8 build — i.e.
+step 2 of the protocol partially, and none of steps 3-5. What it *is* good for is the thing that used to take days of email: it settles the
 does-the-hardware-obey question with a machine-collected, timestamped result instead of contributor prose, so a
 maintainer row becomes a matter of covering the remaining steps rather than starting from nothing.
 
@@ -62,9 +62,9 @@ upper bound is the passive refutation threshold), so a pass shows that on this u
 value stops charging at 80 and the guessed **Off** value resumes it. It leaves open the generation's other modes and
 values (the candidate refuses them rather than mapping them), whether other models and builds of the generation mean
 the same by those two values, and steps 3-5. An `outcome=inconclusive:cap_mismatch` report is mapping evidence only
-as far as it goes: `observed_hold_percent` is a measured hold (outside the band) only when a number is present;
-`none` means the battery kept climbing past the band, and the level it crossed at is never evidence of an
-alternative cap.
+as far as it goes: a number in `observed_hold_percent` is a measured hold, possibly the first cut's, and not
+necessarily the level at which the mismatch was decided; `none` means no hold was confirmed. The level a climb
+crossed the band at is never evidence of an alternative cap.
 
 **A report establishes neither charging transport.** It records no charger type, so a pass says nothing about
 whether the run was wired or wireless. Record the transport the contributor confirms separately and mark the other

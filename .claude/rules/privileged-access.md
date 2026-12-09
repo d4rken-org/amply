@@ -328,9 +328,9 @@ Rules that must not be relaxed:
   never permanently disable control on a working device.
 - **A run may not refute a mapping it guessed.** On a candidate adapter the commanded value is an assumption — a
   One UI 6/7 device whose `protect_battery` means "cap at 85" charges past a commanded 80 while enforcing
-  perfectly. That is `CAP_MISMATCH`, never a refutation. Its `observed_hold_percent` is a measured hold only when
-  present (a hold outside the band); `none` means the battery kept climbing past the band, and the level it crossed
-  at is never evidence of an alternative cap.
+  perfectly. That is `CAP_MISMATCH`, never a refutation. A number in its `observed_hold_percent` is a measured
+  hold, possibly the first cut's, and not necessarily the level at which the mismatch was decided; `none` means no
+  hold was confirmed. The level a climb crossed the band at is never evidence of an alternative cap.
 - **A candidate's first cut must approach the cap from below**, because only a hold reached by climbing into the
   cap shows that the guessed value means that cap; a cut engaged above it shows only that charging stops. A
   candidate run starts at `cap - CANDIDATE_APPROACH_MARGIN` or lower (65 for an 80 cap; above it eligibility
