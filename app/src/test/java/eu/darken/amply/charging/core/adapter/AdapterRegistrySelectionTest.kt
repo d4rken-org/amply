@@ -51,7 +51,9 @@ class AdapterRegistrySelectionTest {
         override suspend fun readChargeControl() = LineageChargeReadout.Unreadable("unused".toCaString())
     }
 
-    private val registry = AdapterRegistry(
+    private val registry = registry(candidatesEnabled = false)
+
+    private fun registry(candidatesEnabled: Boolean) = AdapterRegistry(
         context = ApplicationProvider.getApplicationContext(),
         lineage = LineageChargingAdapter(stubReader, setOf("oriole")),
         lineageLab = LineageLabAdapter(),
@@ -59,6 +61,8 @@ class AdapterRegistrySelectionTest {
         pixel = PixelChargingAdapter(),
         samsungModern = SamsungModernChargingAdapter(),
         samsungLegacy = SamsungLegacyChargingAdapter(),
+        samsungOneUi9Candidate = SamsungOneUi9CandidateAdapter(),
+        samsungOneUi67Candidate = SamsungOneUi67CandidateAdapter(),
         samsungLab = SamsungLabAdapter(),
         xiaomi = XiaomiChargingAdapter(),
         xiaomiHyperOs3 = XiaomiHyperOs3ChargingAdapter(),
@@ -67,7 +71,7 @@ class AdapterRegistrySelectionTest {
         onePlusLab = OnePlusLabAdapter(),
         nothing = NothingChargingAdapter(),
         lenovo = LenovoChargingAdapter(),
-        candidatesEnabled = false,
+        candidatesEnabled = candidatesEnabled,
     )
 
     /**
@@ -143,6 +147,54 @@ class AdapterRegistrySelectionTest {
             selection.adapter?.id shouldBe "samsung-lab"
             selection.support.controlEnabled shouldBe false
         }
+    }
+
+    @Test
+    fun `with candidates enabled one ui 9 selects its candidate with control off`() {
+        val selection = registry(candidatesEnabled = true).select(
+            samsung(90000),
+            EnforcementEvidenceState.Absent,
+            QualificationEvidenceState.Absent,
+        )
+        selection.adapter?.id shouldBe "samsung-oneui9-candidate-v1"
+        selection.support.enforcement shouldBe EnforcementStatus.CANDIDATE
+        selection.support.controlEnabled shouldBe false
+    }
+
+    @Test
+    fun `with candidates enabled one ui 6 and 7 select their candidate`() {
+        listOf(60100, 70000).forEach { oneUi ->
+            registry(candidatesEnabled = true).select(
+                samsung(oneUi),
+                EnforcementEvidenceState.Absent,
+                QualificationEvidenceState.Absent,
+            ).adapter?.id shouldBe "samsung-oneui67-candidate-v1"
+        }
+    }
+
+    @Test
+    fun `with candidates enabled the live and lab samsung scopes are unchanged`() {
+        val enabled = registry(candidatesEnabled = true)
+        fun id(oneUi: Int?) = enabled.select(
+            samsung(oneUi),
+            EnforcementEvidenceState.Absent,
+            QualificationEvidenceState.Absent,
+        ).adapter?.id
+        id(80000) shouldBe "samsung-oneui8-v1"
+        id(50100) shouldBe "samsung-legacy-v1"
+        id(100000) shouldBe "samsung-lab"
+        id(30000) shouldBe "samsung-lab"
+        id(null) shouldBe "samsung-lab"
+    }
+
+    @Test
+    fun `with candidates disabled one ui 9 selects the lab adapter`() {
+        select(samsung(90000)).adapter?.id shouldBe "samsung-lab"
+    }
+
+    @Test
+    fun `an owed restore reaches the one ui 9 candidate with candidates disabled`() {
+        registry.selectForRestore(samsung(90000)).adapter?.id shouldBe "samsung-oneui9-candidate-v1"
     }
 
     @Test

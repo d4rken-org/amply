@@ -28,6 +28,8 @@ class AdapterRegistry @Inject constructor(
     pixel: PixelChargingAdapter,
     samsungModern: SamsungModernChargingAdapter,
     samsungLegacy: SamsungLegacyChargingAdapter,
+    samsungOneUi9Candidate: SamsungOneUi9CandidateAdapter,
+    samsungOneUi67Candidate: SamsungOneUi67CandidateAdapter,
     samsungLab: SamsungLabAdapter,
     xiaomi: XiaomiChargingAdapter,
     xiaomiHyperOs3: XiaomiHyperOs3ChargingAdapter,
@@ -47,9 +49,12 @@ class AdapterRegistry @Inject constructor(
     // Google/Pixel* device, which would swallow it as a matched-but-diagnostics-only stock Pixel.
     // Stock devices match neither ROM identity, so all three skip and OEM matching proceeds.
     // Live adapters otherwise match only their verified scopes; same-OEM misses fall to the lab adapters.
+    // Candidate adapters sit between an OEM's live adapters and its lab adapter, so a skipped candidate
+    // leaves the device to the lab adapter exactly as before.
     private val adapters = listOf(
         lineage, lineageLab, grapheneOs,
-        pixel, samsungModern, samsungLegacy, samsungLab, xiaomi, xiaomiHyperOs3, xiaomiLab, onePlus, onePlusLab,
+        pixel, samsungModern, samsungLegacy, samsungOneUi9Candidate, samsungOneUi67Candidate, samsungLab,
+        xiaomi, xiaomiHyperOs3, xiaomiLab, onePlus, onePlusLab,
         nothing, lenovo,
     )
 
