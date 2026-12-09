@@ -246,6 +246,28 @@ class BootRecoveryFlowTest {
         hooks.rewriteOrigins.toSet() shouldBe setOf(RecoveryOrigin.SESSION_RESTORE)
     }
 
+    @Test
+    fun `the convergence readback is taken for the pending target's origin`() = runTest {
+        listOf(RecoveryOrigin.USER_REQUEST, RecoveryOrigin.SESSION_RESTORE).forEach { origin ->
+            val hooks = FakeHooks(sessionTarget = null, pending = fixedLimit, pendingOrigin = origin)
+
+            BootRecoveryFlow(hooks).run()
+
+            hooks.settingsOrigins.shouldNotBeEmpty()
+            hooks.settingsOrigins.toSet() shouldBe setOf(origin)
+        }
+    }
+
+    @Test
+    fun `an owed restore reads back through the restore selection, a user request through the ordinary one`() =
+        runTest {
+            val restore = ChargeObservation.Verified(fixedLimit, BackendKind.DIRECT_WSS)
+            val ordinary = ChargeObservation.Verified(ChargePolicy.Unrestricted, BackendKind.DIRECT_WSS)
+
+            recoveryReadback(RecoveryOrigin.SESSION_RESTORE, { restore }, { ordinary }) shouldBe restore
+            recoveryReadback(RecoveryOrigin.USER_REQUEST, { restore }, { ordinary }) shouldBe ordinary
+        }
+
     private inner class FakeHooks(
         var sessionTarget: ChargePolicy? = fixedLimit,
         var pending: ChargePolicy? = null,
@@ -261,6 +283,7 @@ class BootRecoveryFlowTest {
         var staleSessionDrops = 0
         val rewrites = mutableListOf<ChargePolicy>()
         val rewriteOrigins = mutableListOf<RecoveryOrigin>()
+        val settingsOrigins = mutableListOf<RecoveryOrigin>()
         val failures = mutableListOf<Boolean>()
 
         override suspend fun currentSessionTarget() = sessionTarget
@@ -296,6 +319,11 @@ class BootRecoveryFlowTest {
 
         override fun batterySnapshot() = snapshot
         override fun hardwareObservation(snapshot: BatterySnapshot) = observation(snapshot)
+
+        override suspend fun settingsObservation(origin: RecoveryOrigin): ChargeObservation? {
+            settingsOrigins += origin
+            return null
+        }
         override suspend fun intendedTarget() = intended?.invoke() ?: pending ?: sessionTarget
 
         override fun notifyFailure(writeFailed: Boolean) {

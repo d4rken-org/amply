@@ -1015,7 +1015,11 @@ class ChargeSessionService : Service() {
         override fun hardwareObservation(snapshot: BatterySnapshot) =
             sessionAdapter()?.decodeHardware(snapshot.chargingState, snapshot.plugged)
 
-        override suspend fun settingsObservation() = repository.restoreReadback()
+        override suspend fun settingsObservation(origin: RecoveryOrigin) = recoveryReadback(
+            origin = origin,
+            restoreReadback = { repository.restoreReadback() },
+            syncReadback = { repository.syncReadback() },
+        )
 
         override fun notifyFailure(writeFailed: Boolean) = SessionNotifications.showRecovery(
             this@ChargeSessionService,

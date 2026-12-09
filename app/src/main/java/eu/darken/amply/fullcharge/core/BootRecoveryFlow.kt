@@ -56,8 +56,11 @@ class BootRecoveryFlow(private val hooks: Hooks) {
         fun batterySnapshot(): BatterySnapshot?
         fun hardwareObservation(snapshot: BatterySnapshot): ChargeObservation?
 
-        /** Configured-settings readback, non-null only for synchronously verifiable adapters. */
-        suspend fun settingsObservation(): ChargeObservation? = null
+        /**
+         * Configured-settings readback, non-null only for synchronously verifiable adapters. [origin]
+         * picks the adapter it reads through, the same one the matching [rewrite] writes through.
+         */
+        suspend fun settingsObservation(origin: RecoveryOrigin): ChargeObservation? = null
 
         /** [writeFailed] is true when a settings write failed (access problem), false when the hardware never confirmed. */
         fun notifyFailure(writeFailed: Boolean)
@@ -152,7 +155,7 @@ class BootRecoveryFlow(private val hooks: Hooks) {
             val now = hooks.elapsedRealtime()
             val snapshot = hooks.batterySnapshot()
             val observation = snapshot?.let { hooks.hardwareObservation(it) }
-            val settingsRead = hooks.settingsObservation()
+            val settingsRead = hooks.settingsObservation(origin)
             val decision = BootRecoveryEngine.decide(
                 target = target,
                 plugged = snapshot?.plugged ?: false,
@@ -212,6 +215,21 @@ class BootRecoveryFlow(private val hooks: Hooks) {
     companion object {
         val TAG = logTag("BootRecoveryFlow")
     }
+}
+
+/**
+ * The convergence readback for a recovery target, taken through the same selection its write uses
+ * (see [writeRecoveryTarget]): an owed restore reads through the restore selection
+ * ([ChargingRepository.restoreReadback]), a pending user request through the ordinary one
+ * ([ChargingRepository.syncReadback]).
+ */
+internal suspend fun <T> recoveryReadback(
+    origin: RecoveryOrigin,
+    restoreReadback: suspend () -> T,
+    syncReadback: suspend () -> T,
+): T = when (origin) {
+    RecoveryOrigin.SESSION_RESTORE -> restoreReadback()
+    RecoveryOrigin.USER_REQUEST -> syncReadback()
 }
 
 /**
