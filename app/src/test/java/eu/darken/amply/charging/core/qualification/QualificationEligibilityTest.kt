@@ -131,6 +131,20 @@ class QualificationEligibilityTest {
         atMargin.plan shouldBe RunPlan(RunShape.FIXED_CAP, 80, ChargePolicy.Unrestricted)
     }
 
+    /** "Unplug until 65" must not turn into "connect the charger" once the user has unplugged. */
+    @Test
+    fun `an unplugged candidate is told about its level before being told to plug in`() {
+        eligibility(adapter = candidateAdapter(), plugged = false, percent = 72) shouldBe RunEligibility.Ineligible(
+            IneligibleReason.ABOVE_APPROACH_START,
+            maxStartPercent = 65,
+        )
+        eligibility(adapter = candidateAdapter(), plugged = false, percent = 65) shouldBe
+            RunEligibility.Ineligible(IneligibleReason.NOT_CHARGING)
+        eligibility(adapter = candidateAdapter(), plugged = false, percent = -1) shouldBe
+            RunEligibility.Ineligible(IneligibleReason.NOT_CHARGING)
+        eligibility(plugged = false, percent = 72) shouldBe RunEligibility.Ineligible(IneligibleReason.NOT_CHARGING)
+    }
+
     @Test
     fun `a verified single-cap adapter keeps starting near its cap`() {
         val result = eligibility(
