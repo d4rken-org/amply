@@ -275,10 +275,10 @@ abstract class SamsungCandidateChargingAdapter : SamsungChargingAdapter() {
     protected abstract fun isKnownThreshold(raw: String?): Boolean
 
     /**
-     * Whether a [policy] write may start with the threshold reading [raw]: true when the write sets
-     * the threshold itself, otherwise only for a threshold [read] decodes.
+     * Whether a [policy] write sets the threshold itself. Such a write needs no prerequisite read:
+     * whatever the row held before, the write replaces it and the read-back verifies the result.
      */
-    protected abstract fun thresholdAllowsWrite(policy: ChargePolicy, raw: String?): Boolean
+    protected open fun writesThreshold(policy: ChargePolicy): Boolean = false
 
     /**
      * Refuses before the first mutation when a row the write leaves alone would not decode afterwards.
@@ -287,8 +287,10 @@ abstract class SamsungCandidateChargingAdapter : SamsungChargingAdapter() {
      */
     override suspend fun apply(policy: ChargePolicy, backend: AccessBackend): Boolean {
         if (mutationsFor(policy) == null) return false
-        val threshold = backend.read(SettingNamespace.GLOBAL, KEY_THRESHOLD)
-        if (!threshold.readable || !thresholdAllowsWrite(policy, threshold.value)) return false
+        if (!writesThreshold(policy)) {
+            val threshold = backend.read(SettingNamespace.GLOBAL, KEY_THRESHOLD)
+            if (!threshold.readable || !isKnownThreshold(threshold.value)) return false
+        }
         return super.apply(policy, backend)
     }
 
@@ -341,8 +343,7 @@ class SamsungOneUi9CandidateAdapter @Inject constructor() : SamsungCandidateChar
     override fun isKnownThreshold(raw: String?) = raw == THRESHOLD_CANDIDATE
 
     // The 80% write sets the threshold itself; Off leaves it alone, so it must already read 80.
-    override fun thresholdAllowsWrite(policy: ChargePolicy, raw: String?) =
-        policy is ChargePolicy.FixedLimit || isKnownThreshold(raw)
+    override fun writesThreshold(policy: ChargePolicy) = policy is ChargePolicy.FixedLimit
 
     override fun mutationsFor(policy: ChargePolicy): List<SettingMutation>? = when (policy) {
         // Threshold first so the mode write is the last observable change.
@@ -372,9 +373,7 @@ class SamsungOneUi67CandidateAdapter @Inject constructor() : SamsungCandidateCha
 
     override fun isKnownThreshold(raw: String?) = raw == null || raw == THRESHOLD_CANDIDATE
 
-    // Neither write touches the threshold, so both need one that already decodes.
-    override fun thresholdAllowsWrite(policy: ChargePolicy, raw: String?) = isKnownThreshold(raw)
-
+    // Neither write touches the threshold (writesThreshold stays false), so both need one that already decodes.
     override fun mutationsFor(policy: ChargePolicy): List<SettingMutation>? = when (policy) {
         ChargePolicy.FixedLimit(CANDIDATE_LIMIT) -> listOf(
             SettingMutation(SettingNamespace.GLOBAL, KEY_PROTECT_BATTERY, VALUE_MAXIMUM),
