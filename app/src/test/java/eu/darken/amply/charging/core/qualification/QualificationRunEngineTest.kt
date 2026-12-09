@@ -861,9 +861,12 @@ class QualificationRunEngineTest {
         sim.visited.contains(RunPhase.CUT_1) shouldBe false
     }
 
-    /** 50 %/h: still fast, but the control ends below the cap's band, so the cut is written from below. */
+    /**
+     * 50 %/h: the control ends below the cap's band, but the level climbs into it while the cut
+     * settles, so the climb is never seen.
+     */
     @Test
-    fun `a fast charging candidate started at its approach margin still passes`() {
+    fun `a fast charging candidate whose first settled cut reading is in the cap's band overshoots its approach`() {
         val sim = candidateSim(startPercent = 80 - CANDIDATE_APPROACH_MARGIN)
         val hardware = sim.enforcing(80, mA(2_000))
 
@@ -874,6 +877,36 @@ class QualificationRunEngineTest {
         )
         sim.progress.phase shouldBe RunPhase.CUT_1
         (sim.percent < 80 - OVERSHOOT_ALLOWANCE) shouldBe true
+
+        val outcome = sim.drive(forMillis = 3 * 60 * 60_000L, currentPerHour = hardware)
+
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT)
+        (sim.percent >= 80 - OVERSHOOT_ALLOWANCE) shouldBe true
+        sim.visited.contains(RunPhase.RESUME) shouldBe false
+    }
+
+    /** 47.5 %/h: the first settled reading after the cut is still below the cap's band, so the climb is seen. */
+    @Test
+    fun `a fast charging candidate whose first settled cut reading is below the cap's band still passes`() {
+        val sim = candidateSim(startPercent = 80 - CANDIDATE_APPROACH_MARGIN)
+        val hardware = sim.enforcing(80, mA(1_900))
+
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.CUT_1 },
+            currentPerHour = hardware,
+        )
+        sim.progress.phase shouldBe RunPhase.CUT_1
+        (sim.percent < 80 - OVERSHOOT_ALLOWANCE) shouldBe true
+
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = { it.progress.windowEligibleAt in 1L..it.now },
+            currentPerHour = hardware,
+        )
+        sim.progress.phase shouldBe RunPhase.CUT_1
+        (sim.percent < 80 - OVERSHOOT_ALLOWANCE) shouldBe true
+        sim.progress.candidateBelowBandSeen shouldBe true
 
         val outcome = sim.drive(forMillis = 3 * 60 * 60_000L, currentPerHour = hardware)
 
