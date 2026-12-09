@@ -137,14 +137,26 @@ class EnforcementRecorder @Inject constructor(
         if (evidence is EnforcementEvidenceState.Corrupt) return
         if (existing?.verdict == EnforcementVerdict.REFUTED) return
 
+        // Every return below is a tick nothing observes, and it drops the climb in progress: a climb
+        // carried across an unobserved gap would join a level from before it to one after it, which
+        // no observed tick ever showed rising.
         val device = DeviceInfo.current(context)
         val selection = registry.select(device, evidence, qualificationStore.currentState())
-        val adapter = selection.adapter ?: return
-        if (!adapter.enforcementEvidenceRequired || !device.isSystemUser) return
+        val adapter = selection.adapter ?: run {
+            progress = null
+            return
+        }
+        if (!adapter.enforcementEvidenceRequired || !device.isSystemUser) {
+            progress = null
+            return
+        }
         val selfQualified = selection.isSelfQualified()
         val verificationStarted = preferences.verificationStartedForNow() == buildIdentity.current()
         // Checked before the read-back so a tick nothing observes costs no provider read.
-        if (!enforcementObservationEnabled(adapter.mappingVerified, selfQualified, verificationStarted)) return
+        if (!enforcementObservationEnabled(adapter.mappingVerified, selfQualified, verificationStarted)) {
+            progress = null
+            return
+        }
 
         val sample = EnforcementSample(
             adapterId = adapter.id,
@@ -219,7 +231,9 @@ class EnforcementRecorder @Inject constructor(
  * being held up at boot with no cap configured, on a secondary user, or after a terminal refutation.
  *
  * [persistentPolicy] is Amply's own last persistent write, the cheap durable stand-in for "a cap is
- * configured" — the authoritative read-back still gates each individual tick.
+ * configured" on an opt-in — the authoritative read-back still gates each individual tick. A
+ * self-qualified build is watched regardless: its licensed cap can be set natively, which that journal
+ * never sees, and an unwatched pass could never be withdrawn by a refutation at all.
  */
 internal fun shouldObserveEnforcement(
     evidence: EnforcementEvidenceState,
@@ -233,6 +247,7 @@ internal fun shouldObserveEnforcement(
     if (evidence is EnforcementEvidenceState.Corrupt) return false
     if ((evidence as? EnforcementEvidenceState.Present)?.evidence?.verdict == EnforcementVerdict.REFUTED) return false
     if (!adapterRequiresEvidence || !isSystemUser) return false
+    if (selfQualified) return true
     if (!enforcementObservationEnabled(mappingVerified, selfQualified, verificationStarted)) return false
     return persistentPolicy is ChargePolicy.FixedLimit && persistentPolicy.percent < 100
 }
@@ -265,10 +280,12 @@ internal enum class EnforcementTickAction {
 /**
  * What one tick may do to the observation progress.
  *
- * A verified mapping the user opted into evaluates every observed tick. When observation rests on a
- * guided-run pass alone (a candidate, or a verified mapping without the opt-in), only a
- * [ChargeObservation.Verified] read-back of a policy the pass licensed is evaluated, and anything else
- * resets rather than skips. Skipping would keep the climb across the gap:
+ * A self-qualified build — candidate or verified mapping, with or without an earlier opt-in — is
+ * watched within its licence: only a [ChargeObservation.Verified] read-back of a policy the pass
+ * licensed is evaluated, and anything else resets rather than skips. A pass at 80 says nothing about
+ * a cap it never exercised, so a climb under a native 70 must not withdraw it. A verified mapping the
+ * user only opted into evaluates every observed tick. Skipping instead of resetting would keep the
+ * climb across the gap:
  *
  * ```
  * licensed 80% at 79 → native mode the pass never exercised, level climbs to 85 → licensed 80% at 85
@@ -284,9 +301,12 @@ internal fun enforcementTickAction(
     configured: ChargeObservation?,
 ): EnforcementTickAction = when {
     !enforcementObservationEnabled(mappingVerified, selfQualified, verificationStarted) -> EnforcementTickAction.IGNORE
-    mappingVerified && verificationStarted -> EnforcementTickAction.EVALUATE
-    configured is ChargeObservation.Verified && configured.policy in licensedPolicies.orEmpty() ->
+    selfQualified -> if (configured is ChargeObservation.Verified && configured.policy in licensedPolicies.orEmpty()) {
         EnforcementTickAction.EVALUATE
+    } else {
+        EnforcementTickAction.RESET
+    }
+    mappingVerified && verificationStarted -> EnforcementTickAction.EVALUATE
     else -> EnforcementTickAction.RESET
 }
 

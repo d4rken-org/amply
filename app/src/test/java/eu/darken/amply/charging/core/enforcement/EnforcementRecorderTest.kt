@@ -94,8 +94,12 @@ class EnforcementRecorderTest {
         observe(mappingVerified = false, selfQualified = false, verificationStarted = true) shouldBe false
     }
 
+    /**
+     * The licensed cap can be set natively, which Amply's persistent journal never sees, so a
+     * self-qualified build is watched whatever that journal says; the tick rule keeps it to the licence.
+     */
     @Test
-    fun `a self-qualified candidate still needs a configured cap, the system user and no refutation`() {
+    fun `a self-qualified candidate is watched whatever the journal says, but needs the system user and no refutation`() {
         fun candidate(
             persistentPolicy: ChargePolicy? = ChargePolicy.FixedLimit(80),
             isSystemUser: Boolean = true,
@@ -108,9 +112,23 @@ class EnforcementRecorderTest {
             verificationStarted = false,
             persistentPolicy = persistentPolicy,
         )
-        candidate(persistentPolicy = ChargePolicy.Unrestricted) shouldBe false
+        candidate(persistentPolicy = ChargePolicy.Unrestricted) shouldBe true
+        candidate(persistentPolicy = null) shouldBe true
         candidate(isSystemUser = false) shouldBe false
         candidate(evidence = evidence(EnforcementVerdict.REFUTED)) shouldBe false
+        candidate(evidence = EnforcementEvidenceState.Corrupt) shouldBe false
+        observe(
+            mappingVerified = false,
+            selfQualified = true,
+            verificationStarted = false,
+            adapterRequiresEvidence = false,
+        ) shouldBe false
+    }
+
+    @Test
+    fun `an opt-in without a pass still needs a configured cap in the journal`() {
+        observe(mappingVerified = true, selfQualified = false, persistentPolicy = ChargePolicy.Unrestricted) shouldBe
+            false
     }
 
     @Test
@@ -179,18 +197,37 @@ class EnforcementRecorderTest {
     }
 
     @Test
-    fun `a verified mapping evaluates on the opt-in whatever the read-back, as before`() {
+    fun `a verified mapping evaluates on the opt-in alone whatever the read-back, as before`() {
         listOf(verified(ChargePolicy.FixedLimit(70)), unrecognized, null).forEach { configured ->
-            listOf(false, true).forEach { selfQualified ->
-                enforcementTickAction(
-                    mappingVerified = true,
-                    selfQualified = selfQualified,
-                    verificationStarted = true,
-                    licensedPolicies = licensed,
-                    configured = configured,
-                ) shouldBe EnforcementTickAction.EVALUATE
-            }
+            enforcementTickAction(
+                mappingVerified = true,
+                selfQualified = false,
+                verificationStarted = true,
+                licensedPolicies = licensed,
+                configured = configured,
+            ) shouldBe EnforcementTickAction.EVALUATE
         }
+    }
+
+    /** A pass at 80 says nothing about a native 70, so the licence wins over an earlier opt-in. */
+    @Test
+    fun `a self-qualified verified mapping stays within its licence even with the opt-in`() {
+        listOf(verified(ChargePolicy.FixedLimit(70)), unrecognized, null).forEach { configured ->
+            enforcementTickAction(
+                mappingVerified = true,
+                selfQualified = true,
+                verificationStarted = true,
+                licensedPolicies = licensed,
+                configured = configured,
+            ) shouldBe EnforcementTickAction.RESET
+        }
+        enforcementTickAction(
+            mappingVerified = true,
+            selfQualified = true,
+            verificationStarted = true,
+            licensedPolicies = licensed,
+            configured = verified(ChargePolicy.FixedLimit(80)),
+        ) shouldBe EnforcementTickAction.EVALUATE
     }
 
     @Test
