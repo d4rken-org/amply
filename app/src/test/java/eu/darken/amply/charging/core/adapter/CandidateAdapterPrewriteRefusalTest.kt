@@ -12,7 +12,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 
-class RedF8Test {
+class CandidateAdapterPrewriteRefusalTest {
 
     @Test
     fun `oplus coloros 16 candidate writes nothing for unrestricted when the level is not 80`() = runTest {

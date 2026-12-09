@@ -2,45 +2,30 @@ package eu.darken.amply.charging.core.qualification
 
 import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
-import eu.darken.amply.charging.core.qualification.QualificationProtocol.HOLD_CONFIRM_MILLIS
+import eu.darken.amply.charging.core.qualification.QualificationProtocol.WRITE_SETTLE_MILLIS
+import eu.darken.amply.common.ca.toCaString
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class RedF14Test {
+class UnplugDriftPriorityTest {
+
+    private val unrecognized = ChargeObservation.Unknown("unmapped native value".toCaString(), unrecognizedValue = true)
 
     @Test
-    fun `a level-only candidate's return to its anchor level after a dip opens a fresh hold window`() {
-        // Below the plausible-counter floor, so the run measures the level.
-        val sim = candidateSim(startPercent = 65, capacity = 40_000L)
-        sim.drive(
-            forMillis = 4 * 60 * 60_000L,
-            stopWhen = {
-                it.progress.phase == RunPhase.CUT_1 && it.progress.anchored && it.progress.windowStartPercent == 79
-            },
-        ) { 9_600L }
-        sim.progress.signal shouldBe FlowSignal.LEVEL
-        sim.progress.windowStartPercent shouldBe 79
-        val anchor = sim.progress.windowAnchoredAt
+    fun `an unplug that coincides with an unrecognized native value is configuration drift`() {
+        val sim = candidateSim(startPercent = 60)
+        val enforcing = { if (sim.progress.commanded is ChargePolicy.FixedLimit && sim.percent >= 80) 0L else mA(1_500) }
+        sim.drive(forMillis = 3 * 60 * 60_000L, stopWhen = { it.progress.phase == RunPhase.RESUME }, current = enforcing)
+        sim.progress.phase shouldBe RunPhase.RESUME
+        // Let the resume's write settle so drift is judged.
+        sim.drive(forMillis = WRITE_SETTLE_MILLIS + TICK, stopWhen = { it.now > it.progress.windowEligibleAt }) { mA(1_500) }
+        (sim.now > sim.progress.windowEligibleAt) shouldBe true
+        sim.last.terminal shouldBe null
 
-        // 79 for six minutes, a dip to 78, and back up to 79 thirty seconds before the hold deadline.
-        while (sim.now + TICK < anchor + HOLD_CONFIRM_MILLIS) {
-            sim.now += TICK
-            sim.percent = when {
-                sim.now < anchor + 6 * 60_000L -> 79
-                sim.now < anchor + HOLD_CONFIRM_MILLIS - TICK -> 78
-                else -> 79
-            }
-            sim.tick()
-            sim.last.terminal shouldBe null
-        }
         sim.now += TICK
-        sim.now shouldBe anchor + HOLD_CONFIRM_MILLIS
-        sim.percent = 79
-        val outcome = sim.tick()
+        val outcome = sim.tick(sim.sample(plugged = false, configured = unrecognized))
 
-        outcome.terminal shouldBe null
-        outcome.command shouldBe null
-        sim.progress.phase shouldBe RunPhase.CUT_1
+        outcome.terminal shouldBe RunTerminal.Aborted(AbortReason.CONFIGURATION_DRIFT)
     }
 
     /** Minimal host for the engine: ticks every 30 s and acknowledges every command at once. */

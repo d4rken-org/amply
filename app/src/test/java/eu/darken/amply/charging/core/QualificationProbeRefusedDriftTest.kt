@@ -1,16 +1,18 @@
-package eu.darken.amply.rules.core
+package eu.darken.amply.charging.core
 
 import android.Manifest
 import android.app.Application
+import android.content.ContentResolver
 import android.content.Context
+import android.provider.Settings
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.amply.battery.core.BatteryReader
 import eu.darken.amply.battery.core.nonSamsungBatteryUnitCalibration
-import eu.darken.amply.charging.core.ChargePolicy
-import eu.darken.amply.charging.core.ChargingPreferences
-import eu.darken.amply.charging.core.ChargingRepository
-import eu.darken.amply.charging.core.SettleScheduler
+import eu.darken.amply.charging.core.qualification.QualificationRunRecord
+import eu.darken.amply.charging.core.qualification.RunPhase
+import eu.darken.amply.charging.core.qualification.RunShape
+import eu.darken.amply.fullcharge.core.FullChargeStore
 import eu.darken.amply.charging.core.access.AccessResolver
 import eu.darken.amply.charging.core.access.DirectSettingsBackend
 import eu.darken.amply.charging.core.access.LineageSettingsClient
@@ -45,9 +47,8 @@ import eu.darken.amply.charging.core.qualification.QualificationProtocol
 import eu.darken.amply.charging.core.qualification.QualificationRunStore
 import eu.darken.amply.common.AppDataStore
 import eu.darken.amply.common.serialization.SerializationModule
-import eu.darken.amply.fullcharge.core.FullChargeStore
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -62,13 +63,41 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowSystemProperties
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+
+/** Settings.Global backed by a plain map that records every put. */
+@Implements(Settings.Global::class)
+class QualificationProbeRefusedGlobalShadow {
+    companion object {
+        val values = ConcurrentHashMap<String, String>()
+        val puts = java.util.concurrent.CopyOnWriteArrayList<Pair<String, String?>>()
+
+        @JvmStatic
+        @Implementation
+        fun getString(cr: ContentResolver, name: String): String? = values[name]
+
+        @JvmStatic
+        @Implementation
+        fun getStringForUser(cr: ContentResolver, name: String, userHandle: Int): String? = values[name]
+
+        @JvmStatic
+        @Implementation
+        fun putString(cr: ContentResolver, name: String, value: String?): Boolean {
+            puts += name to value
+            if (value == null) values.remove(name) else values[name] = value
+            return true
+        }
+    }
+}
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], shadows = [RuleGatewayCandidateGlobalShadow::class])
-class RedI2CandidateNoRulesTest {
+@Config(sdk = [36], shadows = [QualificationProbeRefusedGlobalShadow::class])
+class QualificationProbeRefusedDriftTest {
 
     @get:Rule val tempFolder = TemporaryFolder()
 
@@ -77,32 +106,32 @@ class RedI2CandidateNoRulesTest {
     private val buildIdentity = object : BuildIdentitySource {
         override fun current() = "test-build"
     }
-    private val rows = RuleGatewayCandidateGlobalShadow.values
 
+    private lateinit var preferences: ChargingPreferences
+    private lateinit var fullChargeStore: FullChargeStore
     private lateinit var qualificationStore: QualificationEvidenceStore
-    private lateinit var rulesStore: ChargeRulesStore
+    private lateinit var runStore: QualificationRunStore
     private lateinit var repository: ChargingRepository
-    private lateinit var gateway: ChargingRuleGateway
-    private lateinit var applier: RuleApplier
 
     @Before
     fun setup() {
-        rows.clear()
+        QualificationProbeRefusedGlobalShadow.values.clear()
+        QualificationProbeRefusedGlobalShadow.puts.clear()
         // Calibration decides Samsung-ness at construction; built first so it never touches its store.
         val batteryReader = BatteryReader(context, nonSamsungBatteryUnitCalibration(context))
         ShadowBuild.setManufacturer("samsung")
         ShadowSystemProperties.override("ro.build.version.oneui", "90000")
-        rows[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
-        rows[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
+        QualificationProbeRefusedGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
+        QualificationProbeRefusedGlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
         shadowOf(context as Application).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
 
         val appDataStore = AppDataStore(
             PreferenceDataStoreFactory.create(scope = storeScope) { File(tempFolder.root, "test.preferences_pb") },
         )
         val json = SerializationModule.json()
-        val preferences = ChargingPreferences(appDataStore, json)
+        preferences = ChargingPreferences(appDataStore, json)
+        fullChargeStore = FullChargeStore(appDataStore, json)
         qualificationStore = QualificationEvidenceStore(appDataStore, buildIdentity, json)
-        val runStore = QualificationRunStore(appDataStore, json)
         val shizukuController = ShizukuController(context, FakePorterGateway())
         repository = ChargingRepository(
             context = context,
@@ -139,20 +168,9 @@ class RedI2CandidateNoRulesTest {
             batteryReader = batteryReader,
             evidenceStore = EnforcementEvidenceStore(appDataStore, buildIdentity, json),
             qualificationStore = qualificationStore,
-            runStore = runStore,
-            fullChargeStore = FullChargeStore(appDataStore, json),
+            runStore = QualificationRunStore(appDataStore, json).also { runStore = it },
+            fullChargeStore = fullChargeStore,
             buildIdentity = buildIdentity,
-        )
-        rulesStore = ChargeRulesStore(appDataStore, json)
-        gateway = ChargingRuleGateway(repository)
-        applier = RuleApplier(
-            store = rulesStore,
-            gateway = gateway,
-            preferences = preferences,
-            upgradeRepo = FakeUpgradeRepo(pro = true),
-            bluetooth = FakeBluetoothSource(),
-            bootCountProvider = bootCount(7),
-            qualificationRunStore = runStore,
         )
     }
 
@@ -162,46 +180,39 @@ class RedI2CandidateNoRulesTest {
         ShadowSystemProperties.reset()
     }
 
-    private suspend fun pass() {
-        qualificationStore.record(
-            QualificationEvidence(
-                adapterId = "samsung-oneui9-candidate-v1",
-                buildIdentity = buildIdentity.current(),
-                protocolVersion = QualificationProtocol.PROTOCOL_VERSION,
-                signal = FlowSignal.COUNTER,
-                capPercent = 80,
-                observedHoldPercent = 80,
-                candidatePromotion = true,
-                exercisedPolicies = listOf(ChargePolicy.FixedLimit(80).stableId, ChargePolicy.Unrestricted.stableId),
-            ),
-        ) shouldBe true
-    }
+    private suspend fun openRun(phase: RunPhase, commanded: ChargePolicy?) = runStore.put(
+        QualificationRunRecord(
+            baseline = ChargePolicy.FixedLimit(80),
+            runId = "run-f3",
+            runToken = "token-f3",
+            adapterId = "samsung-oneui9-candidate-v1",
+            buildIdentity = buildIdentity.current(),
+            protocolVersion = QualificationProtocol.PROTOCOL_VERSION,
+            shape = RunShape.FIXED_CAP,
+            candidate = true,
+            lowCap = 80,
+            releasePolicy = ChargePolicy.Unrestricted,
+            phase = phase,
+            commanded = commanded?.stableId,
+            commandAckedAtWallMillis = if (commanded != null) 1_000L else 0L,
+        ),
+    )
 
     @Test
-    fun `a self-qualified candidate offers rules no policies`() = runTest {
-        pass()
-        repository.refresh()
-        repository.state.value.controlEnabled shouldBe true
+    fun `a native reset that removes protect_battery before the run write is configuration drift, not a failed write`() =
+        runTest {
+            openRun(RunPhase.BASELINE, commanded = ChargePolicy.Unrestricted)
+            QualificationProbeRefusedGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
+            // The tick read the commanded Unrestricted; then a native reset dropped the row, so the
+            // write-time probe no longer matches the One UI 9 candidate and refuses control.
+            repository.syncReadback() shouldBe
+                ChargeObservation.Verified(ChargePolicy.Unrestricted, BackendKind.DIRECT_WSS)
+            QualificationProbeRefusedGlobalShadow.values.remove(SamsungChargingAdapter.KEY_PROTECT_BATTERY)
 
-        gateway.supportedPolicyIds() shouldBe emptySet()
-    }
+            val result = repository.applyForQualification(ChargePolicy.FixedLimit(80), "token-f3")
 
-    @Test
-    fun `a matching rule never activates on a self-qualified candidate`() = runTest {
-        pass()
-        repository.refresh()
-        applier.addRule(
-            ChargeRule(
-                id = "ac",
-                label = "ac",
-                condition = RuleCondition.ChargerType(setOf(PlugKind.AC)),
-                policyId = ChargePolicy.FixedLimit(80).stableId,
-            ),
-        )
-
-        applier.evaluate(plugged = true, plugKind = PlugKind.AC, sessionActive = false)
-
-        rulesStore.runtimeNow().phase shouldNotBe RulePhase.ACTIVE
-        rows[SamsungChargingAdapter.KEY_PROTECT_BATTERY] shouldBe "0"
-    }
+            QualificationProbeRefusedGlobalShadow.puts shouldBe emptyList()
+            result.success shouldBe false
+            result.configurationDrift shouldBe true
+        }
 }

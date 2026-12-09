@@ -93,7 +93,7 @@ import java.util.concurrent.TimeUnit
 
 /** Settings.Global backed by a plain map. */
 @Implements(Settings.Global::class)
-class RedI2RecordFirstGlobalShadow {
+class RunStartPersistenceGlobalShadow {
     companion object {
         val values = ConcurrentHashMap<String, String>()
 
@@ -117,8 +117,8 @@ class RedI2RecordFirstGlobalShadow {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], shadows = [RedI2RecordFirstGlobalShadow::class])
-class RedI2RecordFirstTest {
+@Config(sdk = [36], shadows = [RunStartPersistenceGlobalShadow::class])
+class RunStartPersistenceOrderTest {
 
     @get:Rule val tempFolder = TemporaryFolder()
 
@@ -155,12 +155,12 @@ class RedI2RecordFirstTest {
 
     @Before
     fun setup() {
-        RedI2RecordFirstGlobalShadow.values.clear()
+        RunStartPersistenceGlobalShadow.values.clear()
         val batteryReader = BatteryReader(context, nonSamsungBatteryUnitCalibration(context))
         ShadowBuild.setManufacturer("samsung")
         ShadowSystemProperties.override("ro.build.version.oneui", "90000")
-        RedI2RecordFirstGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
-        RedI2RecordFirstGlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
+        RunStartPersistenceGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
+        RunStartPersistenceGlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
         shadowOf(context as Application).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
         context.sendStickyBroadcast(
             Intent(Intent.ACTION_BATTERY_CHANGED).apply {

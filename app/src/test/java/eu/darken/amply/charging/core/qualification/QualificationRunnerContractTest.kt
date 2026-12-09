@@ -1241,7 +1241,7 @@ class QualificationRunnerContractTest {
     /**
      * The runner persists a phase transition before it dispatches the write, so a commanded but
      * unacknowledged phase may have written: its close-out still restores. Only PREFLIGHT with nothing
-     * commanded proves no write happened (`RedF17Test`).
+     * commanded proves no write happened (`PreflightCloseOutRestoreTest`).
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test

@@ -4,42 +4,37 @@ import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
 
-class RedF2Test {
+class CandidateBaselineOvershootTest {
 
-    /** Climbs to 82 and anchors there, then the level reaches [holdAt] and stays flat with no charge going in. */
-    private fun holdAt(holdAt: Int): Sim {
-        val sim = candidateSim(startPercent = 60)
-        sim.drive(
-            forMillis = 3 * 60 * 60_000L,
-            stopWhen = {
-                it.progress.phase == RunPhase.CUT_1 && it.progress.anchored && it.progress.windowStartPercent == 82
-            },
-        ) { mA(1_500) }
-        sim.progress.windowStartPercent shouldBe 82
-        sim.percent = holdAt
-        sim.drive(
-            forMillis = QualificationProtocol.CANDIDATE_CUT_BUDGET_MILLIS,
-            stopWhen = { it.progress.phase != RunPhase.CUT_1 },
+    @Test
+    fun `a candidate baseline that ends inside the cap's band does not command the first cut`() {
+        val sim = candidateSim(startPercent = 79)
+        // The control charges (the counter climbs) but the level reads 81, inside 77..83.
+        sim.percent = 81
+
+        val outcome = sim.drive(
+            forMillis = 60 * 60_000L,
+            stopWhen = { it.progress.phase == RunPhase.CUT_1 },
             levelTracks = false,
-        ) { 0L }
-        return sim
+        ) { mA(1_500) }
+
+        sim.visited shouldNotContain RunPhase.CUT_1
+        outcome.command shouldBe null
+        outcome.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.APPROACH_OVERSHOT)
     }
 
     @Test
-    fun `a candidate first cut that reaches 83 and holds flat is a mapping mismatch, not a pass`() {
-        val sim = holdAt(83)
+    fun `a mode that stops wherever it is enabled does not pass from a baseline ending in the band`() {
+        val sim = candidateSim(startPercent = 80)
+        // Stops charging at whatever level the cap is enabled, so the "hold" says nothing about 80.
+        val stopsWherever = { if (sim.progress.commanded is ChargePolicy.FixedLimit) 0L else mA(300) }
 
-        sim.visited shouldNotContain RunPhase.RESUME
-        sim.last.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH)
-    }
+        val outcome = sim.drive(forMillis = 5 * 60 * 60_000L, current = stopsWherever)
 
-    @Test
-    fun `a candidate first cut that holds flat at 82 still confirms (control)`() {
-        val sim = holdAt(82)
-
-        sim.progress.phase shouldBe RunPhase.RESUME
+        outcome.terminal shouldNotBe RunTerminal.Passed
     }
 
     /** Minimal host for the engine: ticks every 30 s and acknowledges every command at once. */

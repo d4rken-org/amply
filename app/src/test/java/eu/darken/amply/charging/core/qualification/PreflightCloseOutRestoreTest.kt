@@ -37,7 +37,7 @@ import org.robolectric.annotation.Config
 @HiltAndroidTest
 @Config(application = HiltTestApplication::class, sdk = [36])
 @RunWith(RobolectricTestRunner::class)
-class RedF17Test {
+class PreflightCloseOutRestoreTest {
 
     @get:Rule val hiltRule = HiltAndroidRule(this)
 

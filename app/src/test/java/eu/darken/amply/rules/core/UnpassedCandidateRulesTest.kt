@@ -1,4 +1,11 @@
-package eu.darken.amply.charging.core
+package eu.darken.amply.rules.core
+
+import eu.darken.amply.charging.core.BackendKind
+import eu.darken.amply.charging.core.ChargeObservation
+import eu.darken.amply.charging.core.ChargePolicy
+import eu.darken.amply.charging.core.ChargingPreferences
+import eu.darken.amply.charging.core.ChargingRepository
+import eu.darken.amply.charging.core.SettleScheduler
 
 import android.Manifest
 import android.app.Application
@@ -47,6 +54,7 @@ import eu.darken.amply.charging.core.qualification.QualificationProtocol
 import eu.darken.amply.charging.core.qualification.QualificationRunStore
 import eu.darken.amply.common.AppDataStore
 import eu.darken.amply.common.serialization.SerializationModule
+import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineScope
@@ -72,7 +80,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Settings.Global backed by a plain map that records every put. */
 @Implements(Settings.Global::class)
-class RedI2ProbeGlobalShadow {
+class UnpassedCandidateRulesGlobalShadow {
     companion object {
         val values = ConcurrentHashMap<String, String>()
         val puts = java.util.concurrent.CopyOnWriteArrayList<Pair<String, String?>>()
@@ -96,8 +104,8 @@ class RedI2ProbeGlobalShadow {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], shadows = [RedI2ProbeGlobalShadow::class])
-class RedI2ProbeRefusedDriftTest {
+@Config(sdk = [36], shadows = [UnpassedCandidateRulesGlobalShadow::class])
+class UnpassedCandidateRulesTest {
 
     @get:Rule val tempFolder = TemporaryFolder()
 
@@ -111,18 +119,20 @@ class RedI2ProbeRefusedDriftTest {
     private lateinit var fullChargeStore: FullChargeStore
     private lateinit var qualificationStore: QualificationEvidenceStore
     private lateinit var runStore: QualificationRunStore
+    private lateinit var rulesStore: ChargeRulesStore
+    private lateinit var applier: RuleApplier
     private lateinit var repository: ChargingRepository
 
     @Before
     fun setup() {
-        RedI2ProbeGlobalShadow.values.clear()
-        RedI2ProbeGlobalShadow.puts.clear()
+        UnpassedCandidateRulesGlobalShadow.values.clear()
+        UnpassedCandidateRulesGlobalShadow.puts.clear()
         // Calibration decides Samsung-ness at construction; built first so it never touches its store.
         val batteryReader = BatteryReader(context, nonSamsungBatteryUnitCalibration(context))
         ShadowBuild.setManufacturer("samsung")
         ShadowSystemProperties.override("ro.build.version.oneui", "90000")
-        RedI2ProbeGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
-        RedI2ProbeGlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
+        UnpassedCandidateRulesGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
+        UnpassedCandidateRulesGlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
         shadowOf(context as Application).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
 
         val appDataStore = AppDataStore(
@@ -172,6 +182,16 @@ class RedI2ProbeRefusedDriftTest {
             fullChargeStore = fullChargeStore,
             buildIdentity = buildIdentity,
         )
+        rulesStore = ChargeRulesStore(appDataStore, json)
+        applier = RuleApplier(
+            store = rulesStore,
+            gateway = ChargingRuleGateway(repository),
+            preferences = preferences,
+            upgradeRepo = FakeUpgradeRepo(pro = true),
+            bluetooth = FakeBluetoothSource(),
+            bootCountProvider = bootCount(7),
+            qualificationRunStore = runStore,
+        )
     }
 
     @After
@@ -180,39 +200,24 @@ class RedI2ProbeRefusedDriftTest {
         ShadowSystemProperties.reset()
     }
 
-    private suspend fun openRun(phase: RunPhase, commanded: ChargePolicy?) = runStore.put(
-        QualificationRunRecord(
-            baseline = ChargePolicy.FixedLimit(80),
-            runId = "run-f3",
-            runToken = "token-f3",
-            adapterId = "samsung-oneui9-candidate-v1",
-            buildIdentity = buildIdentity.current(),
-            protocolVersion = QualificationProtocol.PROTOCOL_VERSION,
-            shape = RunShape.FIXED_CAP,
-            candidate = true,
-            lowCap = 80,
-            releasePolicy = ChargePolicy.Unrestricted,
-            phase = phase,
-            commanded = commanded?.stableId,
-            commandAckedAtWallMillis = if (commanded != null) 1_000L else 0L,
-        ),
-    )
-
     @Test
-    fun `a native reset that removes protect_battery before the run write is configuration drift, not a failed write`() =
-        runTest {
-            openRun(RunPhase.BASELINE, commanded = ChargePolicy.Unrestricted)
-            RedI2ProbeGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
-            // The tick read the commanded Unrestricted; then a native reset dropped the row, so the
-            // write-time probe no longer matches the One UI 9 candidate and refuses control.
-            repository.syncReadback() shouldBe
-                ChargeObservation.Verified(ChargePolicy.Unrestricted, BackendKind.DIRECT_WSS)
-            RedI2ProbeGlobalShadow.values.remove(SamsungChargingAdapter.KEY_PROTECT_BATTERY)
+    fun `a matching rule on an unpassed candidate does not take ownership of the policy`() = runTest {
+        // The cap is currently off; a saved rule wants the candidate's 80 whenever an AC charger is in.
+        UnpassedCandidateRulesGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
+        repository.refresh().observation.shouldBeInstanceOf<ChargeObservation.Unsupported>()
+        applier.addRule(
+            ChargeRule(
+                id = "ac",
+                label = "ac",
+                condition = RuleCondition.ChargerType(setOf(PlugKind.AC)),
+                policyId = ChargePolicy.FixedLimit(80).stableId,
+            ),
+        )
 
-            val result = repository.applyForQualification(ChargePolicy.FixedLimit(80), "token-f3")
+        applier.evaluate(plugged = true, plugKind = PlugKind.AC, sessionActive = false)
 
-            RedI2ProbeGlobalShadow.puts shouldBe emptyList()
-            result.success shouldBe false
-            result.configurationDrift shouldBe true
-        }
+        rulesStore.runtimeNow().phase shouldBe RulePhase.IDLE
+        applier.ruleOwnsPolicy() shouldBe false
+        UnpassedCandidateRulesGlobalShadow.puts shouldBe emptyList()
+    }
 }

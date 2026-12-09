@@ -1,15 +1,4 @@
-package eu.darken.amply.charging.core.enforcement
-
-import android.content.Intent
-import android.os.BatteryManager
-import eu.darken.amply.charging.core.BackendKind
-import eu.darken.amply.charging.core.ChargeObservation
-import eu.darken.amply.charging.core.ChargePolicy
-import eu.darken.amply.charging.core.ChargingPreferences
-import eu.darken.amply.charging.core.ChargingRepository
-import eu.darken.amply.charging.core.SettleScheduler
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.TimeUnit
+package eu.darken.amply.charging.core
 
 import android.Manifest
 import android.app.Application
@@ -49,6 +38,8 @@ import eu.darken.amply.charging.core.adapter.SamsungOneUi9CandidateAdapter
 import eu.darken.amply.charging.core.adapter.XiaomiChargingAdapter
 import eu.darken.amply.charging.core.adapter.XiaomiHyperOs3ChargingAdapter
 import eu.darken.amply.charging.core.adapter.XiaomiLabAdapter
+import eu.darken.amply.charging.core.enforcement.BuildIdentitySource
+import eu.darken.amply.charging.core.enforcement.EnforcementEvidenceStore
 import eu.darken.amply.charging.core.qualification.FlowSignal
 import eu.darken.amply.charging.core.qualification.QualificationEvidence
 import eu.darken.amply.charging.core.qualification.QualificationEvidenceStore
@@ -82,7 +73,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Settings.Global backed by a plain map that records every put. */
 @Implements(Settings.Global::class)
-class RedF20GlobalShadow {
+class FlagOffCandidateReadbackGlobalShadow {
     companion object {
         val values = ConcurrentHashMap<String, String>()
         val puts = java.util.concurrent.CopyOnWriteArrayList<Pair<String, String?>>()
@@ -106,8 +97,8 @@ class RedF20GlobalShadow {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], shadows = [RedF20GlobalShadow::class])
-class RedF20Test {
+@Config(sdk = [36], shadows = [FlagOffCandidateReadbackGlobalShadow::class])
+class FlagOffCandidateReadbackTest {
 
     @get:Rule val tempFolder = TemporaryFolder()
 
@@ -121,22 +112,18 @@ class RedF20Test {
     private lateinit var fullChargeStore: FullChargeStore
     private lateinit var qualificationStore: QualificationEvidenceStore
     private lateinit var runStore: QualificationRunStore
-    private lateinit var enforcementStore: EnforcementEvidenceStore
-    private lateinit var recorder: EnforcementRecorder
-    private var offered = 0L
-    private val steps = StepDispatcher()
     private lateinit var repository: ChargingRepository
 
     @Before
     fun setup() {
-        RedF20GlobalShadow.values.clear()
-        RedF20GlobalShadow.puts.clear()
+        FlagOffCandidateReadbackGlobalShadow.values.clear()
+        FlagOffCandidateReadbackGlobalShadow.puts.clear()
         // Calibration decides Samsung-ness at construction; built first so it never touches its store.
         val batteryReader = BatteryReader(context, nonSamsungBatteryUnitCalibration(context))
         ShadowBuild.setManufacturer("samsung")
         ShadowSystemProperties.override("ro.build.version.oneui", "90000")
-        RedF20GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
-        RedF20GlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
+        FlagOffCandidateReadbackGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
+        FlagOffCandidateReadbackGlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
         shadowOf(context as Application).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
 
         val appDataStore = AppDataStore(
@@ -147,30 +134,29 @@ class RedF20Test {
         fullChargeStore = FullChargeStore(appDataStore, json)
         qualificationStore = QualificationEvidenceStore(appDataStore, buildIdentity, json)
         val shizukuController = ShizukuController(context, FakePorterGateway())
-        val registry = AdapterRegistry(
-            context = context,
-            lineage = LineageChargingAdapter(LineageSettingsClient(context)),
-            lineageLab = LineageLabAdapter(),
-            grapheneOs = GrapheneOsChargingAdapter(),
-            pixel = PixelChargingAdapter(),
-            samsungModern = SamsungModernChargingAdapter(),
-            samsungLegacy = SamsungLegacyChargingAdapter(),
-            samsungOneUi9Candidate = SamsungOneUi9CandidateAdapter(),
-            samsungOneUi67Candidate = SamsungOneUi67CandidateAdapter(),
-            samsungLab = SamsungLabAdapter(),
-            xiaomi = XiaomiChargingAdapter(),
-            xiaomiHyperOs3 = XiaomiHyperOs3ChargingAdapter(),
-            xiaomiLab = XiaomiLabAdapter(),
-            onePlus = OnePlusChargingAdapter(),
-            oplusColorOs16Candidate = OplusColorOs16CandidateAdapter(),
-            onePlusLab = OnePlusLabAdapter(),
-            nothing = NothingChargingAdapter(),
-            lenovo = LenovoChargingAdapter(),
-            candidatesEnabled = true,
-        )
         repository = ChargingRepository(
             context = context,
-            registry = registry,
+            registry = AdapterRegistry(
+                context = context,
+                lineage = LineageChargingAdapter(LineageSettingsClient(context)),
+                lineageLab = LineageLabAdapter(),
+                grapheneOs = GrapheneOsChargingAdapter(),
+                pixel = PixelChargingAdapter(),
+                samsungModern = SamsungModernChargingAdapter(),
+                samsungLegacy = SamsungLegacyChargingAdapter(),
+                samsungOneUi9Candidate = SamsungOneUi9CandidateAdapter(),
+                samsungOneUi67Candidate = SamsungOneUi67CandidateAdapter(),
+                samsungLab = SamsungLabAdapter(),
+                xiaomi = XiaomiChargingAdapter(),
+                xiaomiHyperOs3 = XiaomiHyperOs3ChargingAdapter(),
+                xiaomiLab = XiaomiLabAdapter(),
+                onePlus = OnePlusChargingAdapter(),
+                oplusColorOs16Candidate = OplusColorOs16CandidateAdapter(),
+                onePlusLab = OnePlusLabAdapter(),
+                nothing = NothingChargingAdapter(),
+                lenovo = LenovoChargingAdapter(),
+                candidatesEnabled = false,
+            ),
             accessResolver = AccessResolver(
                 direct = DirectSettingsBackend(context),
                 shizuku = ShizukuSettingsBackend(shizukuController),
@@ -181,23 +167,11 @@ class RedF20Test {
                 override fun schedule(requestedAtMillis: Long) = Unit
             },
             batteryReader = batteryReader,
-            evidenceStore = EnforcementEvidenceStore(appDataStore, buildIdentity, json).also { enforcementStore = it },
+            evidenceStore = EnforcementEvidenceStore(appDataStore, buildIdentity, json),
             qualificationStore = qualificationStore,
             runStore = QualificationRunStore(appDataStore, json).also { runStore = it },
             fullChargeStore = fullChargeStore,
             buildIdentity = buildIdentity,
-        )
-        recorder = EnforcementRecorder(
-            context = context,
-            registry = registry,
-            evidenceStore = enforcementStore,
-            preferences = preferences,
-            buildIdentity = buildIdentity,
-            repository = repository,
-            batteryReader = batteryReader,
-            runStore = runStore,
-            qualificationStore = qualificationStore,
-            dispatcher = steps,
         )
     }
 
@@ -207,60 +181,18 @@ class RedF20Test {
         ShadowSystemProperties.reset()
     }
 
-    private fun tick(percent: Int, at: Long) {
-        recorder.offer(
-            RawEnforcementTick(
-                plugged = true,
-                percent = percent,
-                sessionActive = false,
-                batteryIntent = null,
-                wallMillis = at,
-            ),
-        )
-        // Done when the recorder reports this tick processed, not when its queue merely looks idle:
-        // a tick parked on store I/O leaves the queue empty without being finished.
-        offered++
-        val deadline = System.currentTimeMillis() + 8_000L
-        while (recorder.processedTicks.value < offered && System.currentTimeMillis() < deadline) steps.step()
-        recorder.processedTicks.value shouldBe offered
-    }
-
     @Test
-    fun `an unobservable tick between licensed ticks does not carry a climb across it`() = runTest {
-        qualificationStore.record(
-            QualificationEvidence(
-                adapterId = "samsung-oneui9-candidate-v1",
-                buildIdentity = buildIdentity.current(),
-                protocolVersion = eu.darken.amply.charging.core.qualification.QualificationProtocol.PROTOCOL_VERSION,
-                signal = FlowSignal.COUNTER,
-                capPercent = 80,
-                observedHoldPercent = 80,
-                candidatePromotion = true,
-                exercisedPolicies = listOf(ChargePolicy.FixedLimit(80).stableId, ChargePolicy.Unrestricted.stableId),
-            ),
-        ) shouldBe true
-        repository.syncReadback() shouldBe ChargeObservation.Verified(ChargePolicy.FixedLimit(80), BackendKind.DIRECT_WSS)
+    fun `a build without candidates does not read back a One UI 9 device through the candidate decode`() = runTest {
+        // Flag off: control and display resolve through the lab adapter.
+        repository.currentAdapter().shouldBeInstanceOf<SamsungLabAdapter>()
 
-        tick(79, 1_000L)
-        // The protect key disappears for one tick: no self-qualified selection, nothing observable.
-        RedF20GlobalShadow.values.remove(SamsungChargingAdapter.KEY_PROTECT_BATTERY)
-        tick(82, 31_000L)
-        RedF20GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
-        // Back under the licensed 80, the level sits flat at 85: no rise is observed inside this window.
-        tick(85, 61_000L)
-        tick(85, 91_000L)
-        tick(85, 121_000L)
+        val readback = repository.syncReadback()
 
-        enforcementStore.currentState() shouldBe EnforcementEvidenceState.Absent
-    }
-
-    private class StepDispatcher : kotlinx.coroutines.CoroutineDispatcher() {
-        private val queued = LinkedBlockingQueue<Runnable>()
-
-        override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
-            queued.add(block)
+        withClue("syncReadback returned $readback") {
+            (readback == null || readback is ChargeObservation.Unsupported) shouldBe true
         }
-
-        fun step(): Boolean = queued.poll(50L, TimeUnit.MILLISECONDS)?.also { it.run() } != null
+        // An owed restore still reads through the candidate it writes through.
+        repository.restoreReadback() shouldBe
+            ChargeObservation.Verified(ChargePolicy.FixedLimit(80), BackendKind.DIRECT_WSS)
     }
 }

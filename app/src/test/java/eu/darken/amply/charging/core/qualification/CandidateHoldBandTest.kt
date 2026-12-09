@@ -2,30 +2,44 @@ package eu.darken.amply.charging.core.qualification
 
 import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
-import eu.darken.amply.charging.core.qualification.QualificationProtocol.WRITE_SETTLE_MILLIS
-import eu.darken.amply.common.ca.toCaString
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class RedF16Test {
+class CandidateHoldBandTest {
 
-    private val unrecognized = ChargeObservation.Unknown("unmapped native value".toCaString(), unrecognizedValue = true)
+    /** Climbs to 82 and anchors there, then the level reaches [holdAt] and stays flat with no charge going in. */
+    private fun holdAt(holdAt: Int): Sim {
+        val sim = candidateSim(startPercent = 60)
+        sim.drive(
+            forMillis = 3 * 60 * 60_000L,
+            stopWhen = {
+                it.progress.phase == RunPhase.CUT_1 && it.progress.anchored && it.progress.windowStartPercent == 82
+            },
+        ) { mA(1_500) }
+        sim.progress.windowStartPercent shouldBe 82
+        sim.percent = holdAt
+        sim.drive(
+            forMillis = QualificationProtocol.CANDIDATE_CUT_BUDGET_MILLIS,
+            stopWhen = { it.progress.phase != RunPhase.CUT_1 },
+            levelTracks = false,
+        ) { 0L }
+        return sim
+    }
 
     @Test
-    fun `an unplug that coincides with an unrecognized native value is configuration drift`() {
-        val sim = candidateSim(startPercent = 60)
-        val enforcing = { if (sim.progress.commanded is ChargePolicy.FixedLimit && sim.percent >= 80) 0L else mA(1_500) }
-        sim.drive(forMillis = 3 * 60 * 60_000L, stopWhen = { it.progress.phase == RunPhase.RESUME }, current = enforcing)
+    fun `a candidate first cut that reaches 83 and holds flat is a mapping mismatch, not a pass`() {
+        val sim = holdAt(83)
+
+        sim.visited shouldNotContain RunPhase.RESUME
+        sim.last.terminal shouldBe RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH)
+    }
+
+    @Test
+    fun `a candidate first cut that holds flat at 82 still confirms (control)`() {
+        val sim = holdAt(82)
+
         sim.progress.phase shouldBe RunPhase.RESUME
-        // Let the resume's write settle so drift is judged.
-        sim.drive(forMillis = WRITE_SETTLE_MILLIS + TICK, stopWhen = { it.now > it.progress.windowEligibleAt }) { mA(1_500) }
-        (sim.now > sim.progress.windowEligibleAt) shouldBe true
-        sim.last.terminal shouldBe null
-
-        sim.now += TICK
-        val outcome = sim.tick(sim.sample(plugged = false, configured = unrecognized))
-
-        outcome.terminal shouldBe RunTerminal.Aborted(AbortReason.CONFIGURATION_DRIFT)
     }
 
     /** Minimal host for the engine: ticks every 30 s and acknowledges every command at once. */

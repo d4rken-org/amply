@@ -1,11 +1,4 @@
-package eu.darken.amply.rules.core
-
-import eu.darken.amply.charging.core.BackendKind
-import eu.darken.amply.charging.core.ChargeObservation
-import eu.darken.amply.charging.core.ChargePolicy
-import eu.darken.amply.charging.core.ChargingPreferences
-import eu.darken.amply.charging.core.ChargingRepository
-import eu.darken.amply.charging.core.SettleScheduler
+package eu.darken.amply.charging.core
 
 import android.Manifest
 import android.app.Application
@@ -54,7 +47,6 @@ import eu.darken.amply.charging.core.qualification.QualificationProtocol
 import eu.darken.amply.charging.core.qualification.QualificationRunStore
 import eu.darken.amply.common.AppDataStore
 import eu.darken.amply.common.serialization.SerializationModule
-import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineScope
@@ -80,7 +72,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Settings.Global backed by a plain map that records every put. */
 @Implements(Settings.Global::class)
-class RedF6GlobalShadow {
+class QualificationWriteDriftGlobalShadow {
     companion object {
         val values = ConcurrentHashMap<String, String>()
         val puts = java.util.concurrent.CopyOnWriteArrayList<Pair<String, String?>>()
@@ -104,8 +96,8 @@ class RedF6GlobalShadow {
 }
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], shadows = [RedF6GlobalShadow::class])
-class RedF6Test {
+@Config(sdk = [36], shadows = [QualificationWriteDriftGlobalShadow::class])
+class QualificationWriteDriftTest {
 
     @get:Rule val tempFolder = TemporaryFolder()
 
@@ -119,20 +111,18 @@ class RedF6Test {
     private lateinit var fullChargeStore: FullChargeStore
     private lateinit var qualificationStore: QualificationEvidenceStore
     private lateinit var runStore: QualificationRunStore
-    private lateinit var rulesStore: ChargeRulesStore
-    private lateinit var applier: RuleApplier
     private lateinit var repository: ChargingRepository
 
     @Before
     fun setup() {
-        RedF6GlobalShadow.values.clear()
-        RedF6GlobalShadow.puts.clear()
+        QualificationWriteDriftGlobalShadow.values.clear()
+        QualificationWriteDriftGlobalShadow.puts.clear()
         // Calibration decides Samsung-ness at construction; built first so it never touches its store.
         val batteryReader = BatteryReader(context, nonSamsungBatteryUnitCalibration(context))
         ShadowBuild.setManufacturer("samsung")
         ShadowSystemProperties.override("ro.build.version.oneui", "90000")
-        RedF6GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
-        RedF6GlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
+        QualificationWriteDriftGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
+        QualificationWriteDriftGlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] = "80"
         shadowOf(context as Application).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
 
         val appDataStore = AppDataStore(
@@ -164,7 +154,7 @@ class RedF6Test {
                 onePlusLab = OnePlusLabAdapter(),
                 nothing = NothingChargingAdapter(),
                 lenovo = LenovoChargingAdapter(),
-                candidatesEnabled = false,
+                candidatesEnabled = true,
             ),
             accessResolver = AccessResolver(
                 direct = DirectSettingsBackend(context),
@@ -182,16 +172,6 @@ class RedF6Test {
             fullChargeStore = fullChargeStore,
             buildIdentity = buildIdentity,
         )
-        rulesStore = ChargeRulesStore(appDataStore, json)
-        applier = RuleApplier(
-            store = rulesStore,
-            gateway = ChargingRuleGateway(repository),
-            preferences = preferences,
-            upgradeRepo = FakeUpgradeRepo(pro = true),
-            bluetooth = FakeBluetoothSource(),
-            bootCountProvider = bootCount(7),
-            qualificationRunStore = runStore,
-        )
     }
 
     @After
@@ -200,27 +180,85 @@ class RedF6Test {
         ShadowSystemProperties.reset()
     }
 
+    private suspend fun openRun(phase: RunPhase, commanded: ChargePolicy?) = runStore.put(
+        QualificationRunRecord(
+            baseline = ChargePolicy.FixedLimit(80),
+            runId = "run-f3",
+            runToken = "token-f3",
+            adapterId = "samsung-oneui9-candidate-v1",
+            buildIdentity = buildIdentity.current(),
+            protocolVersion = QualificationProtocol.PROTOCOL_VERSION,
+            shape = RunShape.FIXED_CAP,
+            candidate = true,
+            lowCap = 80,
+            releasePolicy = ChargePolicy.Unrestricted,
+            phase = phase,
+            commanded = commanded?.stableId,
+            commandAckedAtWallMillis = if (commanded != null) 1_000L else 0L,
+        ),
+    )
+
+    @Test
+    fun `a qualification write does not overwrite an unrecognized native mode set after the tick`() = runTest {
+        openRun(RunPhase.PREFLIGHT, commanded = null)
+        // The tick read the baseline 80; the user then picked a mode the adapter cannot decode.
+        QualificationWriteDriftGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "4"
+        repository.syncReadback().shouldBeInstanceOf<ChargeObservation.Unknown>().unrecognizedValue shouldBe true
+
+        repository.applyForQualification(ChargePolicy.Unrestricted, "token-f3")
+
+        QualificationWriteDriftGlobalShadow.puts shouldBe emptyList()
+        QualificationWriteDriftGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] shouldBe "4"
+    }
+
+    @Test
+    fun `a qualification write does not act on a verified native change away from the commanded policy`() = runTest {
+        openRun(RunPhase.BASELINE, commanded = ChargePolicy.Unrestricted)
+        // The run had released the cap; the user switched protection back on natively before the cut.
+        QualificationWriteDriftGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
+        repository.syncReadback() shouldBe ChargeObservation.Verified(ChargePolicy.FixedLimit(80), BackendKind.DIRECT_WSS)
+
+        val result = repository.applyForQualification(ChargePolicy.FixedLimit(80), "token-f3")
+
+        QualificationWriteDriftGlobalShadow.puts shouldBe emptyList()
+        result.success shouldBe false
+    }
+
     /**
-     * Rules never activate on a candidate, so a build without candidates never inherits a rule
-     * restore owed through one: on this device no rule takes ownership of the policy.
+     * The runner merges the next phase in before its write lands, so the record's `commanded` is
+     * already the policy being written; the policy the setting must still read is passed explicitly.
      */
     @Test
-    fun `a flag-off build on a candidate device lets no rule own the policy`() = runTest {
-        RedF6GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
-        repository.currentAdapter().shouldBeInstanceOf<SamsungLabAdapter>()
-        applier.addRule(
-            ChargeRule(
-                id = "ac",
-                label = "ac",
-                condition = RuleCondition.ChargerType(setOf(PlugKind.AC)),
-                policyId = ChargePolicy.FixedLimit(80).stableId,
-            ),
+    fun `an explicit expectedPrevious after a phase merge is what the run write is checked against`() = runTest {
+        openRun(RunPhase.CUT_1, commanded = ChargePolicy.FixedLimit(80))
+        // Still the baseline phase's released cap.
+        QualificationWriteDriftGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
+
+        val result = repository.applyForQualification(
+            ChargePolicy.FixedLimit(80),
+            "token-f3",
+            expectedPrevious = ChargePolicy.Unrestricted,
         )
 
-        applier.evaluate(plugged = true, plugKind = PlugKind.AC, sessionActive = false)
+        result.success shouldBe true
+        result.configurationDrift shouldBe false
+        QualificationWriteDriftGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] shouldBe "1"
+    }
 
-        rulesStore.runtimeNow().phase shouldBe RulePhase.IDLE
-        applier.ruleOwnsPolicy() shouldBe false
-        RedF6GlobalShadow.puts shouldBe emptyList()
+    @Test
+    fun `an explicit expectedPrevious after a phase merge still catches a native change`() = runTest {
+        openRun(RunPhase.CUT_1, commanded = ChargePolicy.FixedLimit(80))
+        // The user switched protection back on natively between the tick and the write.
+        QualificationWriteDriftGlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "1"
+
+        val result = repository.applyForQualification(
+            ChargePolicy.FixedLimit(80),
+            "token-f3",
+            expectedPrevious = ChargePolicy.Unrestricted,
+        )
+
+        QualificationWriteDriftGlobalShadow.puts shouldBe emptyList()
+        result.success shouldBe false
+        result.configurationDrift shouldBe true
     }
 }

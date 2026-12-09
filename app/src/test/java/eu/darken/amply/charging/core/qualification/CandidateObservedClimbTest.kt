@@ -5,7 +5,7 @@ import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
-class RedI2SeenClimbTest {
+class CandidateObservedClimbTest {
 
     private val phaseStart = 10 * 60_000L
     private val settledAt = phaseStart + QualificationProtocol.WRITE_SETTLE_MILLIS
