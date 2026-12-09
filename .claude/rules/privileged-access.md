@@ -264,10 +264,17 @@ recovery of one — goes through `ChargingRepository.restorePersistent()`, which
 but not the evidence tier: an OTA mid-session changes the build identity, and refusing the owed protective write
 would strand the device in the session's Unrestricted state. Its selection, `AdapterRegistry.selectForRestore()`,
 also matches candidates **whatever the build flag says**, as do the lookups that restore depends on
-(`syncReadback()`, and the running session's observed URIs, override policy, plug latching and hardware decode in
-`ChargeSessionService`): a session or run started on a beta must still restore after an update to a release build.
-A guided run's own writes use `selectForQualificationRun()` — ungated tier, but flag-respecting, since they are new
-control — and everything that can arm or start something new stays on the flag-respecting selection.
+(`restoreReadback()` for boot recovery's convergence check and the running session's native-change guard, and the
+running session's observed URIs, override policy, plug latching and hardware decode in `ChargeSessionService`): a
+session or run started on a beta must still restore after an update to a release build. A charge rule's restore of
+its recorded baseline (`RuleChargeGateway.restoreBaseline` → `restoreRuleBaseline()`, for `RuleAction.Restore` and
+a `RESTORE_PENDING` reconciliation) is an owed restore too; its activations, switches and retries stay gated.
+`syncReadback()` itself and every other read stay flag-respecting. A guided run's own writes use
+`selectForQualificationRun()` — ungated tier, but flag-respecting, since they are new control — and everything
+that can arm or start something new stays on the flag-respecting selection. Before each run write
+`applyForQualification` re-reads the setting inside the write lock and writes nothing if it no longer reads as the
+run's previous command (or baseline before the first write) or reads as an unmapped native value; the runner ends
+that run `CONFIGURATION_DRIFT`.
 
 Pending recovery work is **not** automatically an owed restore, so every recovery target carries a persisted
 `RecoveryOrigin` and `writeRecoveryTarget()` dispatches on it: `SESSION_RESTORE` takes the ungated path,
@@ -295,12 +302,15 @@ ticks, persisted by `EnforcementEvidenceStore`. Three properties are load-bearin
 - A refutation is **terminal** for its scope, and a corrupt record is treated as a refutation. Both are fail-closed
   on purpose — the one error this gate exists to prevent is claiming protection that isn't there.
 
-`EnforcementRecorder` watches a build when the user opted in on a verified mapping (every tick evaluated), or when
-its tier is `SELF_QUALIFIED` on any mapping, so a refutation can outrank a pass even without the opt-in. Watched on
-the pass alone, a tick is evaluated only for a `Verified` readback of a licensed policy; any other tick **resets**
-the climb instead of skipping it, so a native excursion the pass never exercised cannot splice into a refutation
-(worked example in `enforcementTickAction`'s KDoc). A stale opt-in on an unqualified candidate is ignored here as in
-the gate: charging past a guessed cap refutes the guess, not the hardware.
+`EnforcementRecorder` watches a build when the user opted in on a verified mapping (every tick evaluated, and kept
+alive only while Amply's persistent journal holds a cap), or when its tier is `SELF_QUALIFIED` on any mapping —
+always, whatever the journal says, since the licensed cap can be set natively — so a refutation can outrank a pass.
+A self-qualified build is watched **within its licence**, an earlier opt-in included: a tick is evaluated only for a
+`Verified` readback of a licensed policy, because a pass at 80 says nothing about a native 70. Any other tick
+**resets** the climb instead of skipping it, as does any tick nothing observes (no adapter, secondary user,
+observation disabled), so neither a native excursion the pass never exercised nor an unobserved gap can splice into
+a refutation (worked example in `enforcementTickAction`'s KDoc). A stale opt-in on an unqualified candidate is
+ignored here as in the gate: charging past a guessed cap refutes the guess, not the hardware.
 
 ## Guided Qualification Run
 
@@ -317,20 +327,28 @@ Rules that must not be relaxed:
   never permanently disable control on a working device.
 - **A run may not refute a mapping it guessed.** On a candidate adapter the commanded value is an assumption — a
   One UI 6/7 device whose `protect_battery` means "cap at 85" charges past a commanded 80 while enforcing
-  perfectly. That is `CAP_MISMATCH` plus the observed hold level, never a refutation.
+  perfectly. That is `CAP_MISMATCH`, never a refutation. Its `observed_hold_percent` is a measured hold only when
+  present (a hold outside the band); `none` means the battery kept climbing past the band, and the level it crossed
+  at is never evidence of an alternative cap.
 - **A candidate's first cut must approach the cap from below**, because only a hold reached by climbing into the
   cap shows that the guessed value means that cap; a cut engaged above it shows only that charging stops. A
   candidate run starts at `cap - CANDIDATE_APPROACH_MARGIN` or lower (65 for an 80 cap; above it eligibility
-  answers `ABOVE_APPROACH_START`) and charges up to that level with the cap off. A control phase that ends above
-  cap + `OVERSHOOT_ALLOWANCE`, or at an unreadable level, is `APPROACH_OVERSHOT`. CUT_1 then writes the cap while
-  the level is still below it and anchors only at a readable level of at least cap − allowance (`NO_APPROACH` after
-  `APPROACH_BUDGET_MILLIS`); its hold counts only at a readable level within cap ± allowance (`CAP_MISMATCH`
-  outside). CUT_2 follows the resume from above and only has to stop. All of these are inconclusive, never refuted.
+  answers `ABOVE_APPROACH_START`) and charges up to that level with the cap off. A control phase that ends at or
+  above cap − `OVERSHOOT_ALLOWANCE` (77 for an 80 cap), or at an unreadable level, is `APPROACH_OVERSHOT`, checked
+  before the control's rate: a mode that stops wherever it is switched on would otherwise "hold" in the band. CUT_1
+  therefore writes the cap below the band and anchors only at a readable level of at least cap − allowance, and
+  only before `APPROACH_BUDGET_MILLIS` runs out (`NO_APPROACH`); its hold counts only at a readable level inside the
+  band **77–82** (cap − allowance ≤ hold < cap + allowance, `CAP_MISMATCH` outside) and only if its whole hold
+  window ends within `CANDIDATE_CUT_BUDGET_MILLIS`. The band's upper bound is the passive engine's refutation
+  threshold, so a pass can never license a level observation would refute. CUT_2 follows the resume from above and
+  only has to stop. All of these are inconclusive, never refuted.
 - **A phase window is never re-anchored mid-phase, with one bounded exception.** Re-anchoring on activity
   reintroduces the "long enough without a big enough jump" logic that made a slow charge look like a stopped one.
-  The exception is a candidate's CUT_1, which re-anchors on every valid level *rise* that stays below cap +
-  allowance, so the hold is judged since the last rise rather than across the approach; a drop never re-anchors,
-  and the phase is bounded from its write by `CANDIDATE_CUT_BUDGET_MILLIS` instead of the anchor-relative
+  The exception is a candidate's CUT_1, which re-anchors on every valid level *rise* inside the band, measured
+  against the last valid level rather than the anchor (79 → 78 → 79 restarts the window), so the hold is judged
+  since the last rise rather than across the approach; a drop never re-anchors, a window anchored on a sample
+  without a charge counter on a counter-signal run stays pending until an in-band sample carries one, and the
+  phase is bounded from its write by `CANDIDATE_CUT_BUDGET_MILLIS` instead of the anchor-relative
   `PHASE_BUDGET_MILLIS`. Do not extend it to any other phase.
 - **Configuration drift aborts without restoring.** Once a phase's write has settled, a `Verified` readback of
   another policy *or* an `Unknown(unrecognizedValue)` readback is `CONFIGURATION_DRIFT`; in PREFLIGHT, before any

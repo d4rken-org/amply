@@ -57,18 +57,28 @@ for one question, explicitly scoped, recorded with its gaps named.
 
 **Candidate reports** (`candidate_promotion=true`, `adapter=` one of the `*-candidate-v1` ids; see the
 `oem-adapters` skill) carry a second question: whether the guessed value means the cap at all. The run's first cut
-is approached from below and its hold must sit within cap ± 3, so a pass shows that on this unit and build the
-guessed **80%** value stops charging at 80 and the guessed **Off** value resumes it. It leaves open the
-generation's other modes and values (the candidate refuses them rather than mapping them), whether other models and
-builds of the generation mean the same by those two values, the wireless leg of step 2, and steps 3-5. An
-`outcome=inconclusive:cap_mismatch` report is mapping evidence too: `observed_hold_percent` is where the commanded
-value actually held.
+is written below the cap's band and its hold must sit inside **77–82** for an 80 cap (cap − 3 ≤ hold < cap + 3; the
+upper bound is the passive refutation threshold), so a pass shows that on this unit and build the guessed **80%**
+value stops charging at 80 and the guessed **Off** value resumes it. It leaves open the generation's other modes and
+values (the candidate refuses them rather than mapping them), whether other models and builds of the generation mean
+the same by those two values, and steps 3-5. An `outcome=inconclusive:cap_mismatch` report is mapping evidence only
+as far as it goes: `observed_hold_percent` is a measured hold (outside the band) only when a number is present;
+`none` means the battery kept climbing past the band, and the level it crossed at is never evidence of an
+alternative cap.
+
+**A report establishes neither charging transport.** It records no charger type, so a pass says nothing about
+whether the run was wired or wireless. Record the transport the contributor confirms separately and mark the other
+leg of step 2 NOT RUN; if the transport is unknown, mark both legs unverified.
 
 Turning candidate passes into live control is an ordinary gate widening: the gate may only be as wide as the models
 the passes cover (one model justifies one model-scoped entry, as `tanzanite` did for HyperOS 3), the remaining
 protocol steps are covered on at least one device, a "Verified devices" row lands, and the live adapter carries only
-the value table the evidence supports. Live adapters match before candidates, so a widened live range shadows the
-candidate there; drop that range from the candidate in the same change. A pass count alone never promotes anything.
+the value table the evidence supports. **Keep the generation-wide candidate in place** behind the narrower live
+probe: `AdapterRegistry` already orders live adapters before candidates, so the promoted model matches the live
+adapter while every other model of that generation — including devices that hold a local pass — keeps the
+candidate. Removing the candidate's range would send all of them back to the lab adapter. If an exclusion is
+genuinely needed, exclude only the promoted model/build predicate, never the range, and land a registry test that a
+second model on the same generation still selects the candidate. A pass count alone never promotes anything.
 
 ## Verified devices (physically tested)
 
