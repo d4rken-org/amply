@@ -340,14 +340,20 @@ class RuleApplier @Inject constructor(
                     ),
                     policy = action.policy,
                     onSuccess = { RuleRuntimeState(suspendedRuleIds = it.suspendedRuleIds) },
+                    ownedRestore = true,
                 )
             }
             is RuleAction.ReconcilePending -> {
-                log(TAG) { "Re-issuing the pending rule write for ${action.policy.stableId}" }
                 val pending = store.runtimeNow()
+                // A pending restore repays the baseline recorded with it; a pending activation is
+                // still new control and goes through the gated write.
+                val restoring = pending.phase == RulePhase.RESTORE_PENDING
+                val policy = if (restoring) pending.baselinePolicy ?: action.policy else action.policy
+                log(TAG) { "Re-issuing the pending rule write for ${policy.stableId}" }
                 writeAhead(
                     intent = pending.copy(suspendedRuleIds = suspended),
-                    policy = action.policy,
+                    policy = policy,
+                    ownedRestore = restoring,
                     onSuccess = { current ->
                         if (current.phase == RulePhase.RESTORE_PENDING) {
                             RuleRuntimeState(suspendedRuleIds = current.suspendedRuleIds)
@@ -364,15 +370,20 @@ class RuleApplier @Inject constructor(
      * Persist the intent, then write, then finalize. The order is the crash-safety property: a death
      * between the two leaves a pending phase (retried on the next tick), never a policy the layer has
      * silently forgotten it owes a restore for.
+     *
+     * [ownedRestore] marks a write of the baseline the rule recorded: it goes through
+     * [RuleChargeGateway.restoreBaseline], everything else through the gated
+     * [RuleChargeGateway.applyTemporary].
      */
     private suspend fun writeAhead(
         intent: RuleRuntimeState,
         policy: ChargePolicy,
         onSuccess: (RuleRuntimeState) -> RuleRuntimeState,
+        ownedRestore: Boolean = false,
     ) {
         store.updateRuntime { intent }
         val written = try {
-            gateway.applyTemporary(policy)
+            if (ownedRestore) gateway.restoreBaseline(policy) else gateway.applyTemporary(policy)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

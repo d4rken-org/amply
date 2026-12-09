@@ -24,6 +24,13 @@ interface RuleChargeGateway {
      */
     suspend fun applyTemporary(policy: ChargePolicy): Boolean
 
+    /**
+     * Hand back the baseline a rule recorded when it took the policy. Temporary like every rule
+     * write, but an owed restore: it reaches the adapter the activation wrote through even where new
+     * control through it is no longer offered.
+     */
+    suspend fun restoreBaseline(policy: ChargePolicy): Boolean
+
     /** False on plug-latched adapters, where a charger-type condition could never take effect. */
     fun chargerTypeSupported(): Boolean
 
@@ -50,6 +57,7 @@ class ChargingRuleGateway @Inject constructor(
             chargerTypeSupported = adapter?.policyLatchesAtPlug != true,
             defaultProtective = adapter?.defaultProtectivePolicy ?: ChargePolicy.FixedLimit(80),
             supportedPolicyIds = adapter?.supportedPolicies.orEmpty().map { it.stableId }.toSet(),
+            candidate = adapter?.mappingVerified == false,
         )
     }
 
@@ -58,15 +66,31 @@ class ChargingRuleGateway @Inject constructor(
     override suspend fun applyTemporary(policy: ChargePolicy): Boolean =
         repository.applyTemporary(policy).success
 
+    override suspend fun restoreBaseline(policy: ChargePolicy): Boolean =
+        repository.restoreRuleBaseline(policy).success
+
     override fun chargerTypeSupported(): Boolean = adapterFacts.chargerTypeSupported
 
     override fun defaultProtectivePolicy(): ChargePolicy = adapterFacts.defaultProtective
 
-    override fun supportedPolicyIds(): Set<String> = adapterFacts.supportedPolicyIds
+    /**
+     * A candidate's raw policies are a guess that only a guided-run pass licenses, so they are read
+     * live: the licensed set once control is enabled, nothing before — the lab adapters' answer, under
+     * which no rule activates. An activation there would sit pending on a refused write and, owning
+     * the policy, block the very run that could enable the device. Unresolved state counts as not
+     * enabled.
+     */
+    override fun supportedPolicyIds(): Set<String> {
+        val state = repository.state.value
+        if (!adapterFacts.candidate && !state.candidateMapping) return adapterFacts.supportedPolicyIds
+        if (!state.adapterResolved || !state.candidateMapping || !state.controlEnabled) return emptySet()
+        return state.supportedPolicies.map { it.stableId }.toSet()
+    }
 
     private data class AdapterFacts(
         val chargerTypeSupported: Boolean,
         val defaultProtective: ChargePolicy,
         val supportedPolicyIds: Set<String>,
+        val candidate: Boolean,
     )
 }

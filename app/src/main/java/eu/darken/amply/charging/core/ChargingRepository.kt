@@ -252,6 +252,17 @@ class ChargingRepository @Inject constructor(
         }
 
     /**
+     * A charge rule handing back the baseline it durably recorded when it took the policy. An owed
+     * restore like [restorePersistent] — selected the same way, so a rule activated on a candidate in
+     * a beta still restores after an update to a build without candidates — but temporary, as every
+     * rule write is: it must not touch the user's persistent journal. Rule activations, switches and
+     * retries of those stay on the gated [applyTemporary].
+     */
+    internal suspend fun restoreRuleBaseline(policy: ChargePolicy): ApplyResult = operationMutex.withLock {
+        applyLocked(policy, persistent = false, gate = WriteGate.OWED_RESTORE)
+    }
+
+    /**
      * The baseline restore that closes a qualification run out, written **only while that run still
      * owns the outstanding restore obligation**.
      *
@@ -416,11 +427,21 @@ class ChargingRepository @Inject constructor(
 
     /**
      * Configured-settings readback, only for adapters whose writes are synchronously verifiable.
-     * Resolved like an owed restore (candidates included whatever the build flag says): it is what
-     * verifies that restore and a running session's native-change check, and a read is never new
-     * control.
+     * Resolved like every ordinary consumer — the build-flag-respecting selection — so a build that
+     * offers no candidates never decodes through one. Owed-restore paths use [restoreReadback].
      */
     suspend fun syncReadback(): ChargeObservation? {
+        val adapter = capabilityAdapter() ?: return null
+        if (adapter.verification != VerificationStrategy.SYNC_READBACK) return null
+        return readSyncWithFallback(adapter)
+    }
+
+    /**
+     * [syncReadback] resolved like an owed restore (candidates included whatever the build flag says),
+     * for the paths that verify one: boot recovery's convergence check and a running session's
+     * native-change guard. Those must read through the same adapter the restore writes through.
+     */
+    suspend fun restoreReadback(): ChargeObservation? {
         val adapter = registry.selectForRestore().adapter ?: return null
         if (adapter.verification != VerificationStrategy.SYNC_READBACK) return null
         return readSyncWithFallback(adapter)

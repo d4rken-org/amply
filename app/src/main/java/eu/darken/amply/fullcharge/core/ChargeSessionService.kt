@@ -124,7 +124,7 @@ class ChargeSessionService : Service() {
                         // backend a restore would need anyway (worst case one cold Shizuku bind on
                         // GrapheneOS; every other adapter reads direct).
                         val readback = try {
-                            repository.syncReadback()
+                            repository.restoreReadback()
                         } catch (e: TimeoutCancellationException) {
                             // A Shizuku bind/command timeout is a failed READBACK, not this
                             // observer being cancelled — rethrowing would silently drop the
@@ -1015,7 +1015,7 @@ class ChargeSessionService : Service() {
         override fun hardwareObservation(snapshot: BatterySnapshot) =
             sessionAdapter()?.decodeHardware(snapshot.chargingState, snapshot.plugged)
 
-        override suspend fun settingsObservation() = repository.syncReadback()
+        override suspend fun settingsObservation() = repository.restoreReadback()
 
         override fun notifyFailure(writeFailed: Boolean) = SessionNotifications.showRecovery(
             this@ChargeSessionService,
