@@ -4,12 +4,14 @@ import android.content.Context
 import android.content.Intent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.darken.amply.battery.core.BatteryReader
+import eu.darken.amply.charging.core.ChargeObservation
 import eu.darken.amply.charging.core.ChargePolicy
 import eu.darken.amply.charging.core.ChargingPreferences
 import eu.darken.amply.charging.core.ChargingRepository
 import eu.darken.amply.charging.core.DeviceInfo
 import eu.darken.amply.charging.core.adapter.AdapterRegistry
-import eu.darken.amply.charging.core.qualification.QualificationEvidenceState
+import eu.darken.amply.charging.core.adapter.AdapterSelection
+import eu.darken.amply.charging.core.qualification.QualificationEvidenceStore
 import eu.darken.amply.charging.core.qualification.QualificationRunStore
 import eu.darken.amply.common.debug.logging.Logging
 import eu.darken.amply.common.debug.logging.log
@@ -70,6 +72,7 @@ class EnforcementRecorder @Inject constructor(
     private val repository: ChargingRepository,
     private val batteryReader: BatteryReader,
     private val runStore: QualificationRunStore,
+    private val qualificationStore: QualificationEvidenceStore,
     @EnforcementDispatcher dispatcher: CoroutineDispatcher,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -112,10 +115,13 @@ class EnforcementRecorder @Inject constructor(
     suspend fun shouldObserve(): Boolean {
         val evidence = evidenceStore.currentState()
         val device = DeviceInfo.current(context)
+        val selection = registry.select(device, evidence, qualificationStore.currentState())
         return shouldObserveEnforcement(
             evidence = evidence,
             isSystemUser = device.isSystemUser,
-            adapterRequiresEvidence = registry.select(device, evidence, QualificationEvidenceState.Loading).adapter?.enforcementEvidenceRequired == true,
+            adapterRequiresEvidence = selection.adapter?.enforcementEvidenceRequired == true,
+            mappingVerified = selection.adapter?.mappingVerified != false,
+            selfQualified = selection.isSelfQualified(),
             verificationStarted = preferences.verificationStartedForNow() == buildIdentity.current(),
             persistentPolicy = preferences.lastPersistentPolicyNow(),
         )
@@ -132,9 +138,13 @@ class EnforcementRecorder @Inject constructor(
         if (existing?.verdict == EnforcementVerdict.REFUTED) return
 
         val device = DeviceInfo.current(context)
-        val adapter = registry.select(device, evidence, QualificationEvidenceState.Loading).adapter ?: return
+        val selection = registry.select(device, evidence, qualificationStore.currentState())
+        val adapter = selection.adapter ?: return
         if (!adapter.enforcementEvidenceRequired || !device.isSystemUser) return
-        if (preferences.verificationStartedForNow() != buildIdentity.current()) return
+        val selfQualified = selection.isSelfQualified()
+        val verificationStarted = preferences.verificationStartedForNow() == buildIdentity.current()
+        // Checked before the read-back so a tick nothing observes costs no provider read.
+        if (!enforcementObservationEnabled(adapter.mappingVerified, selfQualified, verificationStarted)) return
 
         val sample = EnforcementSample(
             adapterId = adapter.id,
@@ -154,7 +164,14 @@ class EnforcementRecorder @Inject constructor(
             plugSessionId = plugSessionId,
             wallMillis = tick.wallMillis,
         )
-        val outcome = EnforcementVerdictEngine.evaluate(progress, sample)
+        val action = enforcementTickAction(
+            mappingVerified = adapter.mappingVerified,
+            selfQualified = selfQualified,
+            verificationStarted = verificationStarted,
+            licensedPolicies = selection.support.licensedPolicies,
+            configured = sample.configured,
+        )
+        val outcome = advanceEnforcement(action, progress, sample)
         progress = outcome.progress
         val verdict = outcome.verdict ?: return
         // The engine keeps reaching the same verdict while the condition holds; only a change is news.
@@ -208,11 +225,75 @@ internal fun shouldObserveEnforcement(
     evidence: EnforcementEvidenceState,
     isSystemUser: Boolean,
     adapterRequiresEvidence: Boolean,
+    mappingVerified: Boolean,
+    selfQualified: Boolean,
     verificationStarted: Boolean,
     persistentPolicy: ChargePolicy?,
 ): Boolean {
     if (evidence is EnforcementEvidenceState.Corrupt) return false
     if ((evidence as? EnforcementEvidenceState.Present)?.evidence?.verdict == EnforcementVerdict.REFUTED) return false
-    if (!adapterRequiresEvidence || !isSystemUser || !verificationStarted) return false
+    if (!adapterRequiresEvidence || !isSystemUser) return false
+    if (!enforcementObservationEnabled(mappingVerified, selfQualified, verificationStarted)) return false
     return persistentPolicy is ChargePolicy.FixedLimit && persistentPolicy.percent < 100
+}
+
+/**
+ * Whether this adapter's cap is watched for a refutation. On a verified mapping that takes the user's
+ * opt-in for this build. On a candidate it takes a guided-run pass, and the opt-in is ignored as the
+ * gate ignores it: without a pass the written value is a guess, and charging past a guessed cap says
+ * the guess is wrong, not that the hardware ignores it.
+ */
+internal fun enforcementObservationEnabled(
+    mappingVerified: Boolean,
+    selfQualified: Boolean,
+    verificationStarted: Boolean,
+): Boolean = if (mappingVerified) verificationStarted else selfQualified
+
+internal fun AdapterSelection.isSelfQualified(): Boolean = support.enforcement == EnforcementStatus.SELF_QUALIFIED
+
+internal enum class EnforcementTickAction {
+    EVALUATE,
+
+    /** Drop the climb in progress: the next evaluated tick opens a fresh one. */
+    RESET,
+
+    /** Nothing observes this tick; progress is left as it is. */
+    IGNORE,
+}
+
+/**
+ * What one tick may do to the observation progress.
+ *
+ * On a self-qualified candidate only a [ChargeObservation.Verified] read-back of a policy the pass
+ * licensed is evaluated, and anything else resets rather than skips. Skipping would keep the climb
+ * across the gap:
+ *
+ * ```
+ * licensed 80% at 79 → native mode the pass never exercised, level climbs to 85 → licensed 80% at 85
+ * skip:  79 … 85 reads as a climb through the cap → REFUTED, terminal
+ * reset: the climb restarts at 85, flat → nothing
+ * ```
+ */
+internal fun enforcementTickAction(
+    mappingVerified: Boolean,
+    selfQualified: Boolean,
+    verificationStarted: Boolean,
+    licensedPolicies: List<ChargePolicy>?,
+    configured: ChargeObservation?,
+): EnforcementTickAction = when {
+    !enforcementObservationEnabled(mappingVerified, selfQualified, verificationStarted) -> EnforcementTickAction.IGNORE
+    mappingVerified -> EnforcementTickAction.EVALUATE
+    configured is ChargeObservation.Verified && configured.policy in licensedPolicies.orEmpty() ->
+        EnforcementTickAction.EVALUATE
+    else -> EnforcementTickAction.RESET
+}
+
+internal fun advanceEnforcement(
+    action: EnforcementTickAction,
+    progress: EnforcementProgress?,
+    sample: EnforcementSample,
+): EnforcementOutcome = when (action) {
+    EnforcementTickAction.EVALUATE -> EnforcementVerdictEngine.evaluate(progress, sample)
+    EnforcementTickAction.RESET -> EnforcementOutcome(progress = null, verdict = null)
+    EnforcementTickAction.IGNORE -> EnforcementOutcome(progress = progress, verdict = null)
 }
