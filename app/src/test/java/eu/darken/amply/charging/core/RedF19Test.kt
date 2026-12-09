@@ -191,5 +191,8 @@ class RedF19Test {
         withClue("syncReadback returned $readback") {
             (readback == null || readback is ChargeObservation.Unsupported) shouldBe true
         }
+        // An owed restore still reads through the candidate it writes through.
+        repository.restoreReadback() shouldBe
+            ChargeObservation.Verified(ChargePolicy.FixedLimit(80), BackendKind.DIRECT_WSS)
     }
 }
