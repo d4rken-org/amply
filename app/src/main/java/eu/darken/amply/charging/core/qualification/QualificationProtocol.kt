@@ -192,10 +192,11 @@ enum class InconclusiveReason {
 
     /**
      * Candidate runs only: when the control ended, the level was already at or above the cap minus
-     * [QualificationProtocol.OVERSHOOT_ALLOWANCE] — inside the cap's band or past it — or unreadable.
-     * A mode that simply stops wherever it is switched on would hold right there, so a cut from up
-     * there only shows that charging stops, not that it stops at the commanded value, which is what a
-     * guessed mapping has to prove.
+     * [QualificationProtocol.OVERSHOOT_ALLOWANCE] — inside the cap's band or past it — or unreadable;
+     * or the first cut's first settled reading was already there, so the climb into the band was never
+     * seen. A mode that simply stops wherever it is switched on would hold right there, so a cut from
+     * up there only shows that charging stops, not that it stops at the commanded value, which is what
+     * a guessed mapping has to prove.
      */
     @SerialName("APPROACH_OVERSHOT")
     APPROACH_OVERSHOT,
