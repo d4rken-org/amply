@@ -192,12 +192,22 @@ class QualificationRunnerContractTest {
     fun `a full-charge session refuses to start while a run is live and leaves the run's restore owed`() {
         val runStore = deps.runStore()
         val fullChargeStore = deps.fullChargeStore()
+        // A live run, timestamped now: a record started at 1970 is past RUN_CEILING on the first tick
+        // and would close out (and repay its restore) mid-assertion.
+        val now = System.currentTimeMillis()
         runBlocking {
-            runStore.put(record())
+            runStore.put(
+                record().commandedCut().copy(
+                    runStartedAtWallMillis = now,
+                    phaseStartedAtWallMillis = now,
+                    commandedAtWallMillis = now,
+                    commandAckedAtWallMillis = now,
+                ),
+            )
             fullChargeStore.setPendingRecoveryTarget(
                 policy = ChargePolicy.FixedLimit(80),
                 workId = "run-1",
-                provenance = WorkProvenance(token = "t", pid = 1, bootCount = 1, createdAtMillis = 1_000L),
+                provenance = WorkProvenance(token = "t", pid = 1, bootCount = 1, createdAtMillis = now),
                 origin = RecoveryOrigin.SESSION_RESTORE,
             )
         }

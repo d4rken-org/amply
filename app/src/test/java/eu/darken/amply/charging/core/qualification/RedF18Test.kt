@@ -82,8 +82,11 @@ import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowSystemProperties
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 
 /** Settings.Global as a map whose direct `protect_battery` read is blocked, so reads fall back to Shizuku. */
 @Implements(Settings.Global::class)
@@ -282,7 +285,7 @@ class RedF18Test {
 
         runner.offer(RawQualificationTick(sessionActive = false))
         stepUntil { steps.idle() }
-        runBlocking { runner.cancel() }
+        cancelOffStepThread()
         runner.offer(RawQualificationTick(sessionActive = false))
         stepUntil { runner.lastResult.value != null }
 
@@ -299,7 +302,7 @@ class RedF18Test {
         stepUntil { readsThrown == 1 && steps.idle() }
         readsThrown shouldBe 1
 
-        runBlocking { runner.cancel() }
+        cancelOffStepThread()
         runner.offer(RawQualificationTick(sessionActive = false))
         stepUntil { runner.lastResult.value != null }
 
@@ -341,6 +344,26 @@ class RedF18Test {
     }
 
     private fun QualificationRunner.isRunningBlocking() = runBlocking { isRunning() }
+
+    /**
+     * `runner.cancel()` from its own thread, stepping the runner's dispatcher until it returns: work
+     * the call waits on may be queued there, and only this thread runs it.
+     */
+    private fun cancelOffStepThread() {
+        val done = CountDownLatch(1)
+        val failure = AtomicReference<Throwable?>(null)
+        thread(name = "f18-cancel") {
+            try {
+                runBlocking { runner.cancel() }
+            } catch (e: Throwable) {
+                failure.set(e)
+            } finally {
+                done.countDown()
+            }
+        }
+        stepUntil { done.count == 0L } shouldBe true
+        failure.get()?.let { throw it }
+    }
 
     private fun stepUntil(timeoutMillis: Long = 8_000L, condition: () -> Boolean): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMillis
