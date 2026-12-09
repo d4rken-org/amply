@@ -42,8 +42,11 @@ decoded state is byte-identical; every other row is `Unknown(unrecognizedValue)`
 
 | Adapter | `protect_battery` → policy | `battery_protection_threshold` accepted | Writes |
 |---|---|---|---|
-| `samsung-oneui9-candidate-v1` (90000..99999) | `1` → FixedLimit(80), `0` → Unrestricted, else refused | exactly `80` (absent refused) | 80%: threshold `80`, then `1`; Off: `0` |
-| `samsung-oneui67-candidate-v1` (60000..79999) | same | absent or `80` | 80%: `1`; Off: `0` (threshold never written) |
+| `samsung-oneui9-candidate-v1` (90000..99999) | `1` → FixedLimit(80), `0` → Unrestricted, else refused | exactly `80` (absent refused) | 80%: threshold `80`, then `1`; Off: `0`, only if the threshold already reads `80` |
+| `samsung-oneui67-candidate-v1` (60000..79999) | same | absent or `80` | 80%: `1`; Off: `0`; both only if the threshold already reads absent or `80` (never written) |
+
+A write whose untouched rows would not decode afterwards is refused **before the first mutation**: the read-back
+would fail anyway, but only after `protect_battery` had changed.
 
 Evidence: One UI 9 `1` = Maximum on #127 and #140, with an external threshold write enforced live in Maximum on
 #127; `0` = Off from #140; `3` and `4` contradict between the two reports, so they are never written. One UI 6.1
@@ -109,8 +112,8 @@ session guard. Offers FixedLimit(80) and Unrestricted only; session override = U
 | `0`/absent | `1` | any | refused (Smart charging is unmapped on 16) |
 | any | any | absent or not `80` | refused |
 
-Writes: FixedLimit(80) re-reads the level and writes nothing unless it is `80`, then `smart=0`, `regular=1`;
-Unrestricted writes `regular=0`, `smart=0`. An absent switch row decodes as off, as on ColorOS 15, so re-applying
+Writes: both policies re-read the level first and write nothing unless it is exactly `80` (every state decodes only
+there, Unrestricted included); then FixedLimit(80) writes `smart=0`, `regular=1` and Unrestricted `regular=0`, `smart=0`. An absent switch row decodes as off, as on ColorOS 15, so re-applying
 such a state may create a `0` row where none was; every state whose switch rows exist round-trips byte-identically.
 Evidence: #134 (realme RMX5000) and #139 (OnePlus CPH2663) carry the same switch keys plus the level key (80–100 in
 5% steps, kept while the switch is off, off-step values accepted). Hold evidence on 16 is weak and partly
