@@ -484,6 +484,13 @@ object QualificationRunEngine {
     }
 
     private fun cut(progress: QualificationProgress, sample: QualificationSample): QualificationOutcome {
+        // An expired candidate first cut ends before anything reads this sample: every on-time sample
+        // was judged when it arrived and none confirmed a hold, so a late one (Doze) can neither
+        // confirm one nor turn the timeout into a near-full or cap-mismatch verdict. A sample exactly
+        // at the deadline is still on time.
+        if (progress.awaitsApproach && sample.nowMillis > progress.phaseStartedAt + CANDIDATE_CUT_BUDGET_MILLIS) {
+            return QualificationOutcome(progress, terminal = RunTerminal.Inconclusive(InconclusiveReason.NO_CUT))
+        }
         // Near full first: up here a stopped battery is not evidence of a cap, and neither is a
         // moving one evidence against it. Ordering matters — checking the climb first would refute a
         // run whose battery simply topped off.
