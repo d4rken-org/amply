@@ -200,23 +200,27 @@ class RedF6Test {
         ShadowSystemProperties.reset()
     }
 
+    /**
+     * Rules never activate on a candidate, so a build without candidates never inherits a rule
+     * restore owed through one: on this device no rule takes ownership of the policy.
+     */
     @Test
-    fun `a flag-off build still repays a rule restore owed on a candidate device`() = runTest {
-        // A candidate-enabled build activated a rule (Unrestricted over the user's 80) and owes the
-        // restore; this build ships without candidates.
+    fun `a flag-off build on a candidate device lets no rule own the policy`() = runTest {
         RedF6GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] = "0"
-        rulesStore.updateRuntime {
-            RuleRuntimeState(
-                phase = RulePhase.RESTORE_PENDING,
-                targetPolicyId = ChargePolicy.FixedLimit(80).stableId,
-                baselinePolicyId = ChargePolicy.FixedLimit(80).stableId,
-            )
-        }
+        repository.currentAdapter().shouldBeInstanceOf<SamsungLabAdapter>()
+        applier.addRule(
+            ChargeRule(
+                id = "ac",
+                label = "ac",
+                condition = RuleCondition.ChargerType(setOf(PlugKind.AC)),
+                policyId = ChargePolicy.FixedLimit(80).stableId,
+            ),
+        )
 
         applier.evaluate(plugged = true, plugKind = PlugKind.AC, sessionActive = false)
 
-        RedF6GlobalShadow.values[SamsungChargingAdapter.KEY_PROTECT_BATTERY] shouldBe "1"
-        RedF6GlobalShadow.values[SamsungChargingAdapter.KEY_THRESHOLD] shouldBe "80"
         rulesStore.runtimeNow().phase shouldBe RulePhase.IDLE
+        applier.ruleOwnsPolicy() shouldBe false
+        RedF6GlobalShadow.puts shouldBe emptyList()
     }
 }

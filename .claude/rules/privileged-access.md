@@ -266,9 +266,10 @@ would strand the device in the session's Unrestricted state. Its selection, `Ada
 also matches candidates **whatever the build flag says**, as do the lookups that restore depends on
 (`restoreReadback()` for boot recovery's convergence check and the running session's native-change guard, and the
 running session's observed URIs, override policy, plug latching and hardware decode in `ChargeSessionService`): a
-session or run started on a beta must still restore after an update to a release build. A charge rule's restore of
-its recorded baseline (`RuleChargeGateway.restoreBaseline` → `restoreRuleBaseline()`, for `RuleAction.Restore` and
-a `RESTORE_PENDING` reconciliation) is an owed restore too; its activations, switches and retries stay gated.
+session or run started on a beta must still restore after an update to a release build. Charge rules never activate
+on a candidate adapter, passed or not (`RuleChargeGateway.supportedPolicyIds()` is empty there, from the cached
+adapter facts), so no rule ever owes a restore through one; every rule write, restores included, stays on the gated
+`applyTemporary()`.
 `syncReadback()` itself and every other read stay flag-respecting. A guided run's own writes use
 `selectForQualificationRun()` — ungated tier, but flag-respecting, since they are new control — and everything
 that can arm or start something new stays on the flag-respecting selection. Before each run write

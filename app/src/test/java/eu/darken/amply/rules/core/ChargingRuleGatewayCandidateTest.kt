@@ -49,6 +49,7 @@ import eu.darken.amply.common.AppDataStore
 import eu.darken.amply.common.serialization.SerializationModule
 import eu.darken.amply.fullcharge.core.FullChargeStore
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -218,14 +219,13 @@ class ChargingRuleGatewayCandidateTest {
         gateway.supportedPolicyIds() shouldBe emptySet()
     }
 
+    /** Rules never activate on a candidate, even once a pass licensed the 80. */
     @Test
-    fun `after a pass the rule on the licensed 80 activates`() = runTest {
+    fun `after a pass the rule on the licensed 80 still does not activate`() = runTest {
         pass()
         repository.refresh()
-        gateway.supportedPolicyIds() shouldBe setOf(
-            ChargePolicy.FixedLimit(80).stableId,
-            ChargePolicy.Unrestricted.stableId,
-        )
+        repository.state.value.controlEnabled shouldBe true
+        gateway.supportedPolicyIds() shouldBe emptySet()
         applier.addRule(
             ChargeRule(
                 id = "ac",
@@ -237,8 +237,7 @@ class ChargingRuleGatewayCandidateTest {
 
         applier.evaluate(plugged = true, plugKind = PlugKind.AC, sessionActive = false)
 
-        rulesStore.runtimeNow().phase shouldBe RulePhase.ACTIVE
-        rulesStore.runtimeNow().baselinePolicyId shouldBe ChargePolicy.Unrestricted.stableId
-        rows[SamsungChargingAdapter.KEY_PROTECT_BATTERY] shouldBe "1"
+        rulesStore.runtimeNow().phase shouldNotBe RulePhase.ACTIVE
+        rows[SamsungChargingAdapter.KEY_PROTECT_BATTERY] shouldBe "0"
     }
 }
