@@ -307,11 +307,23 @@ object QualificationProtocol {
     /**
      * How far below the cap a candidate run must start and positions the battery, so its first cut's
      * hold is approached from below and lands on the commanded value rather than wherever it began.
+     *
+     * Sized for the up to ~13 uncapped minutes before the first cut (the control plus its write
+     * settles): from 65 under an 80 cap only a charger above roughly 80 %/h carries the level past the
+     * cap's band before the cut is written.
      */
-    const val CANDIDATE_APPROACH_MARGIN = 8
+    const val CANDIDATE_APPROACH_MARGIN = 15
 
     /** How long a candidate's first cut waits for the level to climb into the cap's tolerance band. */
     const val APPROACH_BUDGET_MILLIS = 90 * 60 * 1000L
+
+    /**
+     * The whole of a candidate's first cut, from its write: approach, the climb through the band and
+     * the hold. Replaces [PHASE_BUDGET_MILLIS] there, because that one runs from the window's anchor
+     * and a window re-anchored on every rise would restart it. Any anchor inside
+     * [APPROACH_BUDGET_MILLIS] still leaves one full [HOLD_CONFIRM_MILLIS] window before it.
+     */
+    const val CANDIDATE_CUT_BUDGET_MILLIS = APPROACH_BUDGET_MILLIS + HOLD_CONFIRM_MILLIS
 
     /**
      * At or above this level a stopped battery is not evidence of anything: a full battery stops

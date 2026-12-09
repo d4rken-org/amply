@@ -5,6 +5,7 @@ import eu.darken.amply.charging.core.ChargePolicy
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.APPROACH_BUDGET_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.BASELINE_WINDOW_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.CANDIDATE_APPROACH_MARGIN
+import eu.darken.amply.charging.core.qualification.QualificationProtocol.CANDIDATE_CUT_BUDGET_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.CHARGE_UP_BUDGET_MILLIS
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.CUT_RATE_DROP_FACTOR
 import eu.darken.amply.charging.core.qualification.QualificationProtocol.FIXED_CAP_ENTRY_MARGIN
@@ -57,10 +58,19 @@ data class QualificationSample(
  * and can refute a working device that gained a point while its cap was engaging. Equally nothing is
  * measured from the phase's start — that is the same error from the other side.
  *
- * Once anchored the window is never re-anchored mid-phase: a rate is only meaningful over a known
- * span, and re-anchoring on activity would reintroduce the "long enough without a big enough jump"
- * logic that made a slow charge look like a stopped one. A candidate's first cut delays its one anchor
- * further, until the level has climbed near the cap (see [QualificationRunEngine]'s `anchorOrWait`).
+ * Once anchored the window is never re-anchored mid-phase, with one bounded exception: a rate is only
+ * meaningful over a known span, and re-anchoring on activity would reintroduce the "long enough
+ * without a big enough jump" logic that made a slow charge look like a stopped one.
+ *
+ * The exception is a candidate's first cut. It delays its anchor until the level has climbed near the
+ * cap (see [QualificationRunEngine]'s `anchorOrWait`), then re-anchors on every valid level *rise*
+ * that stays below the cap plus [QualificationProtocol.OVERSHOOT_ALLOWANCE], so the hold is judged
+ * over the window since the last rise rather than over the approach itself. That cannot turn a slow
+ * charge into a hold: on [FlowSignal.COUNTER] the level is not what is measured, and the counter keeps
+ * showing charge going in across a flat level; on [FlowSignal.LEVEL] the baseline already needed
+ * [QualificationProtocol.MIN_BASELINE_UPDATES] level changes inside ten minutes, so twelve minutes
+ * without a rise spans several of the device's own reporting intervals. A drop never re-anchors, and
+ * the phase stays bounded by [QualificationProtocol.CANDIDATE_CUT_BUDGET_MILLIS] from its write.
  */
 data class QualificationProgress(
     val shape: RunShape,
@@ -276,22 +286,35 @@ object QualificationRunEngine {
             }
             return QualificationOutcome(progress)
         }
-        return QualificationOutcome(
-            progress.copy(
-                windowAnchoredAt = sample.nowMillis,
-                windowStartPercent = sample.percent,
-                windowStartCounter = sample.chargeCounter,
-                windowSignalChanges = 0,
-                lastSignalValue = signalValue(progress.signal, sample),
-            ),
-        )
+        return QualificationOutcome(anchoredOn(progress, sample))
     }
+
+    private fun anchoredOn(progress: QualificationProgress, sample: QualificationSample): QualificationProgress =
+        progress.copy(
+            windowAnchoredAt = sample.nowMillis,
+            windowStartPercent = sample.percent,
+            windowStartCounter = sample.chargeCounter,
+            windowSignalChanges = 0,
+            lastSignalValue = signalValue(progress.signal, sample),
+        )
 
     private val QualificationProgress.awaitsApproach: Boolean
         get() = candidate && phase == RunPhase.CUT_1
 
     private fun reachedApproach(progress: QualificationProgress, sample: QualificationSample): Boolean =
         sample.percent in 0..100 && sample.percent >= progress.lowCap - OVERSHOOT_ALLOWANCE
+
+    /**
+     * A candidate's first cut, still climbing through the cap's band: a valid level above the one the
+     * window anchored at. From the cap plus [OVERSHOOT_ALLOWANCE] up a rise is the climb rule's to
+     * judge, so it is never re-anchored away.
+     */
+    private fun roseInBand(progress: QualificationProgress, sample: QualificationSample): Boolean =
+        progress.awaitsApproach &&
+            sample.percent in 0..100 &&
+            progress.windowStartPercent in 0..100 &&
+            sample.percent > progress.windowStartPercent &&
+            sample.percent < progress.lowCap + OVERSHOOT_ALLOWANCE
 
     /** Count how often the device actually reports a *different* reading inside the current window. */
     private fun trackSignalChange(
@@ -424,43 +447,51 @@ object QualificationRunEngine {
             return QualificationOutcome(progress.copy(observedHoldPercent = sample.percent), terminal = terminal)
         }
 
-        val elapsed = sample.nowMillis - progress.windowAnchoredAt
+        // A rise inside the band restarts the window, so the hold is judged since the last rise rather
+        // than across the approach. A re-anchored window has no elapsed time, so no hold confirms here.
+        val window = if (roseInBand(progress, sample)) anchoredOn(progress, sample) else progress
+        val elapsed = sample.nowMillis - window.windowAnchoredAt
         if (elapsed >= HOLD_CONFIRM_MILLIS) {
-            val rate = ratePerHour(progress, sample)
-            val held = rate != null && rate <= progress.baselineRatePerHour / CUT_RATE_DROP_FACTOR
+            val rate = ratePerHour(window, sample)
+            val held = rate != null && rate <= window.baselineRatePerHour / CUT_RATE_DROP_FACTOR
             // A candidate's first hold is the run's one measurement of *where* the device stops, so it
             // counts only at a readable level, and that level must be the commanded one. The second
             // cut comes from above after the resume and only has to stop.
-            val judgesLevel = progress.candidate && progress.phase == RunPhase.CUT_1
+            val judgesLevel = window.awaitsApproach
             if (held && judgesLevel && sample.percent in 0..100 &&
-                kotlin.math.abs(sample.percent - progress.lowCap) > OVERSHOOT_ALLOWANCE
+                kotlin.math.abs(sample.percent - window.lowCap) > OVERSHOOT_ALLOWANCE
             ) {
                 return QualificationOutcome(
-                    progress.copy(observedHoldPercent = sample.percent),
+                    window.copy(observedHoldPercent = sample.percent),
                     terminal = RunTerminal.Inconclusive(InconclusiveReason.CAP_MISMATCH),
                 )
             }
             if (held && (!judgesLevel || sample.percent in 0..100)) {
-                val recorded = progress.copy(
-                    observedHoldPercent = progress.observedHoldPercent
+                val recorded = window.copy(
+                    observedHoldPercent = window.observedHoldPercent
                         ?: sample.percent.takeIf { it in 0..100 },
                 )
-                return if (progress.phase == RunPhase.CUT_1) {
-                    enterPhase(recorded, sample, RunPhase.RESUME, progress.releasePolicy)
+                return if (window.phase == RunPhase.CUT_1) {
+                    enterPhase(recorded, sample, RunPhase.RESUME, window.releasePolicy)
                 } else {
                     QualificationOutcome(recorded, terminal = RunTerminal.Passed)
                 }
             }
         }
-        if (elapsed >= PHASE_BUDGET_MILLIS) {
-            val reason = if (progress.phase == RunPhase.CUT_1) {
+        val timedOut = if (window.awaitsApproach) {
+            sample.nowMillis - window.phaseStartedAt >= CANDIDATE_CUT_BUDGET_MILLIS
+        } else {
+            elapsed >= PHASE_BUDGET_MILLIS
+        }
+        if (timedOut) {
+            val reason = if (window.phase == RunPhase.CUT_1) {
                 InconclusiveReason.NO_CUT
             } else {
                 InconclusiveReason.NO_RECUT
             }
-            return QualificationOutcome(progress, terminal = RunTerminal.Inconclusive(reason))
+            return QualificationOutcome(window, terminal = RunTerminal.Inconclusive(reason))
         }
-        return QualificationOutcome(progress)
+        return QualificationOutcome(window)
     }
 
     private fun resume(progress: QualificationProgress, sample: QualificationSample): QualificationOutcome {

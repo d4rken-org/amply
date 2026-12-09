@@ -112,7 +112,7 @@ class QualificationEligibilityTest {
 
     @Test
     fun `a candidate adapter's run is a candidate run`() {
-        val result = eligibility(adapter = candidateAdapter(), percent = 70)
+        val result = eligibility(adapter = candidateAdapter(), percent = 60)
 
         result.shouldBeInstanceOf<RunEligibility.Eligible>()
         result.isCandidate shouldBe true
@@ -121,12 +121,12 @@ class QualificationEligibilityTest {
     /** A candidate's first hold has to be approached from below, so the run must start well under the cap. */
     @Test
     fun `a candidate run starts no higher than its approach margin below the cap`() {
-        eligibility(adapter = candidateAdapter(), percent = 73) shouldBe RunEligibility.Ineligible(
+        eligibility(adapter = candidateAdapter(), percent = 66) shouldBe RunEligibility.Ineligible(
             IneligibleReason.ABOVE_APPROACH_START,
-            maxStartPercent = 80 - QualificationProtocol.CANDIDATE_APPROACH_MARGIN,
+            maxStartPercent = 65,
         )
 
-        val atMargin = eligibility(adapter = candidateAdapter(), percent = 72)
+        val atMargin = eligibility(adapter = candidateAdapter(), percent = 65)
         atMargin.shouldBeInstanceOf<RunEligibility.Eligible>()
         atMargin.plan shouldBe RunPlan(RunShape.FIXED_CAP, 80, ChargePolicy.Unrestricted)
     }
