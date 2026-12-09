@@ -1132,13 +1132,9 @@ class ChargeSessionService : Service() {
         // choice is new owed work, so it gets a fresh work id — and USER_REQUEST, so that a boot recovery
         // resuming it writes it through the enforcement gate exactly like this call does, rather than
         // through the ungated restore path (the build can be a candidate or refuted by then).
-        // The slot's previous holder is kept so a write refused before touching anything can hand
-        // the slot back instead of superseding an owed restore with a write that never happened.
-        val previousRecovery = fullChargeStore.currentRecovery()
-        val workId = UUID.randomUUID().toString()
         fullChargeStore.setPendingRecoveryTarget(
             policy = policy,
-            workId = workId,
+            workId = UUID.randomUUID().toString(),
             provenance = currentWorkProvenance(),
             origin = RecoveryOrigin.USER_REQUEST,
         )
@@ -1163,28 +1159,15 @@ class ChargeSessionService : Service() {
             // Force a real settings mutation so a same-value write (e.g. ∞100% while a session already lifted
             // the limit) still re-triggers the charging HAL — see PixelChargingAdapter.reapply().
             val result = repository.reapplyPersistent(policy)
-            when (val step = persistentRecoveryAfterWrite(previousRecovery, result)) {
-                PersistentRecoveryStep.Clear -> {
-                    fullChargeStore.clearPendingRecoveryTarget()
-                    // An explicit persistent choice is the desired end state; clear any non-successful
-                    // interruption warning it supersedes and drop the recovery notification.
-                    SessionNotifications.cancelRecovery(this)
-                    interruptionAssessor.onExplicitPolicyWrite()
-                }
-
-                PersistentRecoveryStep.Keep -> {
-                    log(TAG, Logging.Priority.ERROR) { "Persistent policy write failed: ${result.message}" }
-                    SessionNotifications.showRecovery(this)
-                }
-
-                is PersistentRecoveryStep.Restore -> {
-                    log(TAG, Logging.Priority.ERROR) {
-                        "Persistent policy refused before writing: ${result.message}; " +
-                            "handing the recovery slot back to ${step.previous?.workId}"
-                    }
-                    fullChargeStore.replaceRecoveryIfOwnedBy(workId, step.previous)
-                    SessionNotifications.showRecovery(this, R.string.recovery_notification_body_unavailable)
-                }
+            if (result.success) {
+                fullChargeStore.clearPendingRecoveryTarget()
+                // An explicit persistent choice is the desired end state; clear any non-successful
+                // interruption warning it supersedes and drop the recovery notification.
+                SessionNotifications.cancelRecovery(this)
+                interruptionAssessor.onExplicitPolicyWrite()
+            } else {
+                log(TAG, Logging.Priority.ERROR) { "Persistent policy write failed: ${result.message}" }
+                SessionNotifications.showRecovery(this)
             }
         } finally {
             // Always release suppression, even on cancellation, so native changes aren't ignored forever.
