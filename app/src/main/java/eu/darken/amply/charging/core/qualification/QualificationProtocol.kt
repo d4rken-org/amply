@@ -335,7 +335,9 @@ object QualificationProtocol {
      *
      * Sized for the up to ~13 uncapped minutes before the first cut (the control plus its write
      * settles): the cut has to be written below the cap's band, so from 65 under an 80 cap a charger
-     * above roughly 53 %/h ends the run [InconclusiveReason.APPROACH_OVERSHOT] instead.
+     * faster than about 48 %/h (an approximate figure derived from the observed-climb rule: 65 to 77 %,
+     * the highest first settled level that still anchors) ends the run
+     * [InconclusiveReason.APPROACH_OVERSHOT] instead.
      */
     const val CANDIDATE_APPROACH_MARGIN = 15
 
