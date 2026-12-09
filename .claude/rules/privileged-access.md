@@ -337,10 +337,12 @@ Rules that must not be relaxed:
   answers `ABOVE_APPROACH_START`) and charges up to that level with the cap off. A control phase that ends at or
   above cap − `OVERSHOOT_ALLOWANCE` (77 for an 80 cap), or at an unreadable level, is `APPROACH_OVERSHOT`, checked
   before the control's rate: a mode that stops wherever it is switched on would otherwise "hold" in the band. CUT_1
-  therefore writes the cap below the band and anchors only at a readable level of at least cap − allowance, and
-  only before `APPROACH_BUDGET_MILLIS` runs out (`NO_APPROACH`); its hold counts only at a readable level inside the
-  band **77–82** (cap − allowance ≤ hold < cap + allowance, `CAP_MISMATCH` outside) and only if its whole hold
-  window ends within `CANDIDATE_CUT_BUDGET_MILLIS`. The band's upper bound is the passive engine's refutation
+  therefore writes the cap below the band and anchors only at a readable level of at least cap − allowance, only
+  after a settled reading below the band was seen (a first settled reading already at or above it is
+  `APPROACH_OVERSHOT`: the climb was never observed), and only before `APPROACH_BUDGET_MILLIS` runs out
+  (`NO_APPROACH`); its hold counts only at a readable level inside the band **77–82** (cap − allowance ≤ hold <
+  cap + allowance, `CAP_MISMATCH` outside) and only if its whole hold window ends within
+  `CANDIDATE_CUT_BUDGET_MILLIS`, judged on a sample at or before that deadline (a later one ends `NO_CUT`). The band's upper bound is the passive engine's refutation
   threshold, so a pass can never license a level observation would refute. CUT_2 follows the resume from above and
   only has to stop. All of these are inconclusive, never refuted.
 - **A phase window is never re-anchored mid-phase, with one bounded exception.** Re-anchoring on activity
