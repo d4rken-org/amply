@@ -104,9 +104,10 @@ data class QualificationUiState(
     /**
      * The selected adapter's value mapping is a guess (`ChargingAdapter.mappingVerified` false), so
      * the intro describes the candidate run. Known before eligibility is, which only says so once
-     * the run could start.
+     * the run could start. Null until adapter selection has run: neither intro may be shown, and the
+     * check may not be continued into, before it is known which one applies.
      */
-    val candidate: Boolean = false,
+    val candidate: Boolean? = null,
     /** A candidate adapter's `candidateBaselineHint`; null on every other adapter. */
     @get:StringRes val candidateBaselineHint: Int? = null,
     /** Privileged-manager status, for the access action when the pre-check blocks on access. */
@@ -139,7 +140,8 @@ class QualificationViewModel @Inject constructor(
     private val step = MutableStateFlow(QualificationStep.INTRO)
     private val eligibility = MutableStateFlow<RunEligibility?>(null)
     private val delivery = MutableStateFlow(Delivery())
-    private val candidateInfo = MutableStateFlow(CandidateInfo())
+    /** Resolved by [refreshEligibility]; null until the first resolution lands. */
+    private val candidateInfo = MutableStateFlow<CandidateInfo?>(null)
 
     private data class Delivery(val reportText: String = "", val issueUrl: String = "")
 
@@ -148,6 +150,15 @@ class QualificationViewModel @Inject constructor(
     private val shizukuStatus: Flow<BackendStatus?> = repository.state
         .map { it.access?.shizuku }
         .distinctUntilChanged()
+
+    /**
+     * Candidacy as soon as anything knows it: the eligibility resolution, which also carries the
+     * baseline hint, or before that the repository's resolved adapter. Null while neither has.
+     */
+    private val resolvedCandidacy: Flow<CandidateInfo?> = combine(
+        candidateInfo,
+        repository.state.map { if (it.adapterResolved) it.candidateMapping else null }.distinctUntilChanged(),
+    ) { resolved, seeded -> resolved ?: seeded?.let { CandidateInfo(candidate = it) } }
 
     /** Everything the UI state is made of except the live battery figures. */
     private data class Snapshot(
@@ -199,7 +210,7 @@ class QualificationViewModel @Inject constructor(
     ).onEach { figures -> figures.eligibility?.let { eligibility.value = it } }
 
     val state: StateFlow<QualificationUiState> =
-        combine(snapshots, live, candidateInfo, shizukuStatus) { snapshot, live, candidacy, shizuku ->
+        combine(snapshots, live, resolvedCandidacy, shizukuStatus) { snapshot, live, candidacy, shizuku ->
             QualificationUiState(
                 step = snapshot.step,
                 eligibility = snapshot.eligibility,
@@ -210,8 +221,8 @@ class QualificationViewModel @Inject constructor(
                 issueUrl = snapshot.delivery.issueUrl,
                 // Only on the step that renders it: a stale block must never outlive the pre-check.
                 precheck = live.precheck.takeIf { snapshot.step == QualificationStep.PRECHECK },
-                candidate = candidacy.candidate,
-                candidateBaselineHint = candidacy.baselineHint,
+                candidate = candidacy?.candidate,
+                candidateBaselineHint = candidacy?.baselineHint,
                 shizuku = shizuku,
             )
         }

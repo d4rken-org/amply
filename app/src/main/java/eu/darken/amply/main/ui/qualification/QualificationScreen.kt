@@ -148,7 +148,7 @@ private fun QualificationBottomBar(
             }
             Spacer(Modifier.weight(1f))
             when (state.step) {
-                QualificationStep.INTRO -> Button(onClick = onNext) {
+                QualificationStep.INTRO -> Button(onClick = onNext, enabled = state.candidate != null) {
                     Text(stringResource(R.string.qualification_continue))
                 }
 
@@ -194,16 +194,27 @@ private fun BodyText(text: String) {
 /**
  * A candidate gets its own intro: the run there asks what the setting does at all, not whether a
  * known limit is enforced, and its first step is turning protection off rather than setting a limit.
+ * Until it is known which one applies ([candidate] null) only the title and a neutral line show.
  */
-private fun LazyListScope.introStep(candidate: Boolean) {
-    if (candidate) {
-        item { SectionTitle(stringResource(R.string.qualification_intro_candidate_title)) }
-        item { BodyText(stringResource(R.string.qualification_intro_candidate_body)) }
-        item { BodyText(stringResource(R.string.qualification_intro_candidate_what_happens)) }
-    } else {
-        item { SectionTitle(stringResource(R.string.qualification_intro_title)) }
-        item { BodyText(stringResource(R.string.qualification_intro_body)) }
-        item { BodyText(stringResource(R.string.qualification_intro_what_happens)) }
+private fun LazyListScope.introStep(candidate: Boolean?) {
+    when (candidate) {
+        null -> {
+            item { SectionTitle(stringResource(R.string.qualification_intro_title)) }
+            item { BodyText(stringResource(R.string.qualification_intro_resolving)) }
+            return
+        }
+
+        true -> {
+            item { SectionTitle(stringResource(R.string.qualification_intro_candidate_title)) }
+            item { BodyText(stringResource(R.string.qualification_intro_candidate_body)) }
+            item { BodyText(stringResource(R.string.qualification_intro_candidate_what_happens)) }
+        }
+
+        false -> {
+            item { SectionTitle(stringResource(R.string.qualification_intro_title)) }
+            item { BodyText(stringResource(R.string.qualification_intro_body)) }
+            item { BodyText(stringResource(R.string.qualification_intro_what_happens)) }
+        }
     }
     item { BodyText(stringResource(R.string.qualification_intro_restore)) }
 }
@@ -539,6 +550,13 @@ internal fun RunTerminal?.bodyRes(): Int = when (this) {
 @AmplyPreview
 @Composable
 private fun QualificationScreenIntroPreview() = PreviewWrapper {
+    PreviewScreen(QualificationUiState(step = QualificationStep.INTRO, candidate = false))
+}
+
+// The first frame, before adapter selection has said which intro applies: no copy to commit to yet.
+@AmplyPreview
+@Composable
+private fun QualificationScreenIntroResolvingPreview() = PreviewWrapper {
     PreviewScreen(QualificationUiState(step = QualificationStep.INTRO))
 }
 

@@ -325,6 +325,7 @@
     <string name="qualification_intro_candidate_body">Amply doesn\'t know yet what this build\'s battery protection setting does. The same setting can mean different things on different builds, and the only way to find out is to change it while the phone charges and watch what the battery does.</string>
     <string name="qualification_intro_candidate_what_happens" formatted="false">Amply first turns battery protection off for a while to measure how fast your phone charges. Then it turns the 80% limit on while the battery is still below 80% and waits for charging to stop there, turns protection off and waits for charging to start again, and turns the limit on once more. Leave the charger connected throughout. Most of the time goes into charging up to 80%, so it takes as long as your charger needs.</string>
     <string name="qualification_intro_restore">Your own charge setting is put back at the end, and also if you stop the check, unplug, or the phone restarts partway through.</string>
+    <string name="qualification_intro_resolving">Checking this phone\'s charge setting…</string>
 
     <string name="qualification_precheck_title">Before starting</string>
     <string name="qualification_precheck_checking">Checking…</string>

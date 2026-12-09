@@ -1,6 +1,8 @@
 package eu.darken.amply.main.ui.qualification
 
 import android.app.Application
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -94,11 +96,22 @@ class QualificationScreenCandidateTest {
 
     @Test
     fun `a verified-mapping intro keeps its copy`() {
-        render(QualificationUiState(step = QualificationStep.INTRO))
+        render(QualificationUiState(step = QualificationStep.INTRO, candidate = false))
 
         shown(string(R.string.qualification_intro_title))
         shown(string(R.string.qualification_intro_what_happens))
         compose.onNodeWithText(string(R.string.qualification_intro_candidate_what_happens)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.qualification_continue)).assertIsEnabled()
+    }
+
+    @Test
+    fun `an unresolved intro commits to neither copy and cannot continue`() {
+        render(QualificationUiState(step = QualificationStep.INTRO))
+
+        shown(string(R.string.qualification_intro_resolving))
+        compose.onNodeWithText(string(R.string.qualification_intro_what_happens)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.qualification_intro_candidate_what_happens)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.qualification_continue)).assertIsNotEnabled()
     }
 
     @Test
