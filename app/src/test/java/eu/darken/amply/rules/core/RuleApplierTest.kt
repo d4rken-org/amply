@@ -128,6 +128,36 @@ class RuleApplierTest {
         gateway.writes shouldContainExactly listOf(adaptive, adaptive)
     }
 
+    /**
+     * Handing the recorded baseline back is an owed restore and reaches the adapter even where new
+     * control is no longer offered; taking the policy, or retrying that, stays on the gated write.
+     */
+    @Test
+    fun `only handing the baseline back goes through the owed-restore write`() = fixture {
+        applier.addRule(btRule())
+        connect()
+        gateway.configured = ChargeObservation.Verified(limit90, BackendKind.SHIZUKU)
+        gateway.writeSucceeds = false
+        applier.evaluate(plugged = false, plugKind = null, sessionActive = false)
+        gateway.writeSucceeds = true
+        applier.evaluate(plugged = false, plugKind = null, sessionActive = false)
+        store.runtimeNow().phase shouldBe RulePhase.ACTIVE
+        gateway.restores.shouldBeEmpty()
+
+        // The car disconnects: the rule stops matching and owes 90 back. The first attempt fails and
+        // the retry reconciles the pending restore.
+        applier.onBluetoothConnectionChanged(carAddress, connected = false)
+        gateway.writeSucceeds = false
+        applier.evaluate(plugged = false, plugKind = null, sessionActive = false)
+        store.runtimeNow().phase shouldBe RulePhase.RESTORE_PENDING
+        gateway.writeSucceeds = true
+        applier.evaluate(plugged = false, plugKind = null, sessionActive = false)
+
+        store.runtimeNow().phase shouldBe RulePhase.IDLE
+        gateway.restores shouldContainExactly listOf(limit90, limit90)
+        gateway.writes shouldContainExactly listOf(adaptive, adaptive, limit90, limit90)
+    }
+
     @Test
     fun `a successful write stamps the journal's own timestamp, not a fresh clock read`() = fixture {
         // The engine compares these two to spot another component writing past the rules layer, so

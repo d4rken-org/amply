@@ -82,6 +82,14 @@ internal class FakeChargeGateway(
         return writeSucceeds
     }
 
+    /** Owed baseline restores, in order. Each is also a write in [writes], as it is on the device. */
+    val restores = mutableListOf<ChargePolicy>()
+
+    override suspend fun restoreBaseline(policy: ChargePolicy): Boolean {
+        restores += policy
+        return applyTemporary(policy)
+    }
+
     override fun chargerTypeSupported(): Boolean = chargerTypeSupport
 
     override fun defaultProtectivePolicy(): ChargePolicy = defaultProtective
