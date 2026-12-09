@@ -37,6 +37,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -305,19 +307,38 @@ class ChargingRepository @Inject constructor(
      *
      * `forceNotify` routes through `ChargingAdapter.reapply`: the second cut writes a value that may
      * already be configured, and a same-value write does not re-trigger every OEM's observer.
+     *
+     * [expectedPrevious] is what the setting must still read before the write: the run's baseline for
+     * its first write, the previously commanded policy after that. The runner's tick read it, but the
+     * write lands later — behind this mutex and a backend resolution — and a native change in between
+     * would otherwise be overwritten and then restored over at close-out. Null takes the live record's
+     * `commanded`, falling back to its baseline, which is only right before the runner has merged the
+     * next phase in; the runner always passes it.
      */
-    internal suspend fun applyForQualification(policy: ChargePolicy, runToken: String): ApplyResult =
-        operationMutex.withLock {
-            val live = runStore.currentRun()
-            if (live == null || live.runToken.isBlank() || live.runToken != runToken) {
-                log(TAG, Logging.Priority.WARN) { "applyForQualification refused: no live run for this token" }
-                val observation = ChargeObservation.Unsupported(
-                    R.string.charging_reason_qualification_not_running.toCaString(),
-                )
-                return@withLock ApplyResult(false, observation, "No qualification run in progress")
-            }
-            applyLocked(policy, persistent = false, forceNotify = true, gate = WriteGate.QUALIFICATION_RUN)
+    internal suspend fun applyForQualification(
+        policy: ChargePolicy,
+        runToken: String,
+        expectedPrevious: ChargePolicy? = null,
+    ): ApplyResult = operationMutex.withLock {
+        val live = runStore.currentRun()
+        if (live == null || live.runToken.isBlank() || live.runToken != runToken) {
+            log(TAG, Logging.Priority.WARN) { "applyForQualification refused: no live run for this token" }
+            val observation = ChargeObservation.Unsupported(
+                R.string.charging_reason_qualification_not_running.toCaString(),
+            )
+            return@withLock ApplyResult(false, observation, "No qualification run in progress")
         }
+        val expected = expectedPrevious
+            ?: live.commanded?.let { ChargePolicy.fromStableId(it) }
+            ?: live.baseline
+        applyLocked(
+            policy,
+            persistent = false,
+            forceNotify = true,
+            gate = WriteGate.QUALIFICATION_RUN,
+            expectedPrevious = expected,
+        )
+    }
 
     suspend fun requestShizukuPermission(): Boolean {
         val result = runCatching { shizukuController.requestPermission() }.getOrDefault(false)
@@ -430,6 +451,8 @@ class ChargingRepository @Inject constructor(
         persistent: Boolean,
         forceNotify: Boolean = false,
         gate: WriteGate = WriteGate.EVIDENCE,
+        /** When set, the write happens only while the configured state still matches it. */
+        expectedPrevious: ChargePolicy? = null,
     ): ApplyResult {
         log(TAG, Logging.Priority.INFO) {
             "apply(policy=${policy.stableId}, persistent=$persistent, forceNotify=$forceNotify, " +
@@ -485,6 +508,27 @@ class ChargingRepository @Inject constructor(
                 capAwaitsHardwareConfirmation = false,
             )
             return ApplyResult(false, observation, "Setup required")
+        }
+        if (expectedPrevious != null && adapter.verification == VerificationStrategy.SYNC_READBACK) {
+            // A fresh read, the last thing before the first mutation. An unreadable state proceeds:
+            // a read error — a timed-out Shizuku bind included — is no evidence that anything changed.
+            val current = try {
+                readSyncWithFallback(adapter)
+            } catch (e: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+                null
+            }
+            val drifted = when (current) {
+                is ChargeObservation.Verified -> current.policy != expectedPrevious
+                is ChargeObservation.Unknown -> current.unrecognizedValue
+                else -> false
+            }
+            if (drifted && current != null) {
+                log(TAG, Logging.Priority.WARN) {
+                    "Not writing ${policy.stableId}: expected ${expectedPrevious.stableId}, read $current"
+                }
+                return ApplyResult(false, current, "Configuration changed natively", configurationDrift = true)
+            }
         }
 
         // Plug-latched adapters: capture plug state BEFORE the write — it decides whether this write

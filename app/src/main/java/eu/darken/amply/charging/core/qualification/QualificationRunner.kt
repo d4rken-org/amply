@@ -30,7 +30,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -490,7 +493,7 @@ class QualificationRunner @Inject constructor(
             plugged = readout.onCharger,
             percent = readout.levelPercent ?: -1,
             chargeCounter = readout.chargeCounterMicroampHours,
-            configured = repository.syncReadback(),
+            configured = configuredReadback(),
             sessionActive = tick.sessionActive,
             writeFailed = record.writeFailed,
             cancelled = record.cancelled,
@@ -513,15 +516,47 @@ class QualificationRunner @Inject constructor(
         } ?: return
         outcome.command?.let { command ->
             when (command) {
-                is RunCommand.Apply -> executeApply(advanced, command.policy)
+                // What the setting must still read before this write: the baseline before the first
+                // one, the previous phase's command after it. Taken from the record this tick started
+                // from, because the merge above already moved `commanded` on to the new phase.
+                is RunCommand.Apply -> executeApply(
+                    record = advanced,
+                    policy = command.policy,
+                    expectedPrevious = record.commanded?.let { ChargePolicy.fromStableId(it) } ?: record.baseline,
+                )
             }
         }
         if (outcome.command != null) SurfaceUpdater.updateNow(context)
     }
 
-    private suspend fun executeApply(record: QualificationRunRecord, policy: ChargePolicy) {
+    /**
+     * The tick's configured-state readback. A Shizuku fallback whose bind times out surfaces as a
+     * [TimeoutCancellationException]; that is a failed read, not this worker being cancelled, and
+     * letting it escape would stop the tick consumer — no deadline, unplug or cancel would be acted on
+     * again while protection may be off. Real cancellation still propagates via [ensureActive].
+     */
+    private suspend fun configuredReadback(): ChargeObservation? = try {
+        repository.syncReadback()
+    } catch (e: TimeoutCancellationException) {
+        currentCoroutineContext().ensureActive()
+        log(TAG, Logging.Priority.WARN) { "Configured-state readback timed out; treating it as unreadable" }
+        null
+    }
+
+    private suspend fun executeApply(
+        record: QualificationRunRecord,
+        policy: ChargePolicy,
+        expectedPrevious: ChargePolicy,
+    ) {
         log(TAG, Logging.Priority.INFO) { "Run ${record.runId} applying ${policy.stableId}" }
-        val result = repository.applyForQualification(policy, record.runToken)
+        val result = repository.applyForQualification(policy, record.runToken, expectedPrevious)
+        if (result.configurationDrift) {
+            // The setting moved natively between this tick's evaluation and the write, which therefore
+            // never happened: the user's newer choice stands, exactly as for drift seen on a tick.
+            log(TAG, Logging.Priority.WARN) { "Run ${record.runId} found the setting changed natively before writing" }
+            finish(RunTerminal.Aborted(AbortReason.CONFIGURATION_DRIFT))
+            return
+        }
         if (!result.success) {
             log(TAG, Logging.Priority.WARN) { "Run ${record.runId} write failed: ${result.message}" }
             runStore.markWriteFailed()
