@@ -24,13 +24,6 @@ interface RuleChargeGateway {
      */
     suspend fun applyTemporary(policy: ChargePolicy): Boolean
 
-    /**
-     * Hand back the baseline a rule recorded when it took the policy. Temporary like every rule
-     * write, but an owed restore: it reaches the adapter the activation wrote through even where new
-     * control through it is no longer offered.
-     */
-    suspend fun restoreBaseline(policy: ChargePolicy): Boolean
-
     /** False on plug-latched adapters, where a charger-type condition could never take effect. */
     fun chargerTypeSupported(): Boolean
 
@@ -38,8 +31,8 @@ interface RuleChargeGateway {
     fun defaultProtectivePolicy(): ChargePolicy
 
     /**
-     * Stable ids the selected adapter can actually apply. Empty when no adapter is selected, which
-     * the engine reads permissively — "not resolved" must not disable every rule.
+     * Stable ids the selected adapter lets a rule apply. Empty means none: the engine reads it
+     * strictly, so no rule activates.
      */
     fun supportedPolicyIds(): Set<String>
 }
@@ -66,26 +59,16 @@ class ChargingRuleGateway @Inject constructor(
     override suspend fun applyTemporary(policy: ChargePolicy): Boolean =
         repository.applyTemporary(policy).success
 
-    override suspend fun restoreBaseline(policy: ChargePolicy): Boolean =
-        repository.restoreRuleBaseline(policy).success
-
     override fun chargerTypeSupported(): Boolean = adapterFacts.chargerTypeSupported
 
     override fun defaultProtectivePolicy(): ChargePolicy = adapterFacts.defaultProtective
 
     /**
-     * A candidate's raw policies are a guess that only a guided-run pass licenses, so they are read
-     * live: the licensed set once control is enabled, nothing before — the lab adapters' answer, under
-     * which no rule activates. An activation there would sit pending on a refused write and, owning
-     * the policy, block the very run that could enable the device. Unresolved state counts as not
-     * enabled.
+     * None on a candidate adapter, passed or not: its value mapping is a guess, and a rule would
+     * otherwise own the policy on it — the lab adapters' answer, under which no rule activates.
      */
-    override fun supportedPolicyIds(): Set<String> {
-        val state = repository.state.value
-        if (!adapterFacts.candidate && !state.candidateMapping) return adapterFacts.supportedPolicyIds
-        if (!state.adapterResolved || !state.candidateMapping || !state.controlEnabled) return emptySet()
-        return state.supportedPolicies.map { it.stableId }.toSet()
-    }
+    override fun supportedPolicyIds(): Set<String> =
+        if (adapterFacts.candidate) emptySet() else adapterFacts.supportedPolicyIds
 
     private data class AdapterFacts(
         val chargerTypeSupported: Boolean,
