@@ -514,6 +514,9 @@
     <string name="dashboard_enforcement_candidate_body">Your build accepts a charge limit, but whether the charging hardware actually honours it differs from build to build, and Amply can\'t tell from the outside: a battery resting below the limit looks the same as one paused by heat or a weak charger. You can switch the controls on anyway. Amply won\'t claim the limit is working, and it turns the controls off again if it ever sees the battery charge past the limit.</string>
     <string name="dashboard_enforcement_candidate_action">Enable anyway</string>
     <string name="dashboard_enforcement_prove_action">Check whether it works</string>
+    <!-- Candidate adapters: Amply's value mapping for the build is a guess, and only the guided check can switch control on. -->
+    <string name="dashboard_enforcement_candidate_mapping_title">Amply doesn\'t know this build yet</string>
+    <string name="dashboard_enforcement_candidate_mapping_body" formatted="false">Amply doesn\'t know yet what this build\'s battery protection setting does, so its charging controls stay off. The check finds out by changing the setting while you charge and watching what the battery does. If the limit works, Amply switches its charging controls on for this build, with an 80% limit.</string>
     <string name="dashboard_enforcement_unverified_title">Charge limit not confirmed</string>
     <string name="dashboard_enforcement_unverified_body">The controls are available, but nothing Amply can see proves the limit works on this build. It keeps watching for the opposite: if the battery is observed charging past the limit, Amply switches its charging controls back off.</string>
     <string name="dashboard_enforcement_unverified_note">Set, but not confirmed to work on this build</string>
@@ -526,6 +529,7 @@
          "unsupported device" line would contradict the card right below it. -->
     <string name="dashboard_enforcement_candidate_hero_title">Charging control is not switched on</string>
     <string name="dashboard_enforcement_candidate_hero_body">Amply can control charging on this build, it just can\'t confirm the limit holds. The card below switches it on anyway.</string>
+    <string name="dashboard_enforcement_candidate_mapping_hero_body">Amply doesn\'t know yet what this build\'s battery protection setting does. The check in the card below finds out.</string>
     <string name="dashboard_enforcement_refuted_hero_title">Charge limiting doesn\'t work here</string>
     <string name="dashboard_settling_fallback_target">the new policy</string>
     <string name="dashboard_session_once_title" formatted="false">Charging to 100% once</string>
