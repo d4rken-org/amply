@@ -81,6 +81,7 @@ internal fun ChargeConditionsContent() = PreviewWrapper {
                     canMoveDown = false,
                 ),
             ),
+            canAddOrEnable = true,
         ),
         onBack = {},
         onAdd = {},

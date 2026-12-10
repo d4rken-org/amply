@@ -891,6 +891,7 @@
     <string name="rules_condition_separator">", "</string>
     <string name="rules_condition_unsupported">This device can\'t act on charger conditions.</string>
     <string name="rules_policy_unavailable">This charge mode isn\'t available on this device.</string>
+    <string name="rules_unavailable_body">Charge conditions don\'t run on this build, so Amply won\'t change the charge setting on its own.</string>
     <string name="rules_failure_warning">The last change couldn\'t be applied. Amply keeps retrying.</string>
     <string name="rules_bluetooth_permission_warning">Bluetooth access is off, so device conditions can\'t be detected.</string>
     <string name="rules_notification_footnote">While a condition is on, Amply keeps a quiet notification so it can watch for it.</string>

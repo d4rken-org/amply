@@ -32,21 +32,34 @@ class ChargeRulesUiStateTest {
                 rule("cap", ChargePolicy.FixedLimit(80).stableId),
                 rule("full", ChargePolicy.Unrestricted.stableId),
             ),
-            device = RuleDeviceFacts(candidateMapping = true, supportedPolicies = supported),
+            device = RuleDeviceFacts(adapterResolved = true, candidateMapping = true, supportedPolicies = supported),
         )
 
         state.rulesUnavailable shouldBe true
+        state.canAddOrEnable shouldBe false
         state.rows.map { it.unsupportedPolicy } shouldBe listOf(false, false)
+    }
+
+    @Test
+    fun `an unresolved adapter neither claims rules unavailable nor offers adding or enabling`() {
+        val state = build(
+            rules = listOf(rule("cap", ChargePolicy.FixedLimit(80).stableId)),
+            device = RuleDeviceFacts(adapterResolved = false, candidateMapping = false),
+        )
+
+        state.rulesUnavailable shouldBe false
+        state.canAddOrEnable shouldBe false
     }
 
     @Test
     fun `a verified mapping keeps rules available`() {
         val state = build(
             rules = listOf(rule("cap", ChargePolicy.FixedLimit(80).stableId)),
-            device = RuleDeviceFacts(candidateMapping = false, supportedPolicies = supported),
+            device = RuleDeviceFacts(adapterResolved = true, candidateMapping = false, supportedPolicies = supported),
         )
 
         state.rulesUnavailable shouldBe false
+        state.canAddOrEnable shouldBe true
         state.rows.single().unsupportedPolicy shouldBe false
     }
 
@@ -54,7 +67,7 @@ class ChargeRulesUiStateTest {
     fun `a policy the adapter does not offer is flagged`() {
         val state = build(
             rules = listOf(rule("adaptive", ChargePolicy.Adaptive.stableId)),
-            device = RuleDeviceFacts(candidateMapping = false, supportedPolicies = supported),
+            device = RuleDeviceFacts(adapterResolved = true, candidateMapping = false, supportedPolicies = supported),
         )
 
         state.rows.single().unsupportedPolicy shouldBe true
@@ -64,7 +77,7 @@ class ChargeRulesUiStateTest {
     fun `a policy this build cannot decode is flagged`() {
         val state = build(
             rules = listOf(rule("unknown", "not-a-policy")),
-            device = RuleDeviceFacts(candidateMapping = false, supportedPolicies = supported),
+            device = RuleDeviceFacts(adapterResolved = true, candidateMapping = false, supportedPolicies = supported),
         )
 
         state.rows.single().policy shouldBe null
@@ -75,7 +88,7 @@ class ChargeRulesUiStateTest {
     fun `an empty policy list flags nothing because the adapter has not answered yet`() {
         val state = build(
             rules = listOf(rule("adaptive", ChargePolicy.Adaptive.stableId)),
-            device = RuleDeviceFacts(candidateMapping = false, supportedPolicies = emptyList()),
+            device = RuleDeviceFacts(adapterResolved = true, candidateMapping = false, supportedPolicies = emptyList()),
         )
 
         state.rows.single().unsupportedPolicy shouldBe false
