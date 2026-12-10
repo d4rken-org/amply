@@ -99,12 +99,6 @@ data class EditorDeviceRow(
  */
 data class RuleEditorState(
     val ruleId: String? = null,
-    /**
-     * The edited rule's switch, carried through untouched: saving an edit must never turn a rule on
-     * or off behind the user's back. A new rule starts **off** and is switched on only once the
-     * entitlement gate and the notification prompt have both passed.
-     */
-    val enabled: Boolean = false,
     val label: String = "",
     val conditionKind: ConditionKind = ConditionKind.BLUETOOTH,
     val address: String? = null,
@@ -469,7 +463,6 @@ class ChargeRulesViewModel @Inject constructor(
             openEditor(
                 editorDefaults().copy(
                     ruleId = rule.id,
-                    enabled = rule.enabled,
                     label = rule.label,
                     conditionKind = when (condition) {
                         is RuleCondition.BluetoothDevice -> ConditionKind.BLUETOOTH
@@ -557,7 +550,8 @@ class ChargeRulesViewModel @Inject constructor(
      * charging policy before anything has agreed it may; saving it off costs one extra step and can
      * only ever leave the user with a visible, inert rule they can switch on later.
      *
-     * An edit carries the existing switch through untouched — saving must not turn a rule on or off.
+     * An edit must never write the switch: a toggle that lands while the editor is open has to survive
+     * the save (counterpart: [RuleApplier.updateRule]).
      *
      * Accepting the save flips [RuleEditorState.isSaving] **synchronously**, before the coroutine
      * starts. The write goes through the applier's mutex, which a Bluetooth sweep can hold for
@@ -582,7 +576,8 @@ class ChargeRulesViewModel @Inject constructor(
             val id = draft.ruleId ?: UUID.randomUUID().toString()
             val rule = ChargeRule(
                 id = id,
-                enabled = draft.enabled,
+                // A new rule starts off; for an edit, see RuleApplier.updateRule.
+                enabled = false,
                 label = draft.label.trim(),
                 condition = condition,
                 policyId = policy.stableId,
