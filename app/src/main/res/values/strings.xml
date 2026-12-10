@@ -942,6 +942,7 @@
     <string name="dashboard_conditions_empty_action">Set one up</string>
     <string name="dashboard_conditions_waiting">Waiting for a match</string>
     <string name="dashboard_conditions_active">Active</string>
+    <string name="dashboard_conditions_unavailable_body">Charge conditions don\'t run on this build. Amply has only checked one setting here, so it only changes it when you ask.</string>
     <string name="dashboard_hero_condition">Set by condition: %1$s</string>
 
     <string name="settings_rules_title">Charge conditions</string>

@@ -327,6 +327,7 @@ fun DashboardScreen(
                             state = state.conditions,
                             showProBadge = shouldShowUpgradePromo(state.upgrade),
                             onOpen = onOpenConditions,
+                            unavailable = state.charging.candidateMapping,
                         )
                     }
                     // Hidden where the adapter has no reachable arming basis at all — unless it is

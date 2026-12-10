@@ -347,7 +347,8 @@ class ChargeRulesViewModel @Inject constructor(
         runtime: RuleRuntimeState,
         chargerTypeSupported: Boolean,
     ): List<ChargeRuleRow> {
-        val supported = repository.state.value.supportedPolicies
+        val charging = repository.state.value
+        val supported = charging.supportedPolicies
         return mapIndexed { index, rule ->
             val policy = rule.policy
             ChargeRuleRow(
@@ -357,7 +358,10 @@ class ChargeRulesViewModel @Inject constructor(
                 unsupportedCondition = rule.condition is RuleCondition.ChargerType && !chargerTypeSupported,
                 // Only claimable once the adapter has actually offered a policy list; an empty one
                 // means "not resolved yet", not "this device supports nothing".
-                unsupportedPolicy = policy == null || (supported.isNotEmpty() && policy !in supported),
+                // A candidate build offers policies but never runs rules (RuleChargeGateway).
+                unsupportedPolicy = charging.candidateMapping ||
+                    policy == null ||
+                    (supported.isNotEmpty() && policy !in supported),
                 canMoveUp = index > 0,
                 canMoveDown = index < lastIndex,
             )
