@@ -387,6 +387,29 @@ class RuleApplierTest {
     }
 
     @Test
+    fun `saving an edit keeps a switch flipped off after the editor opened`() = fixture {
+        applier.addRule(btRule())
+        // The editor opens on the rule while it is still on...
+        val opened = store.rulesNow().single()
+        // ...then the list's pending switch-off lands...
+        applier.setRuleEnabled("car", false)
+        // ...and the editor saves its snapshot.
+        applier.updateRule(opened.copy(label = "Car", policyId = limit80.stableId))
+
+        store.rulesNow().single() shouldBe opened.copy(enabled = false, label = "Car", policyId = limit80.stableId)
+    }
+
+    @Test
+    fun `saving an edit keeps a switch flipped on after the editor opened`() = fixture {
+        applier.addRule(btRule().copy(enabled = false))
+        val opened = store.rulesNow().single()
+        applier.setRuleEnabled("car", true)
+        applier.updateRule(opened.copy(label = "Car"))
+
+        store.rulesNow().single() shouldBe opened.copy(enabled = true, label = "Car")
+    }
+
+    @Test
     fun `reordering moves a rule one position and clamps at the ends`() = fixture {
         applier.addRule(btRule("a"))
         applier.addRule(btRule("b"))

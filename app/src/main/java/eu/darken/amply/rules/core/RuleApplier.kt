@@ -208,8 +208,12 @@ class RuleApplier @Inject constructor(
         store.updateRules { it + rule }
     }
 
+    /**
+     * Replace a rule's definition. The switch is not part of it: [rule]'s `enabled` is ignored and the
+     * stored one kept, so an editor saving a snapshot taken before a toggle landed cannot undo it.
+     */
     suspend fun updateRule(rule: ChargeRule) = mutex.withLock {
-        store.updateRules { rules -> rules.map { if (it.id == rule.id) rule else it } }
+        store.updateRules { rules -> rules.map { if (it.id == rule.id) rule.copy(enabled = it.enabled) else it } }
     }
 
     suspend fun deleteRule(id: String) = mutex.withLock {
