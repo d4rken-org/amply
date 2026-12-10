@@ -322,13 +322,17 @@ fun DashboardScreen(
                     item(key = "dashboard.policy") { PolicyCard(state, onApply, onNativeSettings) }
                     // Right below the policy it conditionally overrides, and above the reconnect
                     // gesture — the two read as one group of "things that change the policy for you".
-                    item(key = "dashboard.conditions") {
-                        ConditionsCard(
-                            state = state.conditions,
-                            showProBadge = shouldShowUpgradePromo(state.upgrade),
-                            onOpen = onOpenConditions,
-                            unavailable = state.charging.candidateMapping,
-                        )
+                    // Waits for the adapter: candidateMapping reads false until then, which would
+                    // briefly offer the editor on a build where rules never run.
+                    if (state.charging.adapterResolved) {
+                        item(key = "dashboard.conditions") {
+                            ConditionsCard(
+                                state = state.conditions,
+                                showProBadge = shouldShowUpgradePromo(state.upgrade),
+                                onOpen = onOpenConditions,
+                                unavailable = state.charging.candidateMapping,
+                            )
+                        }
                     }
                     // Hidden where the adapter has no reachable arming basis at all — unless it is
                     // still switched on and needs a way to be turned off.
@@ -1123,6 +1127,7 @@ private fun DashboardScreenPreview() = PreviewWrapper {
                 temperatureTenthsC = 298,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 8", 36, "preview"),
                 adapterName = "Pixel Charge Control".toCaString(),
                 adapterId = "pixel",
@@ -1218,6 +1223,7 @@ private fun DashboardScreenLiveChargePreview() = PreviewWrapper {
                 ),
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 8", 36, "preview"),
                 adapterName = "Pixel Charge Control".toCaString(),
                 adapterId = "pixel",
@@ -1290,6 +1296,7 @@ private fun DashboardScreenHwUnconfirmedPreview() = PreviewWrapper {
                 temperatureTenthsC = 305,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 8", 36, "preview"),
                 adapterName = "Pixel Charge Control".toCaString(),
                 adapterId = "pixel",
@@ -1365,6 +1372,7 @@ private fun DashboardScreenConditionalPolicyPreview() = PreviewWrapper {
                 temperatureTenthsC = 316,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Xiaomi", "23078RKD5G", 35, "preview"),
                 adapterName = "Xiaomi charging protection".toCaString(),
                 adapterId = "xiaomi-hyperos2-v1",
@@ -1437,6 +1445,7 @@ private fun DashboardScreenApplyingPreview() = PreviewWrapper {
                 temperatureTenthsC = 312,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 8", 36, "preview"),
                 adapterName = "Pixel Charge Control".toCaString(),
                 adapterId = "pixel",
@@ -1509,6 +1518,7 @@ private fun DashboardScreenAwaitingReplugPreview() = PreviewWrapper {
                 temperatureTenthsC = 276,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 9 Pro XL", 37, "preview"),
                 adapterName = "GrapheneOS charge limit".toCaString(),
                 adapterId = "grapheneos-chargelimit-v1",
@@ -1590,6 +1600,7 @@ private fun DashboardScreenSessionActivePreview() = PreviewWrapper {
                 connectedSeen = true,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 8", 36, "preview"),
                 adapterName = "Pixel Charge Control".toCaString(),
                 adapterId = "pixel",
@@ -1661,6 +1672,7 @@ private fun DashboardScreenSessionRecordedPreview() = PreviewWrapper {
                 connectedSeen = false,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 8", 36, "preview"),
                 adapterName = "Pixel Charge Control".toCaString(),
                 adapterId = "pixel",
@@ -1726,6 +1738,7 @@ private fun DashboardScreenWssOnlyPreview() = PreviewWrapper {
         state = DashboardUiState(
             onboardingComplete = true,
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 8", 36, "preview"),
                 adapterName = "Pixel Charge Control".toCaString(),
                 adapterId = "pixel",
@@ -1784,6 +1797,7 @@ private fun DashboardScreenSamsungPreview() = PreviewWrapper {
         state = DashboardUiState(
             onboardingComplete = true,
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo(
                     "samsung",
                     "SM-X210",
@@ -1859,6 +1873,7 @@ private fun DashboardScreenOnePlusNeedsShizukuPreview() = PreviewWrapper {
         state = DashboardUiState(
             onboardingComplete = true,
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("OnePlus", "CPH2621", 35, "preview", oplusRomVersion = 15),
                 adapterName = "ColorOS charging protection".toCaString(),
                 adapterId = "oplus-coloros15-v1",
@@ -1931,6 +1946,7 @@ private fun DashboardScreenUnsupportedPreview() = PreviewWrapper {
                 temperatureTenthsC = 305,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Samsung", "SM-S911B", 34, "preview", hasChargingOptimization = false),
                 adapterName = "Diagnostics only".toCaString(),
                 // A Samsung on an unverified One UI: the lab adapter matched, so the card offers the guided
@@ -1987,6 +2003,7 @@ private fun DashboardScreenEnforcementCandidatePreview() = PreviewWrapper {
                 temperatureTenthsC = 301,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 6", 36, "preview", hasLineageFeature = true),
                 adapterName = "LineageOS charging control".toCaString(),
                 adapterId = "lineageos-chargingcontrol-v1",
@@ -2049,6 +2066,7 @@ private fun DashboardScreenEnforcementCandidateMappingPreview() = PreviewWrapper
                 temperatureTenthsC = 296,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo(
                     "samsung",
                     "SM-F916B",
@@ -2120,6 +2138,7 @@ private fun DashboardScreenEnforcementRefutedPreview() = PreviewWrapper {
                 temperatureTenthsC = 304,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 6", 36, "preview", hasLineageFeature = true),
                 adapterName = "LineageOS charging control".toCaString(),
                 adapterId = "lineageos-chargingcontrol-v1",
@@ -2183,6 +2202,7 @@ private fun DashboardScreenEnforcementUnverifiedPreview() = PreviewWrapper {
                 temperatureTenthsC = 299,
             ),
             charging = ChargingState(
+                adapterResolved = true,
                 device = DeviceInfo("Google", "Pixel 6", 36, "preview", hasLineageFeature = true),
                 adapterName = "LineageOS charging control".toCaString(),
                 adapterId = "lineageos-chargingcontrol-v1",
