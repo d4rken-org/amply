@@ -63,6 +63,49 @@ data class ChargeRulesUiState(
     val applyFailed: Boolean = false,
     val bluetoothPermissionMissing: Boolean = false,
     val showProBadge: Boolean = false,
+    /**
+     * Rules never run on this build (a candidate mapping, see `RuleChargeGateway`): the screen says
+     * so and offers no way to add a rule or switch one on, but leftovers can still be switched off,
+     * edited and deleted.
+     */
+    val rulesUnavailable: Boolean = false,
+)
+
+/** What the device contributes to the rules list, gathered into one combine input. */
+internal data class RuleDeviceFacts(
+    val chargerTypeSupported: Boolean = true,
+    val candidateMapping: Boolean = false,
+    val supportedPolicies: List<ChargePolicy> = emptyList(),
+)
+
+internal fun chargeRulesUiState(
+    rules: List<ChargeRule>,
+    runtime: RuleRuntimeState,
+    bluetoothPermissionMissing: Boolean,
+    showProBadge: Boolean,
+    device: RuleDeviceFacts,
+): ChargeRulesUiState = ChargeRulesUiState(
+    rows = rules.mapIndexed { index, rule ->
+        val policy = rule.policy
+        ChargeRuleRow(
+            rule = rule,
+            policy = policy,
+            active = runtime.phase != RulePhase.IDLE && runtime.activeRuleId == rule.id,
+            unsupportedCondition = rule.condition is RuleCondition.ChargerType && !device.chargerTypeSupported,
+            // Only claimable once the adapter has actually offered a policy list; an empty one
+            // means "not resolved yet", not "this device supports nothing".
+            unsupportedPolicy = policy == null ||
+                (device.supportedPolicies.isNotEmpty() && policy !in device.supportedPolicies),
+            canMoveUp = index > 0,
+            canMoveDown = index < rules.lastIndex,
+        )
+    },
+    applyFailed = runtime.lastApplyFailed,
+    bluetoothPermissionMissing = bluetoothPermissionMissing && rules.any {
+        it.enabled && it.condition is RuleCondition.BluetoothDevice
+    },
+    showProBadge = showProBadge,
+    rulesUnavailable = device.candidateMapping,
 )
 
 enum class ConditionKind {
@@ -312,11 +355,20 @@ class ChargeRulesViewModel @Inject constructor(
         }
     }
 
+    private val deviceFacts = combine(
+        chargerTypeSupported,
+        repository.state
+            .map { it.candidateMapping to it.supportedPolicies }
+            .distinctUntilChanged(),
+    ) { chargerSupported, (candidateMapping, supportedPolicies) ->
+        RuleDeviceFacts(chargerSupported, candidateMapping, supportedPolicies)
+    }
+
     val state: StateFlow<ChargeRulesUiState> = combine(
         applier.rules,
         applier.runtime,
         bluetoothPermissionMissing,
-        chargerTypeSupported,
+        deviceFacts,
         upgradeRepo.upgradeInfo
             .map { it.isSettled && !it.isPro }
             .catch { e ->
@@ -326,41 +378,9 @@ class ChargeRulesViewModel @Inject constructor(
             }
             .onStart { emit(false) }
             .distinctUntilChanged(),
-    ) { rules, runtime, permissionMissing, chargerSupported, showProBadge ->
-        ChargeRulesUiState(
-            rows = rules.toRows(runtime, chargerSupported),
-            applyFailed = runtime.lastApplyFailed,
-            bluetoothPermissionMissing = permissionMissing && rules.any {
-                it.enabled && it.condition is RuleCondition.BluetoothDevice
-            },
-            showProBadge = showProBadge,
-        )
+    ) { rules, runtime, permissionMissing, device, showProBadge ->
+        chargeRulesUiState(rules, runtime, permissionMissing, showProBadge, device)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ChargeRulesUiState())
-
-    private fun List<ChargeRule>.toRows(
-        runtime: RuleRuntimeState,
-        chargerTypeSupported: Boolean,
-    ): List<ChargeRuleRow> {
-        val charging = repository.state.value
-        val supported = charging.supportedPolicies
-        return mapIndexed { index, rule ->
-            val policy = rule.policy
-            ChargeRuleRow(
-                rule = rule,
-                policy = policy,
-                active = runtime.phase != RulePhase.IDLE && runtime.activeRuleId == rule.id,
-                unsupportedCondition = rule.condition is RuleCondition.ChargerType && !chargerTypeSupported,
-                // Only claimable once the adapter has actually offered a policy list; an empty one
-                // means "not resolved yet", not "this device supports nothing".
-                // A candidate build offers policies but never runs rules (RuleChargeGateway).
-                unsupportedPolicy = charging.candidateMapping ||
-                    policy == null ||
-                    (supported.isNotEmpty() && policy !in supported),
-                canMoveUp = index > 0,
-                canMoveDown = index < lastIndex,
-            )
-        }
-    }
 
     /**
      * Re-read the permission AND the bonded list, and re-check which devices are connected.
@@ -449,6 +469,10 @@ class ChargeRulesViewModel @Inject constructor(
      * only to be told at the end that it needs an upgrade.
      */
     fun requestAddRule() {
+        if (repository.state.value.candidateMapping) {
+            log(TAG) { "Rule creation refused, rules never run on a candidate mapping" }
+            return
+        }
         viewModelScope.launch {
             if (!upgradeRepo.isProForUi()) {
                 log(TAG) { "Rule creation denied, routing to the upgrade screen" }
@@ -631,6 +655,10 @@ class ChargeRulesViewModel @Inject constructor(
 
     /** Switching a rule ON is gated; switching it off never is. */
     fun requestEnableRule(id: String) {
+        if (repository.state.value.candidateMapping) {
+            log(TAG) { "Rule enable refused, rules never run on a candidate mapping" }
+            return
+        }
         viewModelScope.launch {
             if (upgradeRepo.isProForUi()) {
                 proceedWithEnableEvents.tryEmit(id)
