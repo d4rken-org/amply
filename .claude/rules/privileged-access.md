@@ -268,8 +268,8 @@ also matches candidates **whatever the build flag says**, as do the lookups that
 running session's observed URIs, override policy, plug latching and hardware decode in `ChargeSessionService`): a
 session or run started on a beta must still restore after an update to a release build. Charge rules never activate
 on a candidate adapter, passed or not (`RuleChargeGateway.supportedPolicyIds()` is empty there, from the cached
-adapter facts), so no rule ever owes a restore through one; every rule write, restores included, stays on the gated
-`applyTemporary()`.
+adapter facts), so no rule ever owes a restore through one, and the dashboard's conditions card says so instead
+of opening the rule editor; every rule write, restores included, stays on the gated `applyTemporary()`.
 `syncReadback()` itself and every other read stay flag-respecting. A guided run's own writes use
 `selectForQualificationRun()` — ungated tier, but flag-respecting, since they are new control — and everything
 that can arm or start something new stays on the flag-respecting selection. Before each run write
