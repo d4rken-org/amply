@@ -85,11 +85,13 @@ fun ChargeRulesScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onAdd,
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.rules_add_action)) },
-            )
+            if (!state.rulesUnavailable) {
+                ExtendedFloatingActionButton(
+                    onClick = onAdd,
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text(stringResource(R.string.rules_add_action)) },
+                )
+            }
         },
     ) { padding ->
         LazyColumn(
@@ -99,6 +101,15 @@ fun ChargeRulesScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (state.rulesUnavailable) {
+                item(key = "rules.unavailable") {
+                    NoticeCard(
+                        text = stringResource(R.string.dashboard_conditions_unavailable_body),
+                        tone = AmplyCardTone.SurfaceContainer,
+                        error = false,
+                    )
+                }
+            }
             if (state.applyFailed) {
                 item(key = "rules.failure") {
                     NoticeCard(
@@ -123,19 +134,22 @@ fun ChargeRulesScreen(
                 }
             }
             if (state.rows.isEmpty()) {
-                item(key = "rules.empty") {
-                    AmplyCard(verticalArrangement = Arrangement.spacedBy(AmplyCardDefaults.ItemSpacing)) {
-                        Text(
-                            stringResource(R.string.rules_empty_title),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            stringResource(R.string.rules_empty_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.rules_add_action))
+                // The empty card is an invitation to add one; the notice above already says why not.
+                if (!state.rulesUnavailable) {
+                    item(key = "rules.empty") {
+                        AmplyCard(verticalArrangement = Arrangement.spacedBy(AmplyCardDefaults.ItemSpacing)) {
+                            Text(
+                                stringResource(R.string.rules_empty_title),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                stringResource(R.string.rules_empty_body),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Button(onClick = onAdd, modifier = Modifier.fillMaxWidth()) {
+                                Text(stringResource(R.string.rules_add_action))
+                            }
                         }
                     }
                 }
@@ -156,6 +170,8 @@ fun ChargeRulesScreen(
                             onDelete = { onDelete(row.rule.id) },
                             onEnabledChange = { onEnabledChange(row.rule.id, it) },
                             onMove = { up -> onMove(row.rule.id, up) },
+                            // Switching off stays possible, so a leftover rule can always be stopped.
+                            canSwitch = row.rule.enabled || !state.rulesUnavailable,
                         )
                     }
                 }
@@ -177,6 +193,7 @@ private fun ChargeRuleCard(
     onDelete: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onMove: (Boolean) -> Unit,
+    canSwitch: Boolean,
 ) {
     val rule = row.rule
     // Transient dialog visibility only, like the editor's overflow: deletion from the list is just
@@ -232,7 +249,7 @@ private fun ChargeRuleCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = rule.enabled, onCheckedChange = onEnabledChange)
+            Switch(checked = rule.enabled, onCheckedChange = onEnabledChange, enabled = canSwitch)
         }
         // Stated on the row rather than hidden: a condition that cannot act here would otherwise
         // look switched on and simply never do anything.
@@ -447,6 +464,40 @@ private fun ChargeRulesScreenPreview() = PreviewWrapper {
 private fun ChargeRulesScreenEmptyPreview() = PreviewWrapper {
     ChargeRulesScreen(
         state = ChargeRulesUiState(bluetoothPermissionMissing = true),
+        onBack = {},
+        onAdd = {},
+        onEdit = {},
+        onDelete = {},
+        onEnabledChange = { _, _ -> },
+        onMove = { _, _ -> },
+        onFixBluetoothPermission = {},
+    )
+}
+
+@AmplyPreview
+@Composable
+private fun ChargeRulesScreenUnavailablePreview() = PreviewWrapper {
+    ChargeRulesScreen(
+        state = ChargeRulesUiState(
+            rows = listOf(
+                previewRow(
+                    id = "car",
+                    label = "Car",
+                    condition = RuleCondition.BluetoothDevice("AA:BB:CC:DD:EE:FF", "Car audio"),
+                    policy = ChargePolicy.Unrestricted,
+                    canMoveUp = false,
+                ),
+                previewRow(
+                    id = "desk",
+                    label = "Desk dock",
+                    condition = RuleCondition.ChargerType(setOf(PlugKind.DOCK)),
+                    policy = ChargePolicy.FixedLimit(80),
+                    enabled = false,
+                    canMoveDown = false,
+                ),
+            ),
+            rulesUnavailable = true,
+        ),
         onBack = {},
         onAdd = {},
         onEdit = {},
