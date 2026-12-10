@@ -87,6 +87,22 @@ class ConditionsCardTest {
     }
 
     @Test
+    fun `the normal card marks the same active rule`() {
+        // Positive control for the test above: the same fixture does mark the rule outside the
+        // unavailable card, so the absence there is the card's doing, not the fixture's.
+        render(
+            ConditionsState(
+                rules = listOf(car),
+                runtime = RuleRuntimeState(phase = RulePhase.ACTIVE, activeRuleId = "car"),
+            ),
+            unavailable = false,
+        )
+
+        compose.onNodeWithText("Car", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(string(R.string.dashboard_conditions_active), useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun `the normal card opens the rules screen`() {
         render(ConditionsState(), unavailable = false)
 
