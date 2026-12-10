@@ -85,7 +85,7 @@ fun ChargeRulesScreen(
             )
         },
         floatingActionButton = {
-            if (!state.rulesUnavailable) {
+            if (state.canAddOrEnable) {
                 ExtendedFloatingActionButton(
                     onClick = onAdd,
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
@@ -104,7 +104,7 @@ fun ChargeRulesScreen(
             if (state.rulesUnavailable) {
                 item(key = "rules.unavailable") {
                     NoticeCard(
-                        text = stringResource(R.string.dashboard_conditions_unavailable_body),
+                        text = stringResource(R.string.rules_unavailable_body),
                         tone = AmplyCardTone.SurfaceContainer,
                         error = false,
                     )
@@ -134,8 +134,10 @@ fun ChargeRulesScreen(
                 }
             }
             if (state.rows.isEmpty()) {
-                // The empty card is an invitation to add one; the notice above already says why not.
-                if (!state.rulesUnavailable) {
+                // The empty card is an invitation to add one: on a candidate the notice above says
+                // why not, and before the adapter resolves nothing is shown rather than a card whose
+                // button could vanish a moment later.
+                if (state.canAddOrEnable) {
                     item(key = "rules.empty") {
                         AmplyCard(verticalArrangement = Arrangement.spacedBy(AmplyCardDefaults.ItemSpacing)) {
                             Text(
@@ -171,7 +173,7 @@ fun ChargeRulesScreen(
                             onEnabledChange = { onEnabledChange(row.rule.id, it) },
                             onMove = { up -> onMove(row.rule.id, up) },
                             // Switching off stays possible, so a leftover rule can always be stopped.
-                            canSwitch = row.rule.enabled || !state.rulesUnavailable,
+                            canSwitch = row.rule.enabled || state.canAddOrEnable,
                         )
                     }
                 }
@@ -448,6 +450,7 @@ private fun ChargeRulesScreenPreview() = PreviewWrapper {
                 ),
             ),
             applyFailed = true,
+            canAddOrEnable = true,
         ),
         onBack = {},
         onAdd = {},
@@ -463,7 +466,7 @@ private fun ChargeRulesScreenPreview() = PreviewWrapper {
 @Composable
 private fun ChargeRulesScreenEmptyPreview() = PreviewWrapper {
     ChargeRulesScreen(
-        state = ChargeRulesUiState(bluetoothPermissionMissing = true),
+        state = ChargeRulesUiState(bluetoothPermissionMissing = true, canAddOrEnable = true),
         onBack = {},
         onAdd = {},
         onEdit = {},

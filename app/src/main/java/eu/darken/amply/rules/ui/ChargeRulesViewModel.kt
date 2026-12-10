@@ -65,15 +65,20 @@ data class ChargeRulesUiState(
     val showProBadge: Boolean = false,
     /**
      * Rules never run on this build (a candidate mapping, see `RuleChargeGateway`): the screen says
-     * so and offers no way to add a rule or switch one on, but leftovers can still be switched off,
-     * edited and deleted.
+     * so. Leftovers can still be switched off, edited and deleted.
      */
     val rulesUnavailable: Boolean = false,
+    /**
+     * Adding a rule or switching one on is offered. False both on a candidate mapping and before
+     * the adapter has resolved, when neither availability nor its absence is known yet.
+     */
+    val canAddOrEnable: Boolean = false,
 )
 
 /** What the device contributes to the rules list, gathered into one combine input. */
 internal data class RuleDeviceFacts(
     val chargerTypeSupported: Boolean = true,
+    val adapterResolved: Boolean = false,
     val candidateMapping: Boolean = false,
     val supportedPolicies: List<ChargePolicy> = emptyList(),
 )
@@ -105,7 +110,8 @@ internal fun chargeRulesUiState(
         it.enabled && it.condition is RuleCondition.BluetoothDevice
     },
     showProBadge = showProBadge,
-    rulesUnavailable = device.candidateMapping,
+    rulesUnavailable = device.adapterResolved && device.candidateMapping,
+    canAddOrEnable = device.adapterResolved && !device.candidateMapping,
 )
 
 enum class ConditionKind {
@@ -364,10 +370,10 @@ class ChargeRulesViewModel @Inject constructor(
     private val deviceFacts = combine(
         chargerTypeSupported,
         repository.state
-            .map { it.candidateMapping to it.supportedPolicies }
+            .map { Triple(it.adapterResolved, it.candidateMapping, it.supportedPolicies) }
             .distinctUntilChanged(),
-    ) { chargerSupported, (candidateMapping, supportedPolicies) ->
-        RuleDeviceFacts(chargerSupported, candidateMapping, supportedPolicies)
+    ) { chargerSupported, (adapterResolved, candidateMapping, supportedPolicies) ->
+        RuleDeviceFacts(chargerSupported, adapterResolved, candidateMapping, supportedPolicies)
     }
 
     val state: StateFlow<ChargeRulesUiState> = combine(
@@ -475,8 +481,8 @@ class ChargeRulesViewModel @Inject constructor(
      * only to be told at the end that it needs an upgrade.
      */
     fun requestAddRule() {
-        if (repository.state.value.candidateMapping) {
-            log(TAG) { "Rule creation refused, rules never run on a candidate mapping" }
+        if (!rulesAllowNewWork()) {
+            log(TAG) { "Rule creation refused, adapter unresolved or a candidate mapping" }
             return
         }
         viewModelScope.launch {
@@ -660,8 +666,8 @@ class ChargeRulesViewModel @Inject constructor(
 
     /** Switching a rule ON is gated; switching it off never is. */
     fun requestEnableRule(id: String) {
-        if (repository.state.value.candidateMapping) {
-            log(TAG) { "Rule enable refused, rules never run on a candidate mapping" }
+        if (!rulesAllowNewWork()) {
+            log(TAG) { "Rule enable refused, adapter unresolved or a candidate mapping" }
             return
         }
         viewModelScope.launch {
@@ -675,6 +681,12 @@ class ChargeRulesViewModel @Inject constructor(
     }
 
     fun setRuleEnabled(id: String, enabled: Boolean) {
+        // Rechecked here: the notification-permission answer can arrive after the adapter resolved
+        // to a candidate.
+        if (enabled && !rulesAllowNewWork()) {
+            log(TAG) { "Rule enable refused at the write, adapter unresolved or a candidate mapping" }
+            return
+        }
         viewModelScope.launch {
             // Defence in depth, as with the stats capture switch: this is the only path that writes
             // the flag, and it is reachable from more than one affordance.
@@ -686,6 +698,11 @@ class ChargeRulesViewModel @Inject constructor(
             applier.setRuleEnabled(id, enabled)
             nudgeService()
         }
+    }
+
+    /** Rules never run on a candidate mapping, and before the adapter resolves that is not yet known. */
+    private fun rulesAllowNewWork(): Boolean = repository.state.value.let {
+        it.adapterResolved && !it.candidateMapping
     }
 
     fun moveRule(id: String, up: Boolean) {
