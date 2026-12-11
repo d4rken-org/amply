@@ -1,0 +1,944 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Amply</string>
+    <string name="tile_label" formatted="false">Einmal 100%</string>
+    <string name="tile_active">Limit wiederherstellen</string>
+    <string name="tile_override_active">Vorübergehende Aufhebung aktiv</string>
+    <string name="tile_replug_hint">Zum Anwenden neu einstecken</string>
+    <string name="tile_enforcement_unverified">Ladebegrenzung auf diesem Build nicht bestätigt</string>
+    <string name="tile_applying">Wird angewendet…</string>
+    <string name="widget_description">Amply-Ladesteuerung</string>
+    <string name="session_channel_name">Vollladung und Wiederherstellung</string>
+    <string name="session_channel_description" formatted="false">Wird angezeigt, während Amply eine Vollladung erlaubt und während es danach dein Limit wiederherstellt</string>
+    <string name="session_notification_title" formatted="false">Einmalige Ladung auf 100%</string>
+    <string name="session_notification_armed">Wartet auf ein Ladegerät</string>
+    <string name="session_notification_active" formatted="false">Der Ladeschutz kehrt bei 100% oder beim Abstecken zurück.</string>
+    <string name="session_notification_replug">Zieh das Ladegerät ab und steck es wieder ein, um vollständig zu laden</string>
+    <string name="session_notification_grace">Steck innerhalb von %1$d Sekunden wieder ein, um vollständig zu laden</string>
+    <string name="session_notification_restore">Jetzt wiederherstellen</string>
+    <string name="gesture_channel_name">Wiederverbinden-Geste</string>
+    <string name="gesture_channel_description" formatted="false">Wird angezeigt, während die Wiederverbinden-Geste für 100% auf erneutes Einstecken wartet</string>
+    <string name="gesture_notification_title">Wiederverbinden-Geste ist an</string>
+    <string name="gesture_notification_waiting">Wartet auf kurzes Abstecken und Wiedereinstecken, während dein Ladelimit hält.</string>
+    <string name="gesture_notification_waiting_limit">Wartet auf kurzes Abstecken und Wiedereinstecken bei deinem Limit von %1$d%%.</string>
+    <string name="gesture_notification_armed">Jetzt neu verbinden: innerhalb von 10 Sekunden wieder einstecken, um vollständig zu laden.</string>
+    <string name="gesture_notification_armed_any_level">Bereit bei jedem Ladestand: 2 Sekunden abstecken, dann innerhalb von 10 Sekunden wieder einstecken, um vollständig zu laden.</string>
+    <string name="gesture_notification_armed_limit">Bereit bei deinem Limit von %1$d%%: 2 Sekunden abstecken, dann innerhalb von 10 Sekunden wieder einstecken, um vollständig zu laden.</string>
+    <string name="gesture_notification_armed_holding">Bereit, während dein Ladelimit hält: 2 Sekunden abstecken, dann innerhalb von 10 Sekunden wieder einstecken, um vollständig zu laden.</string>
+    <string name="gesture_notification_waiting_any_level">Wartet auf kurzes Abstecken und Wiedereinstecken bei jedem Ladestand.</string>
+    <string name="gesture_notification_disable_hint">Du kannst diese Benachrichtigung ausschalten (lange drücken), ohne die Geste zu beenden.</string>
+    <string name="gesture_notification_action_protect_fixed">Auf %1$d%% begrenzen</string>
+    <string name="gesture_notification_action_protect_adaptive">Adaptives Laden</string>
+    <string name="gesture_notification_action_protect">Ladelimit</string>
+    <string name="gesture_notification_action_always_full" formatted="false">Immer 100%</string>
+    <string name="gesture_notification_action_pause_at_full">Bei voll pausieren</string>
+    <string name="recovery_channel_name">Wiederherstellung der Laderichtlinie</string>
+    <string name="recovery_channel_description">Warnt dich, wenn dein schützendes Ladelimit nicht wiederhergestellt werden konnte</string>
+    <string name="recovery_notification_title">Ladelimit braucht deine Aufmerksamkeit</string>
+    <string name="recovery_notification_body">Öffne Amply und starte Shizuku oder Porter neu, um deine schützende Laderichtlinie wiederherzustellen.</string>
+    <string name="recovery_notification_body_convergence">Die schützende Laderichtlinie wurde neu geschrieben, aber die Lade-Hardware hat sie noch nicht bestätigt. Öffne Amply, um nachzusehen.</string>
+    <string name="recovery_notification_body_unavailable">Dein Lademodus wurde nicht geändert. Die Ladesteuerung ist gerade nicht verfügbar. Öffne Amply, um deine Einrichtung zu prüfen.</string>
+    <string name="recovering_notification_title">Ladelimit wird wiederhergestellt</string>
+    <string name="recovering_notification_body">Die schützende Laderichtlinie wird mit der Lade-Hardware bestätigt.</string>
+    <string name="setup_unsupported_title">Dieses Gerät wird noch nicht unterstützt</string>
+    <string name="setup_unsupported_body">Amply schaltet die eingebaute Akkuschutz-Einstellung deines Telefons um. Für %1$s ist sie noch nicht erfasst, aber du kannst mir helfen, sie hinzuzufügen.</string>
+    <string name="setup_unsupported_candidate_title">Hilf, diesen Build zu erfassen</string>
+    <string name="setup_unsupported_candidate_body">Amply weiß hier nur, wie eine einzige Einstellung zu prüfen ist. Wenn du aufzeichnest, was die anderen Akkuschutz-Modi dieses Builds bewirken, hilft das, volle Unterstützung hinzuzufügen.</string>
+    <string name="setup_unsupported_wizard_action">Unterstützung beitragen (geführt)</string>
+    <string name="setup_unsupported_help_action">Weitere Hilfe &amp; Kontakt</string>
+    <string name="setup_unsupported_no_browser">Kein Browser verfügbar. Kopiere den Bericht und öffne GitHub manuell.</string>
+    <string name="setup_unsupported_email_note">Der Bericht von Amply enthält Modell und Build-Details deines Geräts, die Android-Version, den Akkustatus sowie die Version und Kompatibilitätsprüfung von Amply. Er enthält keine Seriennummern, Kontodaten oder Kontaktdaten.</string>
+    <string name="setup_unsupported_email_action">Support per E-Mail kontaktieren</string>
+    <string name="setup_unsupported_email_body">Hallo! Ich würde mich freuen, wenn Amply die Ladesteuerung auf meinem Gerät unterstützt. Ich habe die Details angehängt, die Amply gesammelt hat. Ich hoffe, sie helfen dir, die Unterstützung hinzuzufügen. Danke!</string>
+    <string name="setup_unsupported_no_email">Keine E-Mail-App verfügbar</string>
+
+    <string name="onboarding_welcome_title">Willkommen bei Amply</string>
+    <string name="onboarding_welcome_subtitle">Schütze deinen Akku jeden Tag. Lade nur dann voll, wenn du es willst.</string>
+    <string name="onboarding_feature_protection_title" formatted="false">Den 80%-Schutz behalten</string>
+    <string name="onboarding_feature_protection_body">Wechsle die Laderichtlinie, ohne dich durch die Android-Einstellungen zu wühlen.</string>
+    <string name="onboarding_feature_fullcharge_title">Einmal voll laden</string>
+    <string name="onboarding_feature_fullcharge_body">Der Schutz kehrt bei voller Ladung oder beim Abstecken automatisch zurück.</string>
+    <string name="onboarding_feature_shortcut_title">Optionale Wiederverbinden-Geste</string>
+    <string name="onboarding_feature_shortcut_body">Kurz abstecken und wieder einstecken, um eine Vollladung anzufordern.</string>
+    <string name="onboarding_next_action">Weiter</string>
+    <string name="onboarding_continue_action">Loslegen</string>
+    <string name="onboarding_caveats_title">Bevor du startest</string>
+    <string name="onboarding_caveat_compat_title">Amply funktioniert nicht auf jedem Gerät</string>
+    <string name="onboarding_caveat_compat_body">Die Ladesteuerung braucht Unterstützung durch das ROM deines Geräts und eine Berechtigung, die Apps sich nicht selbst erteilen können. Du richtest sie von Hand ein.</string>
+    <string name="onboarding_caveat_support_title">Unterstützte Geräte</string>
+    <string name="onboarding_caveat_support_body">Derzeit: Pixel 6a oder neuere Telefone mit Android 15+, Samsung mit verifizierten Versionen von One UI, Xiaomi mit HyperOS 2, OnePlus, Oppo oder Realme mit ColorOS 15, das Nothing Phone (3a) Pro mit Nothing OS 4 und das Lenovo Tab V7 mit Android 9. Amply prüft dein genaues Gerät und zeigt, was funktioniert.</string>
+    <string name="onboarding_caveat_setup_title">Manuelle Einrichtung nötig</string>
+    <string name="onboarding_caveat_setup_body">Du erteilst die Berechtigung selbst: mit einem ADB-Befehl von einem Computer aus oder über die App Shizuku oder Porter. Manche Geräte erfordern Shizuku oder Porter. Das Dashboard führt dich durch die passende Option.</string>
+    <string name="onboarding_page_progress">Seite %1$d von %2$d</string>
+
+    <string name="charging_policy_unrestricted_label" formatted="false">Unbegrenzt (100%)</string>
+    <string name="charging_policy_adaptive_label">Adaptives Laden</string>
+    <string name="charging_policy_fixed_label">Auf %1$d%% begrenzen</string>
+    <string name="charging_policy_pause_at_full_label">Bei voller Ladung pausieren</string>
+
+    <string name="charging_message_setup_required">Einrichtung nötig</string>
+    <string name="charging_message_applying">%1$s wird angewendet…</string>
+    <string name="charging_message_write_failed">Schreiben fehlgeschlagen</string>
+    <string name="charging_message_verified">Einstellung „%1$s“ verifiziert</string>
+    <string name="charging_message_applied_replug">%1$s gesetzt: Verbinde das Ladegerät neu, damit das System es übernimmt</string>
+    <string name="charging_message_saved_unconfirmed">%1$s gespeichert. Die Lade-Hardware hat es nicht bestätigt</string>
+    <string name="charging_message_requested">%1$s angefordert</string>
+    <string name="charging_message_shizuku_granted">Berechtigung für %1$s erteilt</string>
+    <string name="charging_message_shizuku_denied">Berechtigung für %1$s wurde nicht erteilt</string>
+    <string name="charging_message_wss_granted">Zugriff auf die Ladesteuerung erteilt</string>
+    <string name="charging_message_wss_failed">Zugriff auf die Ladesteuerung konnte nicht erteilt werden</string>
+
+    <string name="charging_reason_loading">Wird geladen</string>
+    <string name="charging_reason_state_unavailable">Status nicht verfügbar</string>
+    <string name="charging_reason_write_failed">Das Schreiben der Einstellung ist fehlgeschlagen</string>
+    <string name="charging_reason_qualification_not_running">Es läuft keine Qualifizierung</string>
+    <string name="charging_reason_needs_setup">Erteile Zugriff auf die Ladesteuerung oder verbinde Shizuku oder Porter</string>
+    <string name="charging_reason_policy_unsupported">%1$s wird von %2$s nicht unterstützt</string>
+    <string name="charging_reason_settings_unreadable">Einstellungen sind nicht lesbar</string>
+    <string name="charging_reason_values_unrecognized">Unbekannte Werte: %1$s=%2$s, %3$s=%4$s</string>
+    <string name="charging_reason_value_unrecognized">Unbekannter Wert: %1$s=%2$s</string>
+    <string name="charging_reason_nothing_never_set">Der Akkuzustand wurde auf diesem Telefon noch nie eingestellt. Wähle zuerst ein Ladelimit in Amply oder in den Akkueinstellungen.</string>
+    <string name="charging_reason_lenovo_never_set">Der Akkuschutzmodus wurde auf diesem Gerät noch nie eingestellt. Schalte ihn zuerst in Amply oder in den Akkueinstellungen ein oder aus.</string>
+    <string name="charging_reason_hw_normal">Die Lade-Hardware meldet Normalbetrieb; ohne Shizuku oder Porter kann Amply unbegrenztes Laden nicht von inaktivem adaptivem Laden unterscheiden</string>
+    <string name="charging_reason_hw_too_cold">Das Laden ist derzeit temperaturbedingt eingeschränkt, weil der Akku zu kalt ist</string>
+    <string name="charging_reason_hw_too_hot">Das Laden ist derzeit temperaturbedingt eingeschränkt, weil der Akku zu heiß ist</string>
+    <string name="charging_reason_hw_unrecognized">Android hat keinen bekannten Zustand der Lade-Hardware gemeldet</string>
+    <string name="charging_reason_lab_diagnostics_only">Dieser Hersteller-Adapter dient nur der Diagnose</string>
+
+    <string name="adapter_name_detecting">Wird erkannt…</string>
+    <string name="adapter_name_unsupported">Nicht unterstütztes Gerät</string>
+    <string name="adapter_name_pixel">Google Pixel Ladeoptimierung</string>
+    <string name="adapter_name_samsung">Samsung (Diagnose)</string>
+    <string name="adapter_name_samsung_protection">Samsung Akkuschutz</string>
+    <string name="adapter_name_xiaomi">Xiaomi (Diagnose)</string>
+    <string name="adapter_name_xiaomi_protection">Xiaomi Ladeschutz</string>
+    <string name="adapter_name_oneplus">OnePlus/Oppo/Realme (Diagnose)</string>
+    <string name="adapter_name_oplus_protection">ColorOS Ladeschutz</string>
+    <string name="adapter_name_nothing_protection">Nothing Akkuzustand</string>
+    <string name="adapter_name_lenovo_protection">Lenovo Akkuschutz</string>
+    <string name="adapter_name_lineageos">LineageOS Ladesteuerung</string>
+    <string name="adapter_name_grapheneos">GrapheneOS Ladelimit</string>
+
+    <string name="adapter_detail_requires_pixel">Erfordert ein unterstütztes Google Pixel-Telefon</string>
+    <string name="adapter_detail_requires_android15">Erfordert Android 15 oder neuer</string>
+    <string name="adapter_detail_requires_model" formatted="false">Das 80%-Limit wird offiziell auf Pixel 6a und neueren Telefonen unterstützt</string>
+    <string name="adapter_detail_no_tablet">Pixel-Tablets werden nicht unterstützt</string>
+    <string name="adapter_detail_no_controller">Googles Steuerung für die Ladeoptimierung ist nicht verfügbar</string>
+    <string name="adapter_detail_disabled_build">Adapter in diesem Build deaktiviert</string>
+    <string name="adapter_detail_pixel_ready">Änderungen am Laden brauchen etwa 15 Sekunden, bis sie die Hardware erreichen</string>
+    <string name="adapter_detail_lab_diagnostics">Nur zur Diagnose erkannt; ungeprüfte Schreibvorgänge werden nicht angeboten</string>
+    <string name="adapter_detail_requires_samsung">Erfordert ein Samsung-Gerät mit einer verifizierten Version von One UI</string>
+    <string name="adapter_detail_samsung_no_key">Die Akkuschutz-Einstellung ist auf diesem Gerät nicht vorhanden</string>
+    <string name="adapter_detail_secondary_user">Der Ladeschutz gilt für das ganze Gerät; die Steuerung ist auf den Hauptnutzer beschränkt</string>
+    <string name="adapter_detail_samsung_ready">Änderungen wirken sofort auf die Hardware</string>
+    <string name="adapter_detail_requires_xiaomi">Erfordert ein verifiziertes Xiaomi-Gerät mit HyperOS 2</string>
+    <string name="adapter_detail_requires_xiaomi_hyperos3">Erfordert ein qualifiziertes Xiaomi-Gerät mit HyperOS 3</string>
+    <string name="adapter_detail_xiaomi_ready">Änderungen an der Einstellung wirken sofort; kein Neuverbinden nötig</string>
+    <string name="adapter_detail_xiaomi_hyperos3_ready">Änderungen wirken sofort auf die Hardware</string>
+    <string name="adapter_detail_requires_oplus">Erfordert ein Gerät von OnePlus, Oppo oder Realme mit ColorOS 15</string>
+    <string name="adapter_detail_oplus_ready">Die Ladesteuerung erfordert auf diesem Gerät Shizuku oder Porter</string>
+    <string name="adapter_detail_requires_nothing">Erfordert ein qualifiziertes Nothing-Telefon mit Android 16</string>
+    <string name="adapter_detail_nothing_ready">Die Ladesteuerung erfordert auf diesem Gerät Shizuku oder Porter</string>
+    <string name="adapter_detail_requires_lenovo">Erfordert ein qualifiziertes Lenovo-Gerät mit Android 9</string>
+    <string name="adapter_detail_lenovo_ready">Die Ladesteuerung erfordert auf diesem Gerät Shizuku oder Porter</string>
+    <string name="adapter_detail_requires_grapheneos">Erfordert GrapheneOS</string>
+    <string name="adapter_detail_grapheneos_ready">Die Ladesteuerung erfordert Shizuku oder Porter. Das System übernimmt eine Änderung erst, wenn du das Ladegerät neu verbindest.</string>
+    <string name="adapter_detail_requires_lineageos">Erfordert ein qualifiziertes LineageOS-Gerät</string>
+    <string name="adapter_detail_lineageos_no_provider">Die LineageOS-Ladesteuerung ist in diesem Build nicht verfügbar</string>
+    <string name="adapter_detail_lineageos_ready">Die Ladesteuerung erfordert auf diesem Gerät Shizuku oder Porter</string>
+    <string name="adapter_detail_enforcement_candidate">Die Ladebegrenzung ist auf diesem Build nicht bestätigt</string>
+    <string name="adapter_detail_enforcement_refuted">Dieser Build hat über das akzeptierte Limit hinaus geladen, daher ist die Ladesteuerung ausgeschaltet</string>
+    <string name="adapter_detail_none">Für dieses Gerät ist kein Lade-Adapter bekannt</string>
+    <string name="adapter_candidate_hint_samsung_oneui9" formatted="false">Wähle in Samsungs Akkuschutz-Einstellungen „Maximal“ und stelle dessen Limit auf 80%. Wenn dort schon 80% steht, stelle es auf 85% und wieder zurück, damit das Limit gespeichert wird.</string>
+    <string name="adapter_candidate_hint_samsung_oneui67" formatted="false">Wähle in Samsungs Akkuschutz-Einstellungen „Maximal“ (das Laden stoppt bei 80%).</string>
+    <string name="adapter_candidate_hint_oplus_coloros16" formatted="false">Schalte in den Akkueinstellungen „Ladelimit“ ein und stelle es auf 80%.</string>
+
+    <string name="access_wss_granted">Zugriff auf die Ladesteuerung erteilt</string>
+    <string name="access_wss_not_granted">Zugriff auf die Ladesteuerung nicht erteilt</string>
+    <string name="manager_name_any">Shizuku oder Porter</string>
+    <string name="access_shizuku_not_installed">Weder Shizuku noch Porter ist installiert</string>
+    <string name="access_shizuku_not_running">%1$s ist installiert, läuft aber nicht</string>
+    <string name="access_shizuku_not_granted">Berechtigung für %1$s nicht erteilt</string>
+    <string name="access_shizuku_ready">%1$s bereit</string>
+    <string name="access_manager_server_too_old">%1$s braucht ein Update, um mit Amply zu funktionieren</string>
+    <string name="access_manager_client_too_old">Amply braucht ein Update, um mit dieser Version von %1$s zu funktionieren</string>
+    <string name="access_read_blocked">Android blockiert das Lesen dieser versteckten Einstellung durch andere Apps</string>
+    <string name="access_label_wss_shizuku">Systemzugriff + %1$s</string>
+    <string name="access_label_wss">Systemzugriff</string>
+    <string name="access_label_shizuku">%1$s</string>
+    <string name="access_label_setup_required">Einrichtung nötig</string>
+
+    <string name="dashboard_status_verified_active">%1$s aktiv</string>
+    <string name="dashboard_status_setup_required">Einrichtung nötig</string>
+    <string name="dashboard_status_unsupported">Nicht unterstütztes Gerät</string>
+    <string name="dashboard_status_unknown">Laderichtlinie nicht verifiziert</string>
+    <string name="dashboard_detail_hw_confirmed">Von Androids Lade-Hardware bestätigt</string>
+    <string name="dashboard_detail_readback">Über %1$s zurückgelesen</string>
+    <string name="dashboard_detail_system_managed">Vom System automatisch eingeschaltet, weil das Gerät lange am Strom bleibt</string>
+    <string name="dashboard_detail_readback_conditional">Modus gesetzt und über %1$s zurückgelesen; das System entscheidet, wann er greift</string>
+    <string name="dashboard_detail_last_requested">Zuletzt von Amply angefordert; verbinde %1$s für exaktes Zurücklesen</string>
+    <string name="dashboard_policy_adaptive">Adaptives Laden</string>
+    <string name="dashboard_policy_full" formatted="false">Laden auf 100%</string>
+    <string name="dashboard_policy_fixed">%1$d%%-Limit</string>
+    <string name="dashboard_policy_pause_at_full">Bei voll pausieren</string>
+
+    <string name="diagnostics_status_ready">Bereit, einen Ausgangszustand zu erfassen.</string>
+    <string name="diagnostics_status_baseline_captured">Ausgangszustand erfasst (%1$d Einstellungen). Ändere eine Systemeinstellung und vergleiche dann.</string>
+    <string name="diagnostics_status_capture_failed">Erfassen des Ausgangszustands fehlgeschlagen</string>
+    <string name="diagnostics_status_compare_complete">Vergleich abgeschlossen. Prüfe die geschwärzten Änderungen unten.</string>
+    <string name="diagnostics_status_compare_failed">Vergleich fehlgeschlagen</string>
+
+    <string name="action_back">Zurück</string>
+    <string name="action_refresh">Aktualisieren</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_settings">Einstellungen</string>
+
+    <string name="settings_general_title">Allgemein</string>
+    <string name="settings_general_appearance">Darstellung</string>
+    <string name="settings_general_theme_mode">Design-Modus</string>
+    <string name="settings_general_theme_style">Design-Stil</string>
+    <string name="settings_general_accent_color">Akzentfarbe</string>
+    <string name="settings_general_accent_material_you">Von Material You gesteuert</string>
+    <string name="theme_mode_system">System folgen</string>
+    <string name="theme_mode_dark">Dunkel</string>
+    <string name="theme_mode_light">Hell</string>
+    <string name="theme_style_default">Standard</string>
+    <string name="theme_style_material_you">Material You</string>
+    <string name="theme_style_medium_contrast">Mittlerer Kontrast</string>
+    <string name="theme_style_high_contrast">Hoher Kontrast</string>
+    <string name="theme_color_green">Amply-Grün</string>
+    <string name="theme_color_blue">Blau</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_version">Amply %1$s</string>
+    <string name="settings_general_subtitle">Design und Darstellung</string>
+    <string name="settings_charging_history_title">Ladeverlauf</string>
+    <string name="settings_charging_history_subtitle_on">Ladevorgänge werden aufgezeichnet</string>
+    <string name="settings_charging_history_subtitle_off">Keine Aufzeichnung</string>
+    <string name="settings_category_advanced">Erweitert</string>
+    <string name="settings_diagnostics_title">Unterstützung beitragen</string>
+    <string name="settings_diagnostics_subtitle_ready">Hilf einem Maintainer, dein Gerät hinzuzufügen · Shizuku oder Porter bereit</string>
+    <string name="settings_diagnostics_subtitle_setup">Hilf einem Maintainer, dein Gerät hinzuzufügen · Shizuku oder Porter muss eingerichtet werden</string>
+    <string name="settings_category_other">Sonstiges</string>
+    <string name="settings_support_title">Support</string>
+    <string name="settings_support_subtitle">Hilfe, Kontakt und Debug-Logs</string>
+    <string name="settings_changelog_title">Änderungsprotokoll</string>
+    <string name="settings_acknowledgements_title">Danksagungen</string>
+    <string name="settings_acknowledgements_subtitle">Mitwirkende, Lizenzen und Dank</string>
+    <string name="settings_privacy_title">Datenschutzerklärung</string>
+    <string name="settings_privacy_subtitle">Wie Amply mit Daten umgeht</string>
+
+    <string name="settings_ack_thanks">Danke</string>
+    <string name="settings_ack_fabian_title">Fabian</string>
+    <string name="settings_ack_fabian_subtitle">Für die ursprüngliche App-Idee</string>
+    <string name="settings_ack_aosp_title">Android-Open-Source-Community</string>
+    <string name="settings_ack_aosp_subtitle">Die Plattform und Werkzeuge, auf denen Amply aufbaut</string>
+    <string name="settings_ack_shizuku_title">Shizuku</string>
+    <string name="settings_ack_shizuku_subtitle">Privilegierte API und Berechtigungsbrücke · Apache 2.0</string>
+    <string name="settings_ack_porter_title">Porter SDK</string>
+    <string name="settings_ack_porter_subtitle">Client für privilegierte APIs von Porter und Shizuku · Apache 2.0 / MIT</string>
+    <string name="settings_ack_libraries">Bibliotheken</string>
+    <string name="settings_ack_kotlin_title">Kotlin</string>
+    <string name="settings_ack_kotlin_subtitle">JetBrains · Apache 2.0</string>
+    <string name="settings_ack_compose_title">Jetpack Compose und AndroidX</string>
+    <string name="settings_ack_compose_subtitle">Google · Apache 2.0</string>
+    <string name="settings_ack_dagger_title">Dagger und Hilt</string>
+    <string name="settings_ack_dagger_subtitle">Google · Apache 2.0</string>
+
+    <string name="settings_support_documentation_title">Dokumentation</string>
+    <string name="settings_support_documentation_subtitle">Anleitung zu Einrichtung und Nutzung</string>
+    <string name="settings_support_issue_title">Issue-Tracker</string>
+    <string name="settings_support_issue_subtitle">Ein reproduzierbares Problem melden</string>
+    <string name="settings_support_contact_title">Entwickler kontaktieren</string>
+    <string name="settings_support_contact_subtitle">support@darken.eu</string>
+    <string name="settings_support_debug_category">Debug</string>
+    <string name="settings_support_record_stop_title">Debug-Log beenden</string>
+    <string name="settings_support_record_start_title">Debug-Log aufzeichnen</string>
+    <string name="settings_support_record_recording_subtitle">App-Ereignisse werden aufgezeichnet · reproduziere das Problem jetzt</string>
+    <string name="settings_support_record_idle_subtitle">Zeichne detaillierte App-Ereignisse auf, während du ein Problem reproduzierst</string>
+    <string name="settings_support_share_title">Neuestes Debug-Log teilen</string>
+    <string name="settings_support_share_none">Keine abgeschlossenen Aufzeichnungen</string>
+    <string name="settings_support_clear_title">Debug-Logs löschen</string>
+    <string name="settings_support_clear_subtitle">Abgeschlossene Aufzeichnungen von diesem Gerät löschen</string>
+    <string name="settings_support_consent_title">Debug-Log aufzeichnen?</string>
+    <string name="settings_support_consent_body">Amply zeichnet App-Ereignisse, Gerätemodell, Android-Version und Ergebnisse der Ladesteuerung auf. Die Logs bleiben auf diesem Gerät, bis du sie ausdrücklich teilst oder löschst.</string>
+    <string name="settings_support_consent_start">Starten</string>
+    <string name="settings_support_clear_confirm_title">Debug-Logs löschen?</string>
+    <string name="settings_support_clear_confirm_body">Alle abgeschlossenen Debug-Aufzeichnungen von Amply werden entfernt.</string>
+    <string name="settings_support_clear_confirm_action">Löschen</string>
+    <string name="settings_support_no_log">Kein abgeschlossenes Debug-Log verfügbar</string>
+    <string name="settings_support_share_chooser">Amply-Debug-Log teilen</string>
+    <string name="settings_no_browser">Kein Browser verfügbar, um den Link zu öffnen</string>
+    <string name="settings_no_email">Keine E-Mail-App verfügbar</string>
+
+    <plurals name="settings_support_recordings">
+        <item quantity="one">%1$d abgeschlossene Aufzeichnung</item>
+        <item quantity="other">%1$d abgeschlossene Aufzeichnungen</item>
+    </plurals>
+
+    <string name="setup_access_ready_title">Steuerung ist bereit</string>
+    <string name="setup_access_setup_title">Ladesteuerung einrichten</string>
+    <string name="setup_access_ready_body">Der Zugriff auf die Ladesteuerung ist erteilt.</string>
+    <string name="setup_access_setup_body">Amply braucht eine dauerhafte Android-Berechtigung, um die Laderichtlinie zu ändern.</string>
+    <string name="setup_access_option_shizuku">Option 1 · %1$s (empfohlen)</string>
+    <string name="setup_access_shizuku_hint">Mit %1$s kann Amply die eingestellte Laderichtlinie bestätigen und Diagnosen durchführen, statt sie nur zu schreiben. Starte oder installiere %1$s und erlaube Amply den Zugriff; die dauerhafte Berechtigung wird dann automatisch erteilt. Der Button unten ist ein manueller Ausweg, falls das nicht klappt.</string>
+    <string name="setup_access_grant_shizuku">Berechtigung über %1$s erteilen</string>
+    <string name="setup_access_granting_shizuku">Wird erteilt…</string>
+    <string name="setup_access_allow_shizuku">Amply in %1$s erlauben</string>
+    <string name="setup_access_open_shizuku">%1$s öffnen</string>
+    <string name="setup_access_option_computer">Option 2 · Computer</string>
+    <string name="setup_access_webusb_hint">Am einfachsten: keine ADB-Installation nötig. Öffne auf dem Computer, an dem dein Telefon angeschlossen ist, diesen Link in Chrome oder Edge, um die Steuerung über USB zu erteilen. Für Diagnosen und zuverlässiges Zurücklesen brauchst du trotzdem Shizuku oder Porter.</string>
+    <string name="setup_access_copy_webusb">Link zum Web-Helfer kopieren</string>
+    <string name="setup_access_adb_hint">Oder, falls ADB auf diesem Computer schon eingerichtet ist, führe aus:</string>
+    <string name="setup_access_copy_adb">ADB-Befehl kopieren</string>
+    <string name="setup_access_adb_refresh_note">Amply erkennt die Berechtigung automatisch, sobald der Befehl gelaufen ist, oder tippe oben auf Aktualisieren.</string>
+
+    <string name="qualification_title">Ladelimit prüfen</string>
+    <string name="qualification_back">Zurück</string>
+    <string name="qualification_continue">Weiter</string>
+    <string name="qualification_start">Prüfung starten</string>
+    <string name="qualification_cancel">Prüfung beenden</string>
+    <string name="qualification_done">Fertig</string>
+    <string name="qualification_share_result">Ergebnis teilen</string>
+
+    <string name="qualification_intro_title">Funktioniert das Limit hier wirklich?</string>
+    <string name="qualification_intro_body">Dein Telefon akzeptiert ein Ladelimit, aber auf manchen Builds stoppt dahinter nichts das Laden. Amply kann den Unterschied durch bloßes Beobachten nicht erkennen: Ein Akku, der unterhalb des Limits ruht, sieht genauso aus wie einer, der wegen Hitze oder eines schwachen Ladegeräts pausiert.</string>
+    <string name="qualification_intro_what_happens">Diese Prüfung klärt das. Amply setzt ein Limit unter deinem aktuellen Akkustand und wartet, bis das Laden stoppt, hebt das Limit an und wartet, bis es wieder beginnt, und senkt es dann noch einmal. Nur ein echtes, funktionierendes Limit tut das auf Befehl. Lass das Ladegerät die ganze Zeit angeschlossen. Das dauert meist 30 bis 90 Minuten.</string>
+    <string name="qualification_intro_candidate_title">Was bewirkt die Einstellung dieses Builds?</string>
+    <string name="qualification_intro_candidate_body">Amply weiß noch nicht, was die Akkuschutz-Einstellung dieses Builds bewirkt. Dieselbe Einstellung kann auf verschiedenen Builds Verschiedenes bedeuten, und das lässt sich nur herausfinden, indem man sie während des Ladens ändert und beobachtet, was der Akku tut.</string>
+    <string name="qualification_intro_candidate_what_happens" formatted="false">Amply schaltet den Akkuschutz zuerst eine Weile aus, um zu messen, wie schnell dein Telefon lädt. Dann schaltet es das 80%-Limit ein, während der Akku noch unter 80% ist, und wartet, bis das Laden dort stoppt, schaltet den Schutz aus und wartet, bis das Laden wieder beginnt, und schaltet das Limit noch einmal ein. Lass das Ladegerät die ganze Zeit angeschlossen. Die meiste Zeit geht für das Laden bis 80% drauf, es dauert also so lange, wie dein Ladegerät braucht. Nimm dafür ein langsames Ladegerät, etwa ein einfaches 5–10-W-Ladegerät oder den USB-Anschluss eines Computers: Ein Schnellladegerät füllt den Akku über das Limit hinaus, bevor die Prüfung ihn hochsteigen sehen kann.</string>
+    <string name="qualification_intro_restore">Deine eigene Ladeeinstellung wird am Ende wiederhergestellt, ebenso wenn du die Prüfung beendest, das Ladegerät absteckst oder das Telefon zwischendurch neu startet.</string>
+    <string name="qualification_intro_resolving">Ladeeinstellung dieses Telefons wird geprüft…</string>
+
+    <string name="qualification_precheck_title">Vor dem Start</string>
+    <string name="qualification_precheck_checking">Wird geprüft…</string>
+    <string name="qualification_precheck_ready">Alles ist bereit.</string>
+    <string name="qualification_precheck_plan_variable">Amply setzt das Limit zuerst auf %1$d%%, also unter deinen aktuellen Akkustand, daher sollte das Laden fast sofort stoppen.</string>
+    <string name="qualification_status_label_battery">Akku jetzt</string>
+    <string name="qualification_status_label_required">Zum Start nötig</string>
+    <string name="qualification_status_label_charging">Lädt</string>
+    <string name="qualification_status_label_eta">Restzeit bei diesem Tempo</string>
+    <string name="qualification_status_value_percent">%1$d%%</string>
+    <string name="qualification_status_value_charging_yes">Ja</string>
+    <string name="qualification_status_value_charging_no">Gerade nicht</string>
+    <string name="qualification_status_value_eta_minutes">Etwa %1$d Minuten</string>
+    <string name="qualification_status_value_eta_hour">Etwa eine Stunde</string>
+    <string name="qualification_status_value_eta_over_hour">Über eine Stunde</string>
+    <string name="qualification_precheck_plan_fixed">Dein Telefon bietet nur ein einziges Limit von %1$d%%, daher lädt Amply zuerst bis knapp darunter. Das kann eine Weile dauern.</string>
+    <string name="qualification_precheck_plan_fixed_candidate">Amply lädt zuerst bis %1$d%%, schaltet dann das Limit von %2$d%% ein und beobachtet, wie der Akku bis dorthin steigt und dort stoppt. Das kann eine Weile dauern. Nimm dafür ein langsames Ladegerät, etwa ein einfaches 5–10-W-Ladegerät oder den USB-Anschluss eines Computers: Ein Schnellladegerät füllt den Akku über das Limit hinaus, bevor die Prüfung ihn hochsteigen sehen kann.</string>
+
+    <string name="qualification_blocked_no_adapter">Amply weiß nicht, wie es auf diesem Gerät ein Ladelimit setzen kann, daher gibt es nichts zu prüfen.</string>
+    <string name="qualification_blocked_nothing_to_prove">Vom Ladelimit auf diesem Gerät ist bereits bekannt, dass es funktioniert, daher gibt es nichts zu prüfen.</string>
+    <string name="qualification_blocked_control_unavailable">Die Ladesteuerung ist auf diesem Gerät nicht verfügbar, daher kann eine Prüfung nichts ändern.</string>
+    <string name="qualification_blocked_refuted">Dieser Build wurde bereits dabei beobachtet, wie er über sein Limit hinaus geladen hat, daher gibt es nichts mehr zu prüfen.</string>
+    <string name="qualification_blocked_latches_at_plug">Dieses System übernimmt eine neue Ladeeinstellung erst, wenn du das Ladegerät neu verbindest. Eine Prüfung, die die Einstellung bei eingestecktem Ladegerät ändert, kann daher nichts messen.</string>
+    <string name="qualification_blocked_no_testable_cap">Dieses Gerät bietet nur einen automatischen Lademodus, den das System einschaltet, wann es will. Es gibt kein festes Limit zu prüfen.</string>
+    <string name="qualification_blocked_access">Amply hat noch nicht den Zugriff, den es braucht, um die Ladeeinstellung zu ändern.</string>
+    <string name="qualification_access_not_installed_body">Die Prüfung ändert die Ladeeinstellung über Shizuku oder Porter. Installiere und starte Porter und komm dann zurück.</string>
+    <string name="qualification_access_setup_action">Porter einrichten</string>
+    <string name="qualification_access_allow_action">Amply in %1$s erlauben</string>
+    <string name="qualification_access_open_action">%1$s öffnen</string>
+    <string name="qualification_blocked_session">Gerade läuft eine vorübergehende Vollladung. Lass sie zuerst zu Ende laufen.</string>
+    <string name="qualification_blocked_recovery">Amply muss auf deinem Telefon noch eine Ladeeinstellung von vorhin setzen. Das muss zuerst abgeschlossen sein.</string>
+    <string name="qualification_blocked_not_charging">Schließ das Ladegerät an und lass es angeschlossen.</string>
+    <string name="qualification_blocked_battery_level">Dein Akkustand ist für diese Prüfung gerade zu niedrig. Lade ein wenig und komm dann zurück.</string>
+    <string name="qualification_blocked_rule_active">Eine deiner Ladebedingungen steuert gerade das Limit. Die Prüfung würde überschreiben, was diese Bedingung noch wiederherstellen muss, daher kann sie erst laufen, wenn die Bedingung nicht mehr zutrifft.</string>
+    <string name="qualification_blocked_baseline_unreadable">Amply kann deine aktuelle Ladeeinstellung nicht lesen und weiß daher nicht, was es danach wiederherstellen soll. Es wird nicht raten.</string>
+    <string name="qualification_blocked_battery_too_full">Dein Akku ist fast voll. In diesem Bereich hört er von selbst auf zu laden, daher könnte die Prüfung das nicht von einem funktionierenden Limit unterscheiden. Verbrauche zuerst etwas Akku und komm dann zurück.</string>
+    <string name="qualification_blocked_above_approach_start">Lass das Ladegerät abgesteckt, bis der Akku bei %1$d%% oder darunter ist, steck es dann wieder ein und starte.</string>
+
+    <string name="qualification_running_title">Prüfung läuft</string>
+    <string name="qualification_phase_preflight">Prüfung des Limits von %1$d%% wird vorbereitet.</string>
+    <string name="qualification_phase_charge_up">Amply lädt bis knapp unter %1$d%%, weil sich das Limit nur nahe dem Akkustand prüfen lässt, den es festlegt. Dieser Teil dauert so lange, wie dein Ladegerät braucht.</string>
+    <string name="qualification_phase_baseline">Amply misst, wie schnell dein Telefon normalerweise lädt, damit es für das Limit von %1$d%% einen Vergleichswert gibt.</string>
+    <string name="qualification_phase_cut_1">Das Limit steht auf %1$d%%. Amply wartet darauf, dass das Laden stoppt und gestoppt bleibt.</string>
+    <string name="qualification_phase_resume">Das Limit liegt jetzt über %1$d%%. Amply wartet darauf, dass das Laden wieder beginnt – das ist der Teil, den nichts anderes vortäuschen kann.</string>
+    <string name="qualification_phase_cut_2">Das Limit steht wieder auf %1$d%%. Amply wartet darauf, dass das Laden ein zweites Mal stoppt.</string>
+    <string name="qualification_phase_charge_up_candidate">Amply lädt mit ausgeschaltetem Limit bis %1$d%%, damit die Prüfung beobachten kann, wie der Akku von unten in das Limit hineinsteigt. Dieser Teil dauert so lange, wie dein Ladegerät braucht.</string>
+    <string name="qualification_phase_cut_1_candidate">Das Limit von %1$d%% ist an. Amply wartet darauf, dass der Akku auf %1$d%% steigt und dort stoppt.</string>
+    <string name="qualification_phase_resume_candidate">Das Limit von %1$d%% ist wieder aus. Amply wartet darauf, dass das Laden wieder beginnt; das ist der Teil, den nichts anderes vortäuschen kann.</string>
+    <string name="qualification_running_applying_limit">Limit wird auf %1$d%% gesetzt…</string>
+    <string name="qualification_running_removing_limit">Limit wird entfernt…</string>
+    <string name="qualification_running_step">Schritt %1$d von %2$d · %3$s</string>
+    <string name="qualification_phase_step_charge_up">Laden bis zum Limit</string>
+    <string name="qualification_phase_step_charge_up_candidate">Laden bis %1$d%%</string>
+    <string name="qualification_phase_step_baseline">Normales Ladetempo messen</string>
+    <string name="qualification_phase_step_cut_1">Warten, bis das Laden stoppt</string>
+    <string name="qualification_phase_step_resume">Warten, bis das Laden wieder beginnt</string>
+    <string name="qualification_phase_step_cut_2">Warten, bis das Laden erneut stoppt</string>
+    <string name="qualification_running_leave_hint">Du kannst diesen Bildschirm verlassen und dein Telefon sperren. Die Prüfung läuft weiter, und du findest sie hier, wenn du zurückkommst.</string>
+
+    <string name="qualification_result_passed_title">Das Limit funktioniert auf diesem Build</string>
+    <string name="qualification_result_passed_body">Das Laden stoppte am Limit, begann wieder, als das Limit angehoben wurde, und stoppte ein zweites Mal. Amply hat seine Ladesteuerung für diesen Build eingeschaltet. Ein Systemupdate ersetzt den Build, und du kannst diese Prüfung danach erneut durchführen.</string>
+    <string name="qualification_result_refuted_title">Das Limit funktioniert hier nicht</string>
+    <string name="qualification_result_refuted_body">Dein Telefon hat das Limit akzeptiert und direkt darüber hinaus geladen, also stoppt nichts hinter der Einstellung das Laden. Amply hat seine Ladesteuerung hier ausgeschaltet, statt einen Schutz anzuzeigen, der nicht echt ist. Wenn du das Ergebnis sendest, hilft das, diesen Build untersuchen zu lassen.</string>
+    <string name="qualification_result_inconclusive_title">Keine eindeutige Antwort</string>
+    <string name="qualification_result_aborted_title">Die Prüfung wurde vorzeitig beendet</string>
+    <string name="qualification_result_no_cut_body">Das Laden stoppte nach dem Setzen des Limits nie, ging aber auch nie über das Limit hinaus. Das ist also in keine Richtung ein Beweis – ein langsames Ladegerät kann genauso aussehen. Es wurde nichts gespeichert. Du kannst es erneut versuchen.</string>
+    <string name="qualification_result_no_resume_body">Das Laden stoppte, begann aber nicht wieder, als das Limit angehoben wurde. Das kann an einem vollen Akku, einem schwachen Ladegerät oder einem warmen Telefon liegen statt an einem defekten Limit, daher wurde nichts gespeichert. Versuch es erneut mit einem anderen Ladegerät oder einem kühleren Telefon.</string>
+    <string name="qualification_result_no_recut_body">Das Laden stoppte und begann wieder, stoppte aber beim zweiten Mal nicht. Es wurde nichts gespeichert. Du kannst es erneut versuchen.</string>
+    <string name="qualification_result_cap_mismatch_body">Die Prüfung hat nicht bestätigt, dass das Laden beim angeforderten Limit stoppt, daher hat Amply aufgrund dieses Ergebnisses keine Steuerung aktiviert. Wenn du es sendest, hilft das zu erfassen, was die Einstellung dieses Builds bewirkt.</string>
+    <string name="qualification_result_no_signal_body">Amply konnte auf diesem Telefon nichts Verlässliches darüber lesen, wie viel Ladung hineinfließt, und kann das Ergebnis daher nicht beurteilen. Es wurde nichts gespeichert.</string>
+    <string name="qualification_result_near_full_body">Dein Akku wurde während der Prüfung voll. Ein voller Akku hört von selbst auf zu laden, daher kann Amply das ab hier nicht von einem funktionierenden Limit unterscheiden. Es wurde nichts gespeichert. Versuch es erneut bei einem niedrigeren Akkustand.</string>
+    <string name="qualification_result_charge_up_body">Der Akku hat das Limit nicht rechtzeitig erreicht. Es wurde nichts gespeichert. Ein schnelleres Ladegerät würde helfen.</string>
+    <string name="qualification_result_no_baseline_body">Es floss zu wenig Ladung in dein Telefon, als dass die Prüfung einen Vergleichswert gehabt hätte – ein schwaches Ladegerät, ein fast voller Akku oder ein Telefon, das seine Ladung nicht genau meldet. Es wurde nichts gespeichert. Versuch es erneut mit einem anderen Ladegerät und bei einem niedrigeren Akkustand.</string>
+    <string name="qualification_result_precondition_body">Die Prüfung hat nie begonnen. Es wurde nichts gespeichert.</string>
+    <string name="qualification_result_signal_too_coarse_body">Dein Telefon meldet zu selten, wie viel Ladung hineinfließt. Bei so weit auseinanderliegenden Meldungen sehen Laden, das nie gestoppt hat, und Laden, das auf Befehl gestoppt hat, gleich aus, daher legt sich Amply in keine Richtung fest. Es wurde nichts gespeichert.</string>
+    <string name="qualification_result_plug_signal_lost_body">Dein Telefon hat das Ladegerät nicht mehr als angeschlossen gemeldet, während Amply das niedrigere Limit gesetzt hatte. Manche Builds melden das so, wenn das Limit greift, und es sieht genauso aus, wenn das Kabel herausgerutscht ist. Amply kann das nicht unterscheiden und die Prüfung daher nicht abschließen. Stell sicher, dass das Kabel fest sitzt, und versuch es erneut. Wenn die Prüfung immer wieder hier endet, verbirgt dieser Build die nötigen Informationen, und das Senden des Ergebnisses hilft.</string>
+    <string name="qualification_result_approach_overshot_body">Der Akku war schon zu nah am Limit oder darüber, bevor die Prüfung es einschalten konnte. Es wurde nichts gespeichert. Versuch es erneut mit einem langsameren Ladegerät. Wenn der Akkustand nicht gelesen werden konnte, warte, bis das Telefon einen Prozentwert anzeigt, und versuch es erneut.</string>
+    <string name="qualification_result_no_approach_body">Der Akku hat nicht bis zum Limit geladen, während die Prüfung wartete, daher hat sie nie gesehen, ob das Laden dort stoppt. Es wurde nichts gespeichert. Versuch es erneut mit einem schnelleren Ladegerät. Wenn es wieder hier endet, hilft das Senden des Ergebnisses.</string>
+    <string name="qualification_result_unplugged_body">Das Ladegerät wurde abgesteckt, daher gab es nichts zu messen. Du kannst mit angeschlossenem Ladegerät neu starten.</string>
+    <string name="qualification_result_drift_body">Die Ladeeinstellung wurde während der Prüfung geändert, daher wäre das Ergebnis bedeutungslos.</string>
+    <string name="qualification_result_write_failed_body">Amply konnte die Ladeeinstellung nicht ändern.</string>
+    <string name="qualification_result_session_body">Eine vorübergehende Vollladung hat begonnen, die das Limit aufhebt.</string>
+    <string name="qualification_result_cancelled_body">Du hast die Prüfung beendet.</string>
+    <string name="qualification_result_ceiling_body">Die Prüfung hat ihr Zeitlimit überschritten. Es wurde nichts gespeichert.</string>
+    <string name="qualification_result_process_death_body">Amply wurde während der Prüfung beendet und konnte sie daher nicht abschließen.</string>
+    <string name="qualification_result_service_unavailable_body">Amply konnte den Hintergrunddienst, den die Prüfung braucht, nicht starten, daher hat sie nie begonnen. Es wurde nichts geändert. Prüfe, ob Amply im Hintergrund laufen darf, und versuch es erneut.</string>
+    <string name="qualification_result_finalization_body">Die Prüfung konnte nicht sauber abgeschlossen werden, daher wurde nichts gespeichert. Wenn auf deinem Telefon wenig Speicher frei ist, hilft es, etwas Platz zu schaffen und es erneut zu versuchen.</string>
+
+    <string name="qualification_result_restore_done">Deine Ladeeinstellung wurde wiederhergestellt.</string>
+    <string name="qualification_result_restore_pending">Amply konnte deine Ladeeinstellung am Ende der Prüfung nicht wiederherstellen. Prüfe deine Ladeeinstellung und stelle sie selbst ein, falls sie nicht die gewünschte ist.</string>
+
+    <string name="qualification_notification_title">Ladelimit wird geprüft</string>
+    <string name="qualification_notification_stop">Stoppen</string>
+
+    <string name="qualification_deliver_title">Ergebnis senden</string>
+    <string name="qualification_deliver_body">Das Ergebnis beschreibt, was dein Telefon getan hat, auf welchem Build das war, und nennt seinen Modellnamen. Es enthält keine persönlichen Daten.</string>
+    <string name="qualification_open_issue">Bericht auf GitHub eröffnen</string>
+    <string name="qualification_copy_report">Ergebnis kopieren</string>
+    <string name="qualification_email">Per E-Mail senden</string>
+
+    <string name="contribution_title">Unterstützung beitragen</string>
+    <string name="contribution_share_subject">Amply: Erkundung für Geräteunterstützung</string>
+
+    <string name="contribution_shizuku_ready_title">%1$s bereit</string>
+    <string name="contribution_shizuku_required_title">%1$s nötig</string>
+    <string name="contribution_shizuku_checking">Privilegierter Zugriff wird geprüft…</string>
+    <string name="contribution_shizuku_not_installed_body">Diese Anleitung liest deine versteckten Einstellungen über Shizuku oder Porter (nur lesend). Installiere und starte Porter und komm dann zurück.</string>
+    <string name="contribution_install_shizuku">Porter einrichten</string>
+    <string name="contribution_allow_shizuku">Amply in %1$s erlauben</string>
+    <string name="contribution_open_shizuku">%1$s öffnen</string>
+
+    <string name="contribution_intro_title">Hilf, Unterstützung für dein Gerät hinzuzufügen</string>
+    <string name="contribution_intro_body">Du schaltest die Akkuschutz-Einstellung deines Telefons ein paar Mal um, während Amply aufzeichnet, welche versteckten Einstellungen sich ändern. Nichts wird gesendet, bevor du es geprüft und ausgewählt hast, was enthalten sein soll.</string>
+    <string name="contribution_intro_candidate_note">Das liefert Kandidaten-Informationen, die einem Maintainer helfen. Es aktiviert keine Steuerung auf deinem Gerät.</string>
+
+    <string name="contribution_details_title">Über dieses Gerät</string>
+    <string name="contribution_details_required">Beide Antworten unten sind nötig. Selbst wenn die Erfassung nichts findet, sagen sie einem Maintainer, welche Software dein Telefon nutzt und wonach er suchen muss.</string>
+    <string name="contribution_feature_label">Name der Akkuschutz-Funktion</string>
+    <string name="contribution_feature_hint">Wie heißt sie auf deinem Telefon? z. B. „Akku schützen“, „Akkupflege“</string>
+    <string name="contribution_rom_label">Softwareversion</string>
+    <string name="contribution_rom_hint">Aus Einstellungen › Telefoninfo, z. B. „One UI 8“, „HyperOS 2“, „ColorOS 15“</string>
+    <string name="contribution_notes_label">Sonst noch etwas? (optional)</string>
+    <string name="contribution_notes_pii_warning">Gib keine Seriennummern, IMEI oder Kontonamen ein. Das landet in einem öffentlichen Bericht.</string>
+
+    <string name="contribution_capture_title">Jeden Modus erfassen</string>
+    <string name="contribution_capture_instructions">Stelle jeden Modus, den dein Telefon bietet (aus, jede Stufe, adaptiv), in deinen Akkueinstellungen ein, gib ihm hier einen Namen und erfasse ihn dann.</string>
+    <string name="contribution_open_native">Akkueinstellungen öffnen</string>
+    <string name="contribution_native_manual">Nicht gefunden? Such unter Einstellungen › Akku nach einer Option für Akkuschutz oder Ladelimit.</string>
+    <string name="contribution_mode_label_hint" formatted="false">Benenne diesen Modus, z. B. „Aus“, „Maximal 80%“</string>
+    <string name="contribution_capture_action">Diesen Modus erfassen</string>
+    <string name="contribution_label_required">Gib diesem Modus zuerst einen Namen.</string>
+    <string name="contribution_label_duplicate">Du hast schon einen Modus mit diesem Namen erfasst.</string>
+    <string name="contribution_status_no_change">Dieser Modus hat keine Einstellungen geändert, wurde aber trotzdem gespeichert.</string>
+    <string name="contribution_status_shizuku_required">Zum Erfassen ist Zugriff über Shizuku oder Porter nötig.</string>
+    <string name="contribution_capture_empty_error">Aus den Einstellungs-Providern konnte nichts gelesen werden. Prüfe, ob Shizuku oder Porter noch läuft, und versuch es erneut.</string>
+    <string name="contribution_undo_last">Letzten rückgängig machen</string>
+    <string name="contribution_restart">Von vorn beginnen</string>
+    <string name="contribution_modes_captured">Erfasste Modi: %1$d</string>
+    <string name="contribution_changed_count">Geänderte Einstellungen gegenüber dem vorherigen Modus: %1$d</string>
+    <string name="contribution_effect_prompt">Beim Laden bewirkt der Wechsel in diesen Modus…</string>
+    <string name="contribution_effect_started">Laden begann</string>
+    <string name="contribution_effect_stopped">Laden stoppte</string>
+    <string name="contribution_effect_nochange">Keine sichtbare Änderung</string>
+    <string name="contribution_effect_unsure">Nicht geprüft</string>
+
+    <string name="contribution_review_title">Prüfen, was gesendet wird</string>
+    <string name="contribution_review_body">Bekannte Ladeeinstellungen werden automatisch aufgenommen. Alles andere ist verborgen: Decke eine Zeile auf, um sie auf deinem Gerät anzusehen, und entscheide dann, ob sie aufgenommen wird.</string>
+    <string name="contribution_review_auto">Enthalten</string>
+    <string name="contribution_review_hidden">Verborgen</string>
+    <string name="contribution_review_reveal">Aufdecken</string>
+    <string name="contribution_review_include">In den öffentlichen Bericht aufnehmen</string>
+    <string name="contribution_review_empty_title">Keine Unterschiede gefunden</string>
+    <string name="contribution_review_empty_body">Zwischen den erfassten Modi hat sich in den Einstellungen secure, global und system nichts geändert. Das bedeutet meist eines davon:</string>
+    <string name="contribution_review_empty_causes">• Der Modus wurde zwischen den Erfassungen in den Systemeinstellungen nicht wirklich umgeschaltet.\n• Er wurde umgeschaltet, aber erfasst, bevor das System ihn übernommen hat. Warte, bis der Bildschirm des Herstellers den neuen Modus anzeigt, und erfasse dann.\n• Dieses ROM speichert den Modus an einer Stelle, die Amply nicht lesen kann.</string>
+    <string name="contribution_review_empty_hint">Aus diesem Durchlauf gibt es nichts zu senden, hier geht es also nicht weiter. Beginne von vorn und erfasse jeden Modus erneut, wenn du glaubst, dass einer der ersten beiden Punkte zutrifft. Wenn dein Telefon keine umschaltbare Akkuschutz-Einstellung hat oder sie an einer Stelle speichert, die Amply nicht lesen kann, lässt sich dieses Gerät auf diesem Weg nicht erfassen.</string>
+    <string name="contribution_review_nothing_included_title">Noch nichts aufgenommen</string>
+    <string name="contribution_review_nothing_included_body">Es haben sich Einstellungen geändert, aber noch keine ist im Bericht. Die Unterstützung für ein neues Gerät steckt meist in einer der Zeilen unten. Decke sie also auf, prüfe, dass nichts Persönliches darin steht, und nimm mindestens eine auf. Ein Bericht ohne Einstellungen ist nicht verwendbar.</string>
+
+    <string name="contribution_deliver_title">Senden</string>
+    <string name="contribution_deliver_preview">Genau dieser Text wird gesendet. Prüfe ihn noch einmal.</string>
+    <string name="contribution_open_issue">GitHub-Issue eröffnen</string>
+    <string name="contribution_copy_report">Bericht kopieren</string>
+    <string name="contribution_email">Stattdessen per E-Mail senden</string>
+    <string name="contribution_too_large">Der Bericht ist groß. Kopiere ihn und füge ihn in ein leeres Issue oder eine E-Mail ein.</string>
+    <string name="contribution_report_copied">Bericht kopiert</string>
+
+    <string name="contribution_next">Weiter</string>
+    <string name="contribution_back">Zurück</string>
+
+    <string name="dashboard_manufacturer_fallback">diese Geräte</string>
+    <string name="platform_name_lineageos">LineageOS</string>
+    <string name="setup_unsupported_probe_hint">Wenn du Shizuku oder Porter verbindest, kann Amply angeben, welche Methode zur Ladesteuerung dein ROM nutzt. Das hilft zu klären, ob Unterstützung möglich ist.</string>
+    <string name="setup_unsupported_allow_shizuku_action">Amply in %1$s erlauben</string>
+    <string name="dashboard_applying">Wird angewendet…</string>
+    <string name="dashboard_device_line">%1$s · Android API %2$d</string>
+    <string name="dashboard_waiting_target">Amply wartet, bis das System auf %1$s umschaltet. Das kann etwa 15 Sekunden dauern…</string>
+    <string name="dashboard_waiting_replug">Das System übernimmt das, wenn du das Ladegerät das nächste Mal absteckst und wieder einsteckst</string>
+    <string name="dashboard_hw_unconfirmed">Die Lade-Hardware hat %1$s noch nicht bestätigt. Möglicherweise wird es nicht angewendet</string>
+
+    <string name="dashboard_enforcement_candidate_title">Die Ladebegrenzung ist hier nicht bestätigt</string>
+    <string name="dashboard_enforcement_candidate_body">Dein Build akzeptiert ein Ladelimit, aber ob die Lade-Hardware es tatsächlich einhält, ist von Build zu Build verschieden, und Amply kann es von außen nicht erkennen: Ein Akku, der unterhalb des Limits ruht, sieht genauso aus wie einer, der wegen Hitze oder eines schwachen Ladegeräts pausiert. Du kannst die Steuerung trotzdem einschalten. Amply behauptet dann nicht, dass das Limit funktioniert, und schaltet die Steuerung wieder aus, falls es je sieht, dass der Akku über das Limit hinaus lädt.</string>
+    <string name="dashboard_enforcement_candidate_action">Trotzdem aktivieren</string>
+    <string name="dashboard_enforcement_prove_action">Prüfen, ob es funktioniert</string>
+    <string name="dashboard_enforcement_candidate_mapping_title">Amply kennt diesen Build noch nicht</string>
+    <string name="dashboard_enforcement_candidate_mapping_body" formatted="false">Amply weiß noch nicht, was die Akkuschutz-Einstellung dieses Builds bewirkt, daher bleibt seine Ladesteuerung aus. Die Prüfung findet es heraus, indem sie die Einstellung während des Ladens ändert und beobachtet, was der Akku tut. Wenn das Limit funktioniert, schaltet Amply seine Ladesteuerung für diesen Build ein, mit einem Limit von 80%.</string>
+    <string name="dashboard_enforcement_unverified_title">Ladelimit nicht bestätigt</string>
+    <string name="dashboard_enforcement_unverified_body">Die Steuerung ist verfügbar, aber nichts, was Amply sehen kann, beweist, dass das Limit auf diesem Build funktioniert. Amply achtet weiter auf das Gegenteil: Wenn der Akku dabei beobachtet wird, wie er über das Limit hinaus lädt, schaltet Amply seine Ladesteuerung wieder aus.</string>
+    <string name="dashboard_enforcement_unverified_note">Gesetzt, aber auf diesem Build nicht als wirksam bestätigt</string>
+    <string name="dashboard_cap_unconfirmed_note">Gesetzt. Die Lade-Hardware hat das Limit nicht bestätigt</string>
+    <string name="dashboard_enforcement_self_qualified_title">Du hast das Ladelimit hier nachgewiesen</string>
+    <string name="dashboard_enforcement_self_qualified_body">Die geführte Prüfung hat dein Laden am Limit gestoppt, wieder gestartet und ein zweites Mal gestoppt. Die Lade-Hardware hält das Limit auf diesem Build also wirklich ein. Dieses Ergebnis gilt nur für diesen Build: Ein Systemupdate ersetzt ihn, und du kannst die Prüfung danach erneut durchführen.</string>
+    <string name="dashboard_enforcement_refuted_title">Die Ladebegrenzung funktioniert auf diesem Build nicht</string>
+    <string name="dashboard_enforcement_refuted_body">Dein Build hat das Limit akzeptiert und dann darüber hinaus geladen, die Lade-Hardware ignoriert es also. Amply hat seine Ladesteuerung hier ausgeschaltet, statt einen Schutz anzuzeigen, der nicht echt ist. Ein Bericht hilft, diesen Build untersuchen zu lassen.</string>
+    <string name="dashboard_enforcement_candidate_hero_title">Ladesteuerung ist nicht eingeschaltet</string>
+    <string name="dashboard_enforcement_candidate_hero_body">Amply kann das Laden auf diesem Build steuern, kann aber nicht bestätigen, dass das Limit hält. Mit der Karte unten schaltest du die Steuerung trotzdem ein.</string>
+    <string name="dashboard_enforcement_candidate_mapping_hero_body">Amply weiß noch nicht, was die Akkuschutz-Einstellung dieses Builds bewirkt. Die Prüfung in der Karte unten findet es heraus.</string>
+    <string name="dashboard_enforcement_refuted_hero_title">Die Ladebegrenzung funktioniert hier nicht</string>
+    <string name="dashboard_settling_fallback_target">die neue Laderichtlinie</string>
+    <string name="dashboard_session_once_title" formatted="false">Einmalige Ladung auf 100%</string>
+    <string name="dashboard_session_returns">%1$s kehrt bei 100%% oder beim Abstecken automatisch zurück.</string>
+    <string name="dashboard_policy_desc_fixed">Diese Laderichtlinie stoppt das Laden bei %1$d%%, um den Akku langfristig zu schonen.</string>
+    <string name="dashboard_policy_desc_adaptive">Das System entscheidet, wann es deine Ladung zurückhält, meist über Nacht, und lädt fertig, bevor du normalerweise absteckst. Zu anderen Zeiten hält es eventuell nicht zurück.</string>
+    <string name="dashboard_policy_desc_full" formatted="false">Diese Laderichtlinie lädt den Akku ohne Limit vollständig auf 100%.</string>
+    <string name="dashboard_policy_desc_pause" formatted="false">Diese Laderichtlinie lädt auf 100%, pausiert dann und lädt den Akku nahe voll nach.</string>
+    <string name="dashboard_fullcharge_active_title">Einmalige Vollladung läuft</string>
+    <string name="dashboard_fullcharge_idle_title">Brauchst du einen vollen Akku?</string>
+    <string name="dashboard_fullcharge_recorded_title">Einmalige Ladung vermerkt</string>
+    <string name="dashboard_fullcharge_recorded_body" formatted="false">Laden auf 100% ist nicht bestätigt. Wiederherstellen beendet die vermerkte Ladung.</string>
+    <string name="dashboard_fullcharge_idle_body" formatted="false">Erlaube vorübergehend 100% und stelle danach automatisch deine schützende Laderichtlinie wieder her.</string>
+    <string name="dashboard_fullcharge_restore">Schutz jetzt wiederherstellen</string>
+    <string name="dashboard_fullcharge_start" formatted="false">Einmal auf 100% laden</string>
+    <string name="dashboard_policy_choice_fixed">%1$d%%</string>
+    <string name="dashboard_policy_choice_adaptive">Adaptiv</string>
+    <string name="dashboard_policy_choice_100" formatted="false">100%</string>
+    <string name="dashboard_policy_choice_pause">Pause</string>
+    <string name="dashboard_policy_card_title">Laderichtlinie</string>
+    <string name="dashboard_native_settings">Systemeinstellungen</string>
+    <string name="dashboard_reconnect_title">Wiederverbinden-Geste</string>
+    <string name="dashboard_reconnect_body_on" formatted="false">Steck beim 80%-Limit mindestens 2 Sekunden ab und innerhalb von 10 Sekunden wieder ein. Eine dauerhafte Benachrichtigung hält die Geste zuverlässig.</string>
+    <string name="dashboard_reconnect_body_on_any_level">Steck bei jedem Ladestand, solange eine schützende Laderichtlinie gesetzt ist, mindestens 2 Sekunden ab und innerhalb von 10 Sekunden wieder ein. Eine dauerhafte Benachrichtigung hält die Geste zuverlässig.</string>
+    <string name="dashboard_reconnect_body_off">Lade optional einmal voll, indem du kurz absteckst und wieder einsteckst, während dein Ladelimit hält.</string>
+    <string name="dashboard_reconnect_body_off_any_level">Lade optional einmal voll, indem du bei jedem Ladestand kurz absteckst und wieder einsteckst.</string>
+    <string name="settings_charging_title">Laden</string>
+    <string name="settings_charging_subtitle_on">Wiederverbinden-Geste an</string>
+    <string name="settings_charging_subtitle_off">Wiederverbinden-Geste aus</string>
+    <string name="settings_reconnect_category">Auslöser</string>
+    <string name="settings_reconnect_enabled_title">Wiederverbinden-Geste</string>
+    <string name="settings_reconnect_enabled_body">Achtet auf kurzes Abstecken und Wiedereinstecken, das eine einmalige Vollladung startet. Zeigt währenddessen eine dauerhafte Benachrichtigung.</string>
+    <string name="settings_reconnect_enabled_unavailable">Auf diesem Gerät nicht verfügbar</string>
+    <string name="settings_reconnect_any_level_title">Jeder Ladestand</string>
+    <string name="settings_reconnect_any_level_body" formatted="false">Die Geste scharf schalten, sobald eine schützende Laderichtlinie erkannt wird, nicht nur, während das 80%-Limit den Akku hält.</string>
+    <string name="settings_reconnect_notification_actions_category">Benachrichtigungs-Buttons</string>
+    <string name="settings_reconnect_notification_actions_hint">Wähle bis zu drei Lademodi. Sie erscheinen als Buttons in der Benachrichtigung der Wiederverbinden-Geste und ändern dein Laden dauerhaft.</string>
+    <string name="settings_reconnect_any_level_hint" formatted="false">Empfindlicher: Jedes Abstecken und Wiedereinstecken von 2–10 Sekunden startet eine Vollladung, z. B. auch unter 80%. Kurze Stromunterbrechungen unter 2 Sekunden, etwa wenn ein Auto beim Starten die USB-Stromversorgung unterbricht, lösen nie aus.</string>
+    <string name="settings_reconnect_any_level_only_hint">Dieses Gerät meldet, wenn ein Ladelimit gesetzt ist, aber nicht, wenn es gerade aktiv hält. Daher funktioniert die Geste bei jedem Ladestand, solange ein Limit aktiv ist.</string>
+    <string name="dashboard_shizuku_title">Besser mit %1$s</string>
+    <string name="dashboard_shizuku_body">Mit %1$s liest Amply die Laderichtlinie exakt zurück, statt sich auf den Hardwarezustand und die letzte Anforderung zu verlassen.</string>
+    <string name="dashboard_shizuku_required_title">%1$s nötig, um das Laden zu ändern</string>
+    <string name="dashboard_shizuku_required_body">Dieses Gerät speichert seine Ladeeinstellung an einer Stelle, die nur %1$s ändern kann. Verbinde %1$s, um die Laderichtlinie zu wechseln; bis dahin bleibt die Ladesteuerung deaktiviert.</string>
+    <string name="dashboard_shizuku_allow">Zugriff erlauben</string>
+    <string name="dashboard_shizuku_open">%1$s öffnen</string>
+    <string name="dashboard_adb_copied">ADB-Befehl kopiert</string>
+    <string name="dashboard_weblink_copied">Link zum Web-Helfer kopiert</string>
+    <string name="dashboard_clip_label_setup_command">Amply-Einrichtungsbefehl</string>
+    <string name="dashboard_clip_label_web_helper">Link zum Amply-Web-Helfer</string>
+    <string name="dashboard_wss_grant_failed_toast">Die Berechtigung konnte nicht über %1$s erteilt werden. Stell sicher, dass Amply in %1$s erlaubt ist.</string>
+    <string name="dashboard_quickaccess_title">Schnellzugriff</string>
+    <string name="dashboard_quickaccess_body" formatted="false">Starte eine Vollladung, ohne die App zu öffnen: Füge das Amply-Widget zu deinem Startbildschirm hinzu oder die Kachel „Einmal 100%“ zu den Schnelleinstellungen.</string>
+    <string name="dashboard_quickaccess_add_widget">Widget hinzufügen</string>
+    <string name="dashboard_quickaccess_add_tile">Kachel hinzufügen</string>
+    <string name="dashboard_quickaccess_dismiss">Schließen</string>
+    <string name="dashboard_quickaccess_widget_manual">Widgets lassen sich hier nicht direkt anheften. Drücke lange auf deinen Startbildschirm und füge das Amply-Widget aus der Widget-Auswahl hinzu.</string>
+    <string name="dashboard_quickaccess_tile_manual">Öffne die Schnelleinstellungen, tippe auf den Bearbeiten-Button und zieh die Amply-Kachel an ihren Platz.</string>
+
+    <string name="dashboard_interruption_title_restored">Ladelimit nach Unterbrechung wiederhergestellt</string>
+    <string name="dashboard_interruption_title_pending">Ladelimit braucht deine Aufmerksamkeit</string>
+    <string name="dashboard_interruption_title_unconfirmed">Wiederherstellung des Ladelimits nicht bestätigt</string>
+    <string name="dashboard_interruption_reason_user">Amply wurde beendet, während es eine vorübergehende Vollladung überwachte.</string>
+    <string name="dashboard_interruption_reason_other">Amply wurde unterbrochen, während es eine vorübergehende Vollladung überwachte.</string>
+    <string name="dashboard_interruption_outcome_restored">Dein Ladelimit wurde jetzt wiederhergestellt.</string>
+    <string name="dashboard_interruption_outcome_pending">Dein Ladelimit konnte noch nicht wiederhergestellt werden. Amply versucht es weiter. Prüfe die aktuelle Laderichtlinie unten.</string>
+    <string name="dashboard_interruption_outcome_unconfirmed">Dein Ladelimit wurde erneut geschrieben, aber die Lade-Hardware hat es nicht bestätigt. Prüfe die aktuelle Laderichtlinie unten.</string>
+    <string name="dashboard_interruption_dismiss_action">Schließen</string>
+
+    <string name="dashboard_alarm_title">Ladealarm</string>
+    <string name="dashboard_alarm_body_on">Amply erinnert dich ans Abstecken, wenn das Laden dein Ziel erreicht. Funktioniert ohne besondere Einrichtung.</string>
+    <string name="dashboard_alarm_body_off">Lass dich bei einem gewählten Ladestand ans Abstecken erinnern, auch ohne ADB, Shizuku oder Porter.</string>
+    <string name="dashboard_alarm_target_label">Alarm bei %1$d%%</string>
+    <string name="dashboard_alarm_notifications_blocked">Benachrichtigungen sind aus, daher kann der Alarm dich nicht erinnern.</string>
+    <string name="dashboard_alarm_notifications_fix_action">Einschalten</string>
+    <string name="alarm_channel_name">Ladealarm</string>
+    <string name="alarm_channel_description">Erinnert dich ans Abstecken, wenn der Akku den gewählten Ladestand erreicht</string>
+    <string name="alarm_notification_title">Zeit zum Abstecken</string>
+    <string name="alarm_notification_body">Der Akku hat %1$d%% erreicht. Steck ab, um ihn zu schonen.</string>
+
+    <string name="monitor_channel_name">Hintergrundüberwachung</string>
+    <string name="monitor_channel_description">Wird angezeigt, während Amply den Akku im Hintergrund überwacht</string>
+    <string name="monitor_notification_title">Amply überwacht den Akku</string>
+    <string name="monitor_notification_body">Behält deinen Ladestand im Blick.</string>
+
+    <string name="dashboard_effect_charging">Lädt · %1$s</string>
+    <string name="dashboard_effect_connected_not_charging">Verbunden · lädt nicht · %1$s</string>
+    <string name="dashboard_effect_connected">Verbunden · %1$s</string>
+    <string name="dashboard_effect_full">Voll · %1$s</string>
+    <string name="dashboard_effect_on_battery">Akkubetrieb · %1$s</string>
+    <string name="dashboard_effect_unknown">Stromstatus nicht gemeldet</string>
+
+    <string name="battery_info_summary">%1$s · %2$s · %3$s</string>
+    <string name="battery_info_summary_power">%1$s · %2$s · %3$s · %4$s</string>
+    <string name="battery_value_not_reported">Nicht gemeldet</string>
+    <string name="battery_value_unknown">Unbekannt</string>
+    <string name="battery_value_not_charging">Lädt nicht</string>
+    <string name="battery_value_none">—</string>
+    <string name="battery_hub_title">Akku &amp; Laden</string>
+    <string name="battery_hub_history_action">Ladeverlauf</string>
+    <string name="battery_hub_section_now">Jetzt</string>
+    <string name="battery_hub_section_charge">Ladung</string>
+    <string name="battery_hub_section_charge_live">Diese Ladung</string>
+    <string name="battery_hub_section_charge_last">Letzte Ladung</string>
+    <string name="battery_hub_teaser_none">Noch keine Ladung aufgezeichnet</string>
+    <string name="battery_hub_teaser_indeterminate">Der Akku kann gerade nicht gelesen werden</string>
+    <string name="battery_hub_teaser_loading">Wird geladen…</string>
+    <string name="battery_hub_teaser_unavailable">Statistiken sind gerade nicht verfügbar</string>
+    <string name="battery_hub_teaser_open_action">Ladevorgang ansehen</string>
+    <string name="battery_detail_section_battery">Dieser Akku</string>
+    <string name="battery_detail_section_charger">Dieses Ladegerät</string>
+    <string name="battery_detail_status">Status</string>
+    <string name="battery_detail_power_source">Stromquelle</string>
+    <string name="battery_detail_technology">Technologie</string>
+    <string name="battery_detail_health">Akkuzustand</string>
+    <string name="battery_detail_cycle_count">Ladezyklen</string>
+    <string name="battery_detail_charger_max">Ladegerät max.</string>
+    <string name="battery_detail_charge_counter">Verbleibende Ladung</string>
+
+    <string name="battery_metric_open_action">Messwert-Details öffnen</string>
+    <string name="battery_metric_level_title">Ladestand</string>
+    <string name="battery_metric_level_explainer">Wie voll der Akku ist, in Prozent. Das ist eine Schätzung des Telefons und keine direkte Messung, daher kann der Wert springen, wenn die Schätzung korrigiert wird.</string>
+    <string name="battery_metric_power_title">Ladeleistung</string>
+    <string name="battery_metric_power_explainer">Wie schnell Energie in den Akku fließt, gemessen am Akku selbst (Spannung x Strom). Sie ist normalerweise zu Beginn einer Ladung am höchsten und sinkt gegen Ende. Sie wird nur aufgezeichnet, während der Akku tatsächlich Ladung aufnimmt.</string>
+    <string name="battery_metric_voltage_title">Spannung</string>
+    <string name="battery_metric_voltage_explainer">Die Zellspannung des Akkus. Sie steigt, während sich der Akku füllt, und sinkt unter Last. Sie folgt also dem Ladestand, nicht dem Ladetempo.</string>
+    <string name="battery_metric_current_title">Aktueller Strom</string>
+    <string name="battery_metric_current_explainer">Der Strom, der in den Akku hinein- oder aus ihm herausfließt. Positiv bedeutet normalerweise Laden und negativ Entladen, aber das Vorzeichen legt der Hersteller fest, daher melden manche Geräte es umgekehrt.</string>
+    <string name="battery_metric_temperature_title">Temperatur</string>
+    <string name="battery_metric_temperature_explainer">Die vom Telefon gemeldete Akkutemperatur. Anhaltende Hitze lässt einen Akku am schnellsten altern, daher ist eine kühle Ladung schonender als eine schnelle, die heiß wird.</string>
+    <string name="battery_metric_min">Minimum</string>
+    <string name="battery_metric_avg">Durchschnitt</string>
+    <string name="battery_metric_max">Maximum</string>
+
+    <string name="charge_time_title">Ladezeit</string>
+    <string name="charge_time_headline_full_countdown">Voll in etwa %1$s</string>
+    <string name="charge_time_headline_full_reference">Von hier aus typischerweise etwa %1$s bis voll</string>
+    <string name="charge_time_headline_eighty_countdown">80%% in etwa %1$s</string>
+    <string name="charge_time_headline_eighty_reference">Von hier aus typischerweise etwa %1$s bis 80%%</string>
+    <string name="charge_time_to_eighty" formatted="false">Bis 80%</string>
+    <string name="charge_time_to_full" formatted="false">Bis 100%</string>
+    <string name="charge_time_avg_speed">Ø Tempo</string>
+    <string name="charge_time_value_missing">Noch nicht genug Daten</string>
+    <string name="charge_time_split_title">Wohin die Zeit geht</string>
+    <string name="charge_time_split_to_fifty" formatted="false">Bis 50%</string>
+    <string name="charge_time_split_fifty_eighty" formatted="false">50–80%</string>
+    <string name="charge_time_split_eighty_hundred" formatted="false">80–100%</string>
+    <string name="charge_time_trickle_note" formatted="false">Das letzte Stück dauert am längsten: Dein Gerät lädt nahe 100% absichtlich langsamer, um den Akku zu schonen.</string>
+    <plurals name="charge_time_provenance_same_type">
+        <item quantity="one">Aus %1$d Ladung mit dieser Art Ladegerät</item>
+        <item quantity="other">Aus %1$d Ladungen mit dieser Art Ladegerät</item>
+    </plurals>
+    <plurals name="charge_time_provenance_pooled">
+        <item quantity="one">Aus %1$d Ladung, über alle Ladegerättypen</item>
+        <item quantity="other">Aus %1$d Ladungen, über alle Ladegerättypen</item>
+    </plurals>
+    <string name="charge_time_loading">Deine Ladezeiten werden berechnet…</string>
+    <string name="charge_time_unavailable">Statistiken sind gerade nicht verfügbar</string>
+    <string name="charge_time_not_enough">Amply muss noch ein paar Ladungen mehr aufzeichnen, bevor es schätzen kann, wie lange deine dauern.</string>
+    <string name="battery_status_charging">Lädt</string>
+    <string name="battery_status_discharging">Entlädt</string>
+    <string name="battery_status_not_charging">Lädt nicht</string>
+    <string name="battery_status_plugged_not_charging">Angeschlossen, lädt nicht</string>
+    <string name="battery_status_full">Voll</string>
+    <string name="battery_health_good">Gut</string>
+    <string name="battery_health_overheat">Überhitzt</string>
+    <string name="battery_health_dead">Defekt</string>
+    <string name="battery_health_over_voltage">Überspannung</string>
+    <string name="battery_health_failure">Unbekannter Fehler</string>
+    <string name="battery_health_cold">Kalt</string>
+    <string name="battery_plug_unplugged">Nicht angeschlossen</string>
+    <string name="battery_plug_ac">Netzteil</string>
+    <string name="battery_plug_usb">USB</string>
+    <string name="battery_plug_wireless">Kabellos</string>
+    <string name="battery_plug_other">Angeschlossen</string>
+
+    <string name="setup_oem_guide_title">Schütze deinen Akku in den Systemeinstellungen</string>
+    <string name="setup_oem_guide_open_action">Akkueinstellungen öffnen</string>
+    <string name="setup_oem_guide_samsung">Samsung-Telefone bieten einen Akkuschutz unter Einstellungen → Akku → Akkuschutz. Amply kann ihn auf diesem Gerät nicht direkt steuern, aber du kannst ihn dort einschalten.</string>
+    <string name="setup_oem_guide_oneplus">OnePlus- und Oppo-Telefone bieten eine Ladebegrenzung unter Einstellungen → Akku → Akkuzustand (oder Intelligentes Laden). Amply kann sie auf diesem Gerät nicht direkt steuern, aber du kannst sie dort aktivieren.</string>
+    <string name="setup_oem_guide_xiaomi">Xiaomi-, Redmi- und POCO-Telefone bieten eventuell eine Ladebegrenzung oder einen Ladeschutz unter Einstellungen → Akku → Akkuschutz. Amply kann das auf diesem Gerät nicht direkt steuern, aber du kannst dort danach suchen.</string>
+    <string name="setup_oem_guide_nothing">Nothing-Telefone bieten ein Ladelimit unter „Akkuzustand“ in den Akkueinstellungen. Amply kann es auf diesem Gerät nicht direkt steuern, aber du kannst dort ein Limit einstellen.</string>
+    <string name="setup_oem_guide_lenovo">Manche Lenovo-Geräte bieten einen Akkuschutzmodus in den Akkueinstellungen. Amply kann ihn auf diesem Gerät nicht direkt steuern, aber du kannst ihn dort einschalten.</string>
+    <string name="setup_oem_guide_google">Such unter Einstellungen → Akku nach der Ladeoptimierung. Amply kann sie auf diesem Gerät nicht direkt steuern.</string>
+    <string name="setup_oem_guide_lineageos">LineageOS bietet die Ladesteuerung unter Einstellungen → Akku. Amply kann sie auf diesem Gerät nicht direkt steuern, aber du kannst dort ein Limit einstellen.</string>
+    <string name="setup_oem_guide_generic">Dein Telefon bietet eventuell eine eingebaute Option für Akkuschutz oder Ladelimit in seinen Akkueinstellungen. Amply kann sie auf diesem Gerät nicht direkt steuern, aber ein Blick lohnt sich.</string>
+
+    <string name="widget_brand_status">Amply · %1$s</string>
+    <string name="widget_button_protect" formatted="false">∞80%</string>
+    <string name="widget_button_protect_fixed">∞%1$d%%</string>
+    <string name="widget_button_protect_adaptive">∞Auto</string>
+    <string name="widget_button_always_full" formatted="false">∞100%</string>
+    <string name="widget_button_pause_at_full">∞Pause</string>
+    <string name="widget_button_full_once" formatted="false">1×100%</string>
+    <string name="widget_status_charging_waiting" formatted="false">Laden auf 100% · wartet…</string>
+    <string name="widget_status_charging_once" formatted="false">Einmalige Ladung auf 100%</string>
+    <string name="widget_status_charging_replug" formatted="false">1×100% · zum Start neu einstecken</string>
+    <string name="widget_status_waiting_suffix">%1$s · wartet auf System…</string>
+    <string name="widget_status_replug_suffix">%1$s · zum Anwenden neu einstecken</string>
+    <string name="widget_status_unverified_suffix">%1$s · nicht bestätigt</string>
+    <string name="widget_status_enforcement_candidate">Ladebegrenzung aus (unbestätigt)</string>
+    <string name="widget_status_enforcement_refuted">Ladebegrenzung nicht verfügbar</string>
+    <string name="widget_label_limited">Begrenzt auf %1$d%%</string>
+    <string name="widget_label_unlimited" formatted="false">Unbegrenzt (100%)</string>
+    <string name="widget_label_adaptive">Adaptives Laden</string>
+    <string name="widget_label_pause_at_full">Bei voller Ladung pausieren</string>
+    <string name="widget_label_tap">Tippen, um ein Limit zu setzen</string>
+
+    <string name="dashboard_charging_title_charging">Lädt</string>
+    <string name="dashboard_charging_title_slow">Lädt langsam</string>
+    <string name="dashboard_charging_title_fast">Lädt schnell</string>
+    <string name="dashboard_charging_title_very_fast">Lädt sehr schnell</string>
+    <string name="dashboard_charging_title_connected">Verbunden</string>
+    <string name="dashboard_charging_title_idle">Akku</string>
+    <string name="dashboard_charging_open_action">Akku &amp; Laden öffnen</string>
+    <string name="dashboard_charging_history_hint">Schalte die Ladeaufzeichnung ein, um hier auch Kurven für Tempo, Leistung und Temperatur zu sehen</string>
+    <string name="dashboard_stats_last">Letzte Ladung: %1$s</string>
+    <string name="dashboard_stats_recording_empty">Aufzeichnung: noch kein abgeschlossener Ladevorgang</string>
+    <string name="dashboard_stats_loading">Wird geladen…</string>
+    <string name="dashboard_stats_unavailable">Statistiken sind gerade nicht verfügbar</string>
+    <string name="dashboard_charging_indeterminate">Der Akku kann gerade nicht gelesen werden</string>
+    <string name="dashboard_stats_live_since">Seit %1$s</string>
+    <string name="dashboard_stats_live_starting">Ladegerät erkannt, Aufzeichnung startet…</string>
+    <string name="dashboard_stats_live_start_failed">Ladegerät erkannt, Aufzeichnung konnte nicht starten</string>
+    <string name="dashboard_stats_retry_action">Erneut versuchen</string>
+    <plurals name="dashboard_stats_session_count">
+        <item quantity="one">%1$d aufgezeichneter Ladevorgang</item>
+        <item quantity="other">%1$d aufgezeichnete Ladevorgänge</item>
+    </plurals>
+    <string name="charge_history_title">Ladeverlauf</string>
+    <string name="charge_history_loading">Wird geladen…</string>
+    <string name="charge_history_unavailable">Der Ladeverlauf ist gerade nicht verfügbar</string>
+    <string name="stats_capture_title">Statistiken aufzeichnen</string>
+    <string name="stats_capture_subtitle">Zeichnet jede Ladung im Detail auf: Ladestand, Ladetempo und Temperatur im Zeitverlauf. Solange das an ist, zeigt Amply eine dauerhafte Benachrichtigung und läuft ununterbrochen.</string>
+    <string name="stats_capture_optin_action">Aufzeichnung starten</string>
+    <string name="stats_capture_optin_hint">Du kannst die Aufzeichnung unter Einstellungen › Ladeverlauf wieder ausschalten.</string>
+    <string name="stats_retention_title">Verlauf behalten für</string>
+    <string name="stats_retention_value">%1$d Tage</string>
+    <string name="stats_retention_footer">Ältere Ladungen werden automatisch gelöscht.</string>
+    <string name="stats_retention_footer_forever">Ladungen werden behalten, bis du sie löschst.</string>
+    <string name="stats_retention_forever">Für immer</string>
+    <string name="stats_storage_title">Belegter Speicher</string>
+    <string name="stats_empty">Noch keine Ladevorgänge aufgezeichnet. Schließ ein Ladegerät an, während die Aufzeichnung an ist, um einen zu erfassen.</string>
+    <string name="stats_clear_action">Statistikdaten löschen</string>
+    <string name="stats_clear_confirm_title">Statistiken löschen?</string>
+    <string name="stats_clear_confirm_message">Dadurch werden alle aufgezeichneten Ladevorgänge dauerhaft von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="stats_clear_confirm_positive">Löschen</string>
+    <string name="stats_action_cancel">Abbrechen</string>
+    <string name="stats_session_partial">Unvollständig</string>
+    <string name="stats_session_limit_likely">Limit wahrscheinlich erreicht</string>
+    <string name="stats_session_open_action">Ladevorgang ansehen</string>
+    <string name="stats_detail_title">Ladevorgang</string>
+    <string name="stats_detail_started">Begonnen</string>
+    <string name="stats_detail_ended">Beendet</string>
+    <string name="stats_detail_curve_title">Ladekurve</string>
+    <string name="stats_curve_empty">Keine Kurvendaten für diesen Ladevorgang</string>
+    <string name="stats_curve_axis_time_desc">Verstrichene Zeit</string>
+    <string name="stats_curve_series_percent">Ladestand</string>
+    <string name="stats_curve_series_power">Leistung</string>
+    <string name="stats_curve_series_temperature">Temperatur</string>
+    <string name="stats_curve_series_temperature_shape_only">Temperatur (nur Verlauf)</string>
+    <string name="stats_detail_level">Ladestand</string>
+    <string name="stats_detail_duration">Dauer</string>
+    <string name="stats_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="stats_duration_minutes">%1$d min</string>
+    <string name="stats_duration_seconds">%1$d s</string>
+    <string name="stats_detail_charging_type">Verbindung</string>
+    <string name="stats_detail_power_now">Leistung jetzt</string>
+    <string name="stats_detail_avg_power">Durchschnittsleistung</string>
+    <string name="stats_detail_peak_power">Spitzenleistung</string>
+    <string name="stats_detail_temperature">Temperaturbereich</string>
+    <string name="stats_detail_limit_likely">Limit wahrscheinlich erreicht</string>
+    <string name="stats_detail_partial_note">Dieser Ladevorgang ist unvollständig: Die Aufzeichnung begann mitten im Laden oder wurde durch einen Neustart der App oder des Geräts unterbrochen, daher können Dauer und Kurve lückenhaft sein.</string>
+    <string name="stats_detail_missing">Dieser Ladevorgang ist nicht mehr verfügbar</string>
+    <string name="stats_value_yes">Ja</string>
+    <string name="stats_value_no">Nein</string>
+    <string name="stats_charging_type_ac">Netzteil</string>
+    <string name="stats_charging_type_usb">USB</string>
+    <string name="stats_charging_type_wireless">Kabellos</string>
+    <string name="stats_charging_type_dock">Dock</string>
+    <string name="stats_charging_type_mixed">Gemischt</string>
+    <string name="stats_charging_type_unknown">Unbekannt</string>
+
+    <string name="app_name_upgraded_template">%1$s %2$s</string>
+    <string name="upgrade_loading">Wird geladen…</string>
+    <string name="upgrade_dismiss_action">Schließen</string>
+    <string name="upgrade_retry_action">Erneut versuchen</string>
+
+    <string name="settings_pro_subtitle_active">Upgrade aktiv, danke!</string>
+    <string name="settings_pro_subtitle_free">Kostenlose Version</string>
+    <string name="dashboard_upgrade_title">Extras freischalten</string>
+    <string name="dashboard_upgrade_body">Das Upgrade bringt zusätzliche Funktionen und unterstützt die Entwicklung.</string>
+    <string name="dashboard_upgrade_action">Upgrade</string>
+
+    <string name="tile_upgrade_required">Tippen, um mit %1$s freizuschalten</string>
+    <string name="widget_locked_body">Tippen, um das Widget freizuschalten</string>
+
+    <string name="widget_config_title">Widget-Buttons</string>
+    <string name="widget_config_picker_hint" formatted="false">Wähle bis zu drei Lademodi für dieses Widget. Sie ändern dein Laden dauerhaft; der 1×100%-Button ist immer da.</string>
+    <string name="widget_config_confirm_action">Speichern</string>
+    <string name="widget_config_done_action">Widget hinzufügen</string>
+    <string name="widget_config_loading">Dieses Gerät wird geprüft…</string>
+    <string name="widget_config_error">Amply konnte die Ladeeinrichtung gerade nicht lesen.</string>
+    <string name="widget_config_retry_action">Erneut versuchen</string>
+    <string name="widget_config_locked">Das Widget ist Teil des Upgrades. Du kannst es trotzdem platzieren, und es wird freigeschaltet, sobald du upgradest.</string>
+    <string name="widget_config_upgrade_action">Upgrade</string>
+    <string name="widget_config_unavailable">Amply kann das Laden auf diesem Gerät nicht steuern, daher bleiben die Buttons bei ihren Standardwerten.</string>
+    <string name="widget_config_not_configurable">Dieses Gerät bietet nur zwei Lademodi, daher zeigt das Widget bereits beide.</string>
+    <string name="widget_config_save_failed">Speichern hat nicht geklappt. Versuch es erneut.</string>
+    <string name="rules_title">Ladebedingungen</string>
+    <string name="rules_priority_note">Die oberste zutreffende Bedingung gewinnt.</string>
+    <string name="rules_empty_title">Noch keine Bedingungen</string>
+    <string name="rules_empty_body">Lass eine Laderichtlinie deiner Situation folgen: während ein Bluetooth-Gerät verbunden ist oder während du an einem bestimmten Ladegerät lädst.</string>
+    <string name="rules_add_action">Bedingung hinzufügen</string>
+    <string name="rules_active_marker">Jetzt aktiv</string>
+    <string name="rules_row_summary">%1$s · %2$s</string>
+    <string name="rules_kind_protection">Schont den Akku</string>
+    <string name="rules_kind_charge">Lädt voll</string>
+    <string name="rules_condition_bluetooth">Während %1$s verbunden ist</string>
+    <string name="rules_condition_bluetooth_unnamed">Während ein gekoppeltes Gerät verbunden ist</string>
+    <string name="rules_condition_charger">Beim Laden über %1$s</string>
+    <string name="rules_condition_charger_none">Kein Ladegerättyp ausgewählt</string>
+    <string name="rules_condition_separator">", "</string>
+    <string name="rules_condition_unsupported">Dieses Gerät kann nicht auf Ladegerät-Bedingungen reagieren.</string>
+    <string name="rules_policy_unavailable">Dieser Lademodus ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="rules_unavailable_body">Ladebedingungen laufen auf diesem Build nicht, daher ändert Amply die Ladeeinstellung nicht von selbst.</string>
+    <string name="rules_failure_warning">Die letzte Änderung konnte nicht angewendet werden. Amply versucht es weiter.</string>
+    <string name="rules_bluetooth_permission_warning">Der Bluetooth-Zugriff ist aus, daher können Geräte-Bedingungen nicht erkannt werden.</string>
+    <string name="rules_notification_footnote">Solange eine Bedingung an ist, zeigt Amply eine unauffällige Benachrichtigung, um auf sie achten zu können.</string>
+    <string name="rules_action_edit">Bearbeiten</string>
+    <string name="rules_action_delete">Löschen</string>
+    <string name="rules_action_move_up">Nach oben</string>
+    <string name="rules_action_move_down">Nach unten</string>
+
+    <string name="rules_editor_title_new">Neue Bedingung</string>
+    <string name="rules_editor_title_edit">Bedingung bearbeiten</string>
+    <string name="rules_editor_when_header">Wenn</string>
+    <string name="rules_editor_kind_bluetooth">Ein Bluetooth-Gerät ist verbunden</string>
+    <string name="rules_editor_kind_bluetooth_desc">Gilt, solange das Gerät verbunden ist, egal ob ein Ladegerät angeschlossen ist oder nicht.</string>
+    <string name="rules_editor_kind_charger">Laden an einem bestimmten Ladegerät</string>
+    <string name="rules_editor_kind_charger_desc">Nutzt den Ladegerättyp, den Android meldet, während ein Ladegerät angeschlossen ist.</string>
+    <string name="rules_editor_device_header">Gekoppeltes Gerät</string>
+    <string name="rules_editor_device_empty">Keine gekoppelten Bluetooth-Geräte gefunden.</string>
+    <string name="rules_editor_device_unnamed">Unbenanntes Gerät</string>
+    <string name="rules_editor_device_unpaired">Nicht mehr gekoppelt</string>
+    <string name="rules_editor_device_connected">Jetzt verbunden</string>
+    <string name="rules_editor_connection_unavailable">Verbindungsstatus nicht verfügbar</string>
+    <string name="rules_editor_charger_header">Ladegerättypen</string>
+    <string name="rules_editor_charger_hint">Wähle mindestens einen.</string>
+    <string name="rules_editor_charger_detected">Jetzt erkannt: %1$s</string>
+    <string name="rules_editor_charger_detected_unknown">Ladegerät angeschlossen, Typ nicht erkannt</string>
+    <string name="rules_editor_policy_header">Dann so laden</string>
+    <string name="rules_editor_label_header">Name (optional)</string>
+    <string name="rules_editor_label_hint">Auto</string>
+    <string name="rules_editor_label_helper">Der Name beschriftet nur die Bedingung. Er beeinflusst nicht, wann sie gilt.</string>
+    <string name="rules_editor_bluetooth_permission">Erlaube den Bluetooth-Zugriff, um ein gekoppeltes Gerät auszuwählen.</string>
+    <string name="rules_editor_bluetooth_permission_action">Erlauben</string>
+    <string name="rules_editor_save">Speichern</string>
+    <string name="rules_editor_more_actions">Weitere Optionen</string>
+    <string name="rules_editor_delete_title">Diese Bedingung löschen?</string>
+    <string name="rules_editor_delete_body">Sie gilt sofort nicht mehr und verschwindet aus der Liste.</string>
+    <string name="rules_editor_discard_title">Änderungen verwerfen?</string>
+    <string name="rules_editor_discard_body">Deine Änderungen an dieser Bedingung wurden nicht gespeichert.</string>
+    <string name="rules_editor_discard_confirm">Verwerfen</string>
+    <string name="rules_editor_discard_keep">Weiter bearbeiten</string>
+
+    <string name="rules_plug_ac">Netzteil</string>
+    <string name="rules_plug_usb">USB</string>
+    <string name="rules_plug_wireless">Kabellos</string>
+    <string name="rules_plug_dock">Dock</string>
+
+    <string name="dashboard_conditions_title">Ladebedingungen</string>
+    <string name="dashboard_conditions_open">Ladebedingungen öffnen</string>
+    <string name="dashboard_conditions_empty_body">Lass eine Laderichtlinie deiner Situation folgen, etwa wenn du dich mit deinem Auto verbindest.</string>
+    <string name="dashboard_conditions_empty_action">Eine einrichten</string>
+    <string name="dashboard_conditions_waiting">Wartet, bis eine zutrifft</string>
+    <string name="dashboard_conditions_active">Aktiv</string>
+    <string name="dashboard_conditions_unavailable_body" formatted="false">Ladebedingungen laufen auf diesem Build nicht. Amply hat hier nur das 80%-Limit bestätigt, daher ändert es das Laden nur, wenn du es anforderst.</string>
+    <string name="dashboard_hero_condition">Durch Bedingung gesetzt: %1$s</string>
+
+    <string name="settings_rules_title">Ladebedingungen</string>
+    <string name="settings_rules_subtitle_on">%1$d eingeschaltet</string>
+    <string name="settings_rules_subtitle_off">Lass eine Laderichtlinie deiner Situation folgen</string>
+
+    <string name="settings_backup_title">Sichern &amp; wiederherstellen</string>
+    <string name="settings_backup_subtitle">Deine Einstellungen und Ladebedingungen sichern oder wiederherstellen</string>
+    <string name="backup_export_title">Backup exportieren</string>
+    <string name="backup_export_subtitle">Deine Einstellungen und Ladebedingungen in einer Datei speichern</string>
+    <string name="backup_import_title">Backup importieren</string>
+    <string name="backup_import_subtitle">Einstellungen und Ladebedingungen aus einer Backup-Datei wiederherstellen</string>
+    <string name="backup_disclosure">Backup-Dateien sind nicht verschlüsselt. Sie enthalten die Namen und Adressen der Bluetooth-Geräte, die deine Ladebedingungen nutzen.</string>
+    <string name="backup_no_file_picker">Keine Dateiauswahl verfügbar</string>
+    <string name="backup_message_dismiss_action">Schließen</string>
+
+    <string name="backup_import_dialog_title">Dieses Backup wiederherstellen?</string>
+    <string name="backup_import_dialog_created">Erstellt am %1$s mit Amply %2$s</string>
+    <string name="backup_import_dialog_created_date">Erstellt am %1$s</string>
+    <string name="backup_import_dialog_created_version">Erstellt mit Amply %1$s</string>
+    <string name="backup_import_dialog_settings">Einstellungen: %1$s</string>
+    <string name="backup_import_dialog_settings_none">Keine Einstellungen</string>
+    <string name="backup_import_dialog_settings_separator">", "</string>
+    <plurals name="backup_import_dialog_rules">
+        <item quantity="one">%1$d Ladebedingung. Deine aktuellen Ladebedingungen werden ersetzt.</item>
+        <item quantity="other">%1$d Ladebedingungen. Deine aktuellen Ladebedingungen werden ersetzt.</item>
+    </plurals>
+    <string name="backup_import_dialog_rules_none">Keine Ladebedingungen. Deine aktuellen Ladebedingungen werden entfernt.</string>
+    <string name="backup_import_dialog_confirm_action">Wiederherstellen</string>
+    <string name="backup_part_theme">Darstellung</string>
+    <string name="backup_part_charge_alarm">Ladealarm</string>
+    <string name="backup_part_reconnect_gesture">Wiederverbinden-Geste</string>
+    <string name="backup_part_notification_buttons">Benachrichtigungs-Buttons</string>
+    <string name="backup_part_history_retention">Aufbewahrung des Verlaufs</string>
+
+    <string name="backup_message_export_saved">Backup gespeichert</string>
+    <string name="backup_message_export_failed">Das Backup konnte nicht gespeichert werden</string>
+    <string name="backup_message_read_failed">Die Datei konnte nicht gelesen werden</string>
+    <string name="backup_message_not_a_backup">Diese Datei ist kein Amply-Backup</string>
+    <string name="backup_message_newer_version">Dieses Backup braucht eine neuere Version von Amply (Backup-Format %1$d)</string>
+    <string name="backup_message_too_large">Diese Datei ist zu groß für ein Amply-Backup</string>
+    <string name="backup_message_pro_unknown">Dein Pro-Status konnte nicht bestätigt werden, versuch es erneut</string>
+    <string name="backup_message_imported">Backup wiederhergestellt.</string>
+    <string name="backup_message_imported_partial">Backup teilweise wiederhergestellt, einige Einstellungen konnten nicht geschrieben werden.</string>
+    <plurals name="backup_message_rules_imported">
+        <item quantity="one">%1$d Ladebedingung importiert.</item>
+        <item quantity="other">%1$d Ladebedingungen importiert.</item>
+    </plurals>
+    <string name="backup_message_rules_none">Ladebedingungen geleert, das Backup enthielt keine.</string>
+    <plurals name="backup_message_skipped">
+        <item quantity="one">%1$d unlesbarer Eintrag wurde übersprungen.</item>
+        <item quantity="other">%1$d unlesbare Einträge wurden übersprungen.</item>
+    </plurals>
+    <plurals name="backup_message_unsupported_rules">
+        <item quantity="one">%1$d Ladebedingung nutzt einen Lademodus, den dieses Gerät nicht bietet.</item>
+        <item quantity="other">%1$d Ladebedingungen nutzen einen Lademodus, den dieses Gerät nicht bietet.</item>
+    </plurals>
+    <string name="backup_message_gesture_downgraded">Wiederverbinden-Geste ausgeschaltet, sie ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="backup_message_notifications_denied">Benachrichtigungen wurden abgelehnt, daher wurden Alarm, Geste und Ladebedingungen ausgeschaltet importiert.</string>
+</resources>

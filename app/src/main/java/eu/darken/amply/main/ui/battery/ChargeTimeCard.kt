@@ -33,6 +33,7 @@ import eu.darken.amply.stats.core.ChargeTimeBasis
 import eu.darken.amply.stats.core.ChargeTimeEstimate
 import eu.darken.amply.stats.ui.ChargeTimeState
 import eu.darken.amply.stats.ui.StatsFormat
+import eu.darken.amply.stats.ui.durationUnits
 
 /**
  * How long a charge takes on this device, projected from the user's own recorded charges.
@@ -86,12 +87,12 @@ private fun ColumnScope.ReadyBody(state: ChargeTimeState.Ready) {
         if ((state.currentPercent ?: 0) < 80) {
             Figure(
                 label = stringResource(R.string.charge_time_to_eighty),
-                value = StatsFormat.duration(estimate.toEightyMillis) ?: missing,
+                value = StatsFormat.duration(estimate.toEightyMillis, durationUnits()) ?: missing,
             )
         }
         Figure(
             label = stringResource(R.string.charge_time_to_full),
-            value = StatsFormat.duration(estimate.toFullMillis) ?: missing,
+            value = StatsFormat.duration(estimate.toFullMillis, durationUnits()) ?: missing,
         )
         Figure(
             label = stringResource(R.string.charge_time_avg_speed),
@@ -132,7 +133,7 @@ private fun ColumnScope.ReadyBody(state: ChargeTimeState.Ready) {
  */
 @Composable
 private fun headline(state: ChargeTimeState.Ready): String {
-    val toFull = StatsFormat.duration(state.estimate.toFullMillis)
+    val toFull = StatsFormat.duration(state.estimate.toFullMillis, durationUnits())
     if (toFull != null) {
         return stringResource(
             if (state.charging) {
@@ -143,7 +144,7 @@ private fun headline(state: ChargeTimeState.Ready): String {
             toFull,
         )
     }
-    val toEighty = StatsFormat.duration(state.estimate.toEightyMillis)
+    val toEighty = StatsFormat.duration(state.estimate.toEightyMillis, durationUnits())
     if (toEighty != null) {
         return stringResource(
             if (state.charging) {
@@ -211,7 +212,7 @@ private fun ColumnScope.SplitBar(split: ChargeBandSplit) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    StatsFormat.duration(millis) ?: "",
+                    StatsFormat.duration(millis, durationUnits()) ?: "",
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

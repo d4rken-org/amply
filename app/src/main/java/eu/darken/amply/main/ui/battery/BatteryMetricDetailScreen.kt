@@ -38,6 +38,7 @@ import eu.darken.amply.common.compose.chart.YAxisSide
 import eu.darken.amply.stats.core.ChargeCurvePoint
 import eu.darken.amply.stats.core.MetricStats
 import eu.darken.amply.stats.ui.StatsFormat
+import eu.darken.amply.stats.ui.durationUnits
 
 /**
  * One metric of one charge session: its latest recorded value, its curve, its real min / average /
@@ -129,6 +130,7 @@ private fun CurveCard(state: BatteryMetricDetailState) {
     val color = MaterialTheme.colorScheme.primary
     val label = stringResource(metric.titleRes)
     val latest = state.curve.lastOrNull { metric.select(it) != null }?.let { metric.select(it) }
+    val units = durationUnits()
 
     AmplyCard(verticalArrangement = Arrangement.spacedBy(AmplyCardDefaults.ItemSpacing)) {
         Text(
@@ -150,7 +152,7 @@ private fun CurveCard(state: BatteryMetricDetailState) {
                 ),
             ),
             emptyLabel = stringResource(R.string.stats_curve_empty),
-            xAxisFormatter = { millis -> StatsFormat.elapsedAxis(millis.toLong()) },
+            xAxisFormatter = { millis -> StatsFormat.elapsedAxis(millis.toLong(), units) },
             xAxisContentDescription = stringResource(R.string.stats_curve_axis_time_desc),
             leftAxis = metric.chartAxis(),
             chartContentDescription = metric.format(latest)?.let { "$label: $it" },

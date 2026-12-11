@@ -97,6 +97,7 @@ fun StatsCurveChart(
     val percentEnd = lastPercent?.let { "$it%" }
     val powerEnd = StatsFormat.power(lastPower)
     val tempEnd = StatsFormat.temperature(lastTemp)
+    val units = durationUnits()
 
     val leftAxis = if (showAxes) {
         ChartAxis(
@@ -163,7 +164,7 @@ fun StatsCurveChart(
         emptyLabel = stringResource(R.string.stats_curve_empty),
         chartHeight = chartHeight,
         xAxisFormatter = if (showAxes) {
-            { millis: Float -> StatsFormat.elapsedAxis(millis.toLong()) }
+            { millis: Float -> StatsFormat.elapsedAxis(millis.toLong(), units) }
         } else {
             null
         },

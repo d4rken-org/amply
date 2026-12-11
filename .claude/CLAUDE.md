@@ -91,7 +91,8 @@ AIDL boundary: `app/src/main/aidl/eu/darken/amply/charging/core/access/shizuku/I
 - `app/build.gradle.kts` — flavors, build types, signing wiring, dependencies
 - `build.gradle.kts` (root) — plugin versions (AGP, KSP, Kotlin Compose, Hilt)
 - `.github/workflows/code-checks.yml` — CI (builds + tests + lint for both flavors)
-- `app/src/main/res/values/strings.xml` — extracted user-facing strings (system-surfaced text)
+- `app/src/main/res/values/strings.xml` — base English strings; translations live in `values-<locale>/`, checked by
+  `tools/i18n/check_translations.py`
 
 ## Rules
 
@@ -103,7 +104,7 @@ Always-loaded topic guidance lives in `.claude/rules/`:
 - `code-style.md` — Kotlin/Compose conventions, logging, DataStore
 - `testing.md` — JUnit 5 + Kotest conventions (JUnit 4 only for Robolectric)
 - `commit-guidelines.md` — commit/PR format and prefixes
-- `localization.md` — string extraction conventions and the current gap
+- `localization.md` — string conventions, shipped locales, keeping translations in sync
 - `agent-instructions.md` — sub-agent usage and working principles
 
 Loaded on demand, as skills (`.claude/skills/`) — there are **no nested `CLAUDE.md` files** in this repo, all

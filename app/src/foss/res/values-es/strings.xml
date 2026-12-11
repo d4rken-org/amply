@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Upgrade screen — the FOSS build unlocks the extras on trust, via GitHub Sponsors. -->
+    <string name="upgrade_screen_title">Apoya Amply</string>
+    <string name="upgrade_screen_preamble">Amply no tiene anuncios y no vende tus datos. El desarrollo continuo solo es posible gracias a ti.</string>
+    <string name="upgrade_screen_why_title">Qué desbloqueas</string>
+    <string name="upgrade_screen_why_body">• Historial de carga con curvas de cada carga\n• Widget para la pantalla de inicio\n• Icono de Ajustes rápidos\n• Apoyas el trabajo de código abierto</string>
+    <string name="upgrade_screen_how_title">Cómo ayudar</string>
+    <string name="upgrade_screen_how_body">¡Hazte patrocinador! Toca el botón de abajo para desbloquear todas las funciones extra y abrir mi perfil de GitHub Sponsors.</string>
+    <string name="upgrade_screen_sponsor_action">Patrocinar el desarrollo</string>
+    <string name="upgrade_screen_sponsor_action_hint">La alternativa son anuncios, analíticas y rastreadores 🙁</string>
+    <string name="upgrade_screen_thanks_toast">Gracias por apoyar el desarrollo de código abierto ❤️</string>
+    <string name="upgrade_screen_sponsor_return_too_quick">¿Ya de vuelta? ¡Tu apoyo mantiene vivo Amply!</string>
+
+    <!-- Status views, reached from the settings entry. -->
+    <string name="upgrade_screen_status_free_title">Versión gratuita</string>
+    <string name="upgrade_screen_status_free_body">Estás usando la versión gratuita de Amply. El control de carga sigue siendo gratuito. Las funciones extra se pueden desbloquear apoyando el desarrollo.</string>
+    <string name="upgrade_screen_status_free_action">Ver opciones de mejora</string>
+    <string name="upgrade_screen_status_upgraded_title">Mejora activa</string>
+    <string name="upgrade_screen_status_upgraded_body">Todas las funciones extra están desbloqueadas. Gracias por apoyar el desarrollo de código abierto ❤️</string>
+    <string name="upgrade_screen_supporter_since">Colaborador desde %1$s</string>
+    <string name="upgrade_screen_recurring_title">Sigue apoyando</string>
+    <string name="upgrade_screen_recurring_body">Amply sigue evolucionando con actualizaciones y correcciones. Si quieres sostener ese trabajo, considera una donación periódica a través de GitHub Sponsors.</string>
+    <string name="upgrade_screen_recurring_action">Abrir GitHub Sponsors</string>
+</resources>

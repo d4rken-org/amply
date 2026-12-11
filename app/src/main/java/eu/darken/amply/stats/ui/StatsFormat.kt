@@ -1,5 +1,9 @@
 package eu.darken.amply.stats.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import eu.darken.amply.R
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -7,15 +11,38 @@ import java.time.format.FormatStyle
 import eu.darken.amply.stats.core.ChargingType
 import java.util.Locale
 
+/**
+ * Unit patterns for [StatsFormat.duration] and [StatsFormat.elapsedAxis], e.g. "%1$dh %2$dm", with the locale
+ * of the resources they were read from. Resolve them with [durationUnits].
+ */
+data class DurationUnits(
+    val hoursMinutes: String,
+    val minutes: String,
+    val seconds: String,
+    val locale: Locale,
+)
+
+@Composable
+fun durationUnits(): DurationUnits = DurationUnits(
+    hoursMinutes = stringResource(R.string.stats_duration_hours_minutes),
+    minutes = stringResource(R.string.stats_duration_minutes),
+    seconds = stringResource(R.string.stats_duration_seconds),
+    locale = LocalConfiguration.current.locales[0],
+)
+
 /** Number/label formatting for the statistics UI. Units are formatted inline; labels use resources. */
 object StatsFormat {
 
-    fun duration(millis: Long?): String? {
+    fun duration(millis: Long?, units: DurationUnits): String? {
         if (millis == null || millis < 0) return null
         val totalMinutes = millis / 60_000
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60
-        return if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
+        return if (hours > 0) {
+            String.format(units.locale, units.hoursMinutes, hours, minutes)
+        } else {
+            String.format(units.locale, units.minutes, minutes)
+        }
     }
 
     fun power(milliwatts: Int?): String? =
@@ -25,10 +52,9 @@ object StatsFormat {
         tenthsC?.let { String.format(Locale.getDefault(), "%.1f °C", it / 10.0) }
 
     /** Elapsed-time axis tick: seconds under a minute (so short sessions still show a scale), else m/h. */
-    fun elapsedAxis(millis: Long): String {
-        if (millis < 0) return "0s"
-        if (millis < 60_000L) return "${millis / 1000L}s"
-        return duration(millis) ?: "0m"
+    fun elapsedAxis(millis: Long, units: DurationUnits): String {
+        if (millis < 60_000L) return String.format(units.locale, units.seconds, millis.coerceAtLeast(0L) / 1000L)
+        return duration(millis, units)!!
     }
 
     fun percentRange(start: Int?, end: Int?): String {

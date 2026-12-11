@@ -28,11 +28,25 @@ class StatsFormatTest {
         StatsFormat.percentSpan(42, null) shouldBe null
     }
 
+    private val english = DurationUnits("%1\$dh %2\$dm", "%1\$dm", "%1\$ds", Locale.US)
+
     @Test
     fun `elapsedAxis shows seconds under a minute, minutes above`() {
-        StatsFormat.elapsedAxis(0) shouldBe "0s"
-        StatsFormat.elapsedAxis(45_000) shouldBe "45s"
-        StatsFormat.elapsedAxis(90_000) shouldBe "1m"
+        StatsFormat.elapsedAxis(-5, english) shouldBe "0s"
+        StatsFormat.elapsedAxis(0, english) shouldBe "0s"
+        StatsFormat.elapsedAxis(45_000, english) shouldBe "45s"
+        StatsFormat.elapsedAxis(90_000, english) shouldBe "1m"
+    }
+
+    @Test
+    fun `duration fills the unit patterns and never rolls over into days`() {
+        StatsFormat.duration(null, english) shouldBe null
+        StatsFormat.duration(-1, english) shouldBe null
+        StatsFormat.duration(5 * 60_000L, english) shouldBe "5m"
+        StatsFormat.duration(72 * 60_000L, english) shouldBe "1h 12m"
+        StatsFormat.duration((123 * 60 + 59) * 60_000L, english) shouldBe "123h 59m"
+        StatsFormat.duration(65 * 60_000L, DurationUnits("%1\$d ч %2\$d мин", "%1\$d мин", "%1\$d с", Locale("ru"))) shouldBe
+            "1 ч 5 мин"
     }
 
     @Test

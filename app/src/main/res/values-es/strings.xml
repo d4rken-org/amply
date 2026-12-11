@@ -1,0 +1,1020 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Amply</string>
+    <string name="tile_label" formatted="false">100% una vez</string>
+    <string name="tile_active">Restaurar límite</string>
+    <string name="tile_override_active">Anulación temporal activa</string>
+    <string name="tile_replug_hint">Vuelve a conectar para aplicar</string>
+    <string name="tile_enforcement_unverified">Limitación de carga no confirmada en esta compilación</string>
+    <string name="tile_applying">Aplicando…</string>
+    <string name="widget_description">Controles de carga de Amply</string>
+    <string name="session_channel_name">Carga completa y restauración</string>
+    <string name="session_channel_description" formatted="false">Se muestra mientras Amply permite una carga completa y mientras restaura tu límite después</string>
+    <string name="session_notification_title" formatted="false">Cargando al 100% una vez</string>
+    <string name="session_notification_armed">Esperando un cargador</string>
+    <string name="session_notification_active" formatted="false">La protección de carga vuelve al llegar al 100% o al desconectar.</string>
+    <string name="session_notification_replug">Desconecta y vuelve a conectar el cargador para empezar la carga completa</string>
+    <string name="session_notification_grace">Vuelve a conectar en menos de %1$d segundos para cargar por completo</string>
+    <string name="session_notification_restore">Restaurar ahora</string>
+    <string name="gesture_channel_name">Gesto de reconexión</string>
+    <string name="gesture_channel_description" formatted="false">Se muestra mientras el gesto de reconexión para cargar al 100% espera una reconexión</string>
+    <string name="gesture_notification_title">El gesto de reconexión está activado</string>
+    <string name="gesture_notification_waiting">Esperando una desconexión y reconexión rápidas mientras tu límite de carga se mantiene.</string>
+    <string name="gesture_notification_waiting_limit">Esperando una desconexión y reconexión rápidas en tu límite del %1$d%%.</string>
+    <string name="gesture_notification_armed">Reconecta ahora: vuelve a conectar en menos de 10 segundos para cargar por completo.</string>
+    <string name="gesture_notification_armed_any_level">Listo con cualquier nivel de carga: desconecta durante 2 segundos y vuelve a conectar en menos de 10 para cargar por completo.</string>
+    <string name="gesture_notification_armed_limit">Listo en tu límite del %1$d%%: desconecta durante 2 segundos y vuelve a conectar en menos de 10 para cargar por completo.</string>
+    <string name="gesture_notification_armed_holding">Listo mientras tu límite de carga se mantiene: desconecta durante 2 segundos y vuelve a conectar en menos de 10 para cargar por completo.</string>
+    <string name="gesture_notification_waiting_any_level">Esperando una desconexión y reconexión rápidas con cualquier nivel de carga.</string>
+    <string name="gesture_notification_disable_hint">Puedes desactivar esta notificación (mantenla pulsada) sin detener el gesto.</string>
+    <string name="gesture_notification_action_protect_fixed">Limitar al %1$d%%</string>
+    <string name="gesture_notification_action_protect_adaptive">Carga adaptable</string>
+    <string name="gesture_notification_action_protect">Límite de carga</string>
+    <string name="gesture_notification_action_always_full" formatted="false">Siempre 100%</string>
+    <string name="gesture_notification_action_pause_at_full">Pausar al completar</string>
+    <string name="recovery_channel_name">Recuperación de la política de carga</string>
+    <string name="recovery_channel_description">Te avisa cuando no se pudo restaurar tu límite de carga de protección</string>
+    <string name="recovery_notification_title">El límite de carga requiere atención</string>
+    <string name="recovery_notification_body">Abre Amply y reinicia Shizuku o Porter para restaurar tu política de protección.</string>
+    <string name="recovery_notification_body_convergence">La política de protección se volvió a escribir, pero el hardware de carga aún no la ha confirmado. Abre Amply para comprobarlo.</string>
+    <string name="recovery_notification_body_unavailable">Tu modo de carga no se cambió. El control de carga no está disponible en este momento. Abre Amply para revisar tu configuración.</string>
+    <string name="recovering_notification_title">Restaurando el límite de carga</string>
+    <string name="recovering_notification_body">Confirmando la política de protección con el hardware de carga.</string>
+    <string name="setup_unsupported_title">Este dispositivo aún no es compatible</string>
+    <string name="setup_unsupported_body">Amply funciona cambiando el ajuste de protección de batería integrado en tu teléfono. Todavía no se ha adaptado a %1$s, pero puedes ayudarme a añadirlo.</string>
+    <string name="setup_unsupported_candidate_title">Ayuda a mapear esta compilación</string>
+    <string name="setup_unsupported_candidate_body">Aquí Amply solo sabe probar un ajuste. Registrar lo que hacen los demás modos de protección de batería de esta compilación ayuda a añadir compatibilidad completa.</string>
+    <string name="setup_unsupported_wizard_action">Ayudar a añadir compatibilidad (guiado)</string>
+    <string name="setup_unsupported_help_action">Más ayuda y contacto</string>
+    <string name="setup_unsupported_no_browser">No hay ningún navegador disponible. Copia el informe y abre GitHub manualmente.</string>
+    <string name="setup_unsupported_email_note">El informe de Amply incluye el modelo y los datos de compilación de tu dispositivo, la versión de Android, el estado de la batería, y la versión y la comprobación de compatibilidad de Amply. El informe no incluye números de serie, datos de cuentas ni datos de contacto.</string>
+    <string name="setup_unsupported_email_action">Contactar con soporte por correo</string>
+    <string name="setup_unsupported_email_body">¡Hola! Me encantaría que Amply admitiera el control de carga en mi dispositivo. He adjuntado los datos que recopiló Amply. Espero que te ayuden a añadir la compatibilidad. ¡Gracias!</string>
+    <string name="setup_unsupported_no_email">No hay ninguna app de correo disponible</string>
+
+    <string name="onboarding_welcome_title">Te damos la bienvenida a Amply</string>
+    <string name="onboarding_welcome_subtitle">Protege tu batería cada día. Carga por completo solo cuando tú lo decidas.</string>
+    <string name="onboarding_feature_protection_title" formatted="false">Mantén la protección al 80%</string>
+    <string name="onboarding_feature_protection_body">Cambia de política sin buscar entre los ajustes de Android.</string>
+    <string name="onboarding_feature_fullcharge_title">Carga completa una vez</string>
+    <string name="onboarding_feature_fullcharge_body">La protección vuelve automáticamente al completarse la carga o al desconectar.</string>
+    <string name="onboarding_feature_shortcut_title">Gesto de reconexión opcional</string>
+    <string name="onboarding_feature_shortcut_body">Desconecta y vuelve a conectar rápidamente para solicitar una carga completa.</string>
+    <string name="onboarding_next_action">Siguiente</string>
+    <string name="onboarding_continue_action">Empezar</string>
+    <string name="onboarding_caveats_title">Antes de empezar</string>
+    <string name="onboarding_caveat_compat_title">Amply no funciona en todos los dispositivos</string>
+    <string name="onboarding_caveat_compat_body">El control de carga necesita que la ROM de tu dispositivo lo admita y un permiso que las apps no pueden concederse a sí mismas. Lo configuras tú a mano.</string>
+    <string name="onboarding_caveat_support_title">Dispositivos compatibles</string>
+    <string name="onboarding_caveat_support_body">Actualmente: teléfonos Pixel 6a o posteriores con Android 15 o superior, Samsung con versiones verificadas de One UI, Xiaomi con HyperOS 2, OnePlus, Oppo o Realme con ColorOS 15, el Nothing Phone (3a) Pro con Nothing OS 4 y la Lenovo Tab V7 con Android 9. Amply comprueba tu dispositivo exacto y muestra lo que funciona.</string>
+    <string name="onboarding_caveat_setup_title">Requiere configuración manual</string>
+    <string name="onboarding_caveat_setup_body">Concedes el permiso tú mismo: con un comando ADB desde una computadora o mediante la app Shizuku o Porter. Algunos dispositivos requieren Shizuku o Porter. El panel te guía hacia la opción adecuada.</string>
+    <string name="onboarding_page_progress">Página %1$d de %2$d</string>
+
+    <!-- Charging policy labels -->
+    <string name="charging_policy_unrestricted_label" formatted="false">Sin restricciones (100%)</string>
+    <string name="charging_policy_adaptive_label">Carga adaptable</string>
+    <string name="charging_policy_fixed_label">Limitar al %1$d%%</string>
+    <string name="charging_policy_pause_at_full_label">Pausar al completar la carga</string>
+
+    <!-- Charging state messages (dashboard status line) -->
+    <string name="charging_message_setup_required">Requiere configuración</string>
+    <string name="charging_message_applying">Aplicando %1$s…</string>
+    <string name="charging_message_write_failed">Error de escritura</string>
+    <string name="charging_message_verified">Ajuste verificado: %1$s</string>
+    <string name="charging_message_applied_replug">Se estableció %1$s: vuelve a conectar el cargador para que el sistema lo aplique</string>
+    <string name="charging_message_saved_unconfirmed">Guardado: %1$s. El hardware de carga no lo ha confirmado</string>
+    <string name="charging_message_requested">Solicitado: %1$s</string>
+    <string name="charging_message_shizuku_granted">Permiso de %1$s concedido</string>
+    <string name="charging_message_shizuku_denied">No se concedió el permiso de %1$s</string>
+    <string name="charging_message_wss_granted">Acceso al control de carga concedido</string>
+    <string name="charging_message_wss_failed">No se pudo conceder el acceso al control de carga</string>
+
+    <!-- Charge observation reasons (dashboard status detail) -->
+    <string name="charging_reason_loading">Cargando</string>
+    <string name="charging_reason_state_unavailable">Estado no disponible</string>
+    <string name="charging_reason_write_failed">No se pudo escribir el ajuste</string>
+    <string name="charging_reason_qualification_not_running">No hay ninguna comprobación de cualificación en curso</string>
+    <string name="charging_reason_needs_setup">Concede el acceso al control de carga o conecta Shizuku o Porter</string>
+    <string name="charging_reason_policy_unsupported">%2$s no admite %1$s</string>
+    <string name="charging_reason_settings_unreadable">No se pueden leer los ajustes</string>
+    <string name="charging_reason_values_unrecognized">Valores no reconocidos: %1$s=%2$s, %3$s=%4$s</string>
+    <string name="charging_reason_value_unrecognized">Valor no reconocido: %1$s=%2$s</string>
+    <string name="charging_reason_nothing_never_set">El estado de la batería nunca se ha configurado en este teléfono. Elige primero un límite de carga en Amply o en los ajustes de batería.</string>
+    <string name="charging_reason_lenovo_never_set">El modo de protección de batería nunca se ha configurado en este dispositivo. Actívalo o desactívalo primero en Amply o en los ajustes de batería.</string>
+    <string name="charging_reason_hw_normal">El hardware de carga está en estado normal; sin Shizuku o Porter, Amply no puede distinguir entre carga sin restricciones y carga adaptable inactiva</string>
+    <string name="charging_reason_hw_too_cold">La carga está limitada por temperatura porque la batería está demasiado fría</string>
+    <string name="charging_reason_hw_too_hot">La carga está limitada por temperatura porque la batería está demasiado caliente</string>
+    <string name="charging_reason_hw_unrecognized">Android no informó de un estado reconocido del hardware de carga</string>
+    <string name="charging_reason_lab_diagnostics_only">Este adaptador del fabricante es solo de diagnóstico</string>
+
+    <!-- Adapter display names -->
+    <string name="adapter_name_detecting">Detectando…</string>
+    <string name="adapter_name_unsupported">Dispositivo no compatible</string>
+    <string name="adapter_name_pixel">Optimización de carga de Google Pixel</string>
+    <string name="adapter_name_samsung">Samsung (diagnóstico)</string>
+    <string name="adapter_name_samsung_protection">Protección de batería de Samsung</string>
+    <string name="adapter_name_xiaomi">Xiaomi (diagnóstico)</string>
+    <string name="adapter_name_xiaomi_protection">Protección de carga de Xiaomi</string>
+    <string name="adapter_name_oneplus">OnePlus/Oppo/Realme (diagnóstico)</string>
+    <string name="adapter_name_oplus_protection">Protección de carga de ColorOS</string>
+    <string name="adapter_name_nothing_protection">Estado de la batería de Nothing</string>
+    <string name="adapter_name_lenovo_protection">Protección de batería de Lenovo</string>
+    <string name="adapter_name_lineageos">Control de carga de LineageOS</string>
+    <string name="adapter_name_grapheneos">Límite de carga de GrapheneOS</string>
+
+    <!-- Adapter support detail (why a device is or isn\'t controllable) -->
+    <string name="adapter_detail_requires_pixel">Requiere un teléfono Google Pixel compatible</string>
+    <string name="adapter_detail_requires_android15">Requiere Android 15 o superior</string>
+    <string name="adapter_detail_requires_model" formatted="false">El límite del 80% es compatible oficialmente con los teléfonos Pixel 6a y posteriores</string>
+    <string name="adapter_detail_no_tablet">Las tablets Pixel no son compatibles</string>
+    <string name="adapter_detail_no_controller">El controlador de optimización de carga de Google no está disponible</string>
+    <string name="adapter_detail_disabled_build">Adaptador desactivado en esta versión de la app</string>
+    <string name="adapter_detail_pixel_ready">Los cambios de carga tardan unos 15 segundos en llegar al hardware</string>
+    <string name="adapter_detail_lab_diagnostics">Detectado solo para diagnóstico; no se ofrecen escrituras no verificadas</string>
+    <string name="adapter_detail_requires_samsung">Requiere un dispositivo Samsung con una versión verificada de One UI</string>
+    <string name="adapter_detail_samsung_no_key">El ajuste de protección de batería no existe en este dispositivo</string>
+    <string name="adapter_detail_secondary_user">La protección de carga afecta a todo el dispositivo; el control se limita al usuario principal</string>
+    <string name="adapter_detail_samsung_ready">Los cambios se aplican al hardware de inmediato</string>
+    <string name="adapter_detail_requires_xiaomi">Requiere un dispositivo Xiaomi verificado con HyperOS 2</string>
+    <string name="adapter_detail_requires_xiaomi_hyperos3">Requiere un dispositivo Xiaomi cualificado con HyperOS 3</string>
+    <string name="adapter_detail_xiaomi_ready">Los cambios de ajuste se aplican de inmediato; no hace falta volver a conectar</string>
+    <string name="adapter_detail_xiaomi_hyperos3_ready">Los cambios se aplican al hardware de inmediato</string>
+    <string name="adapter_detail_requires_oplus">Requiere un dispositivo OnePlus, Oppo o Realme con ColorOS 15</string>
+    <string name="adapter_detail_oplus_ready">En este dispositivo, el control de carga requiere Shizuku o Porter</string>
+    <string name="adapter_detail_requires_nothing">Requiere un teléfono Nothing cualificado con Android 16</string>
+    <string name="adapter_detail_nothing_ready">En este dispositivo, el control de carga requiere Shizuku o Porter</string>
+    <string name="adapter_detail_requires_lenovo">Requiere un dispositivo Lenovo cualificado con Android 9</string>
+    <string name="adapter_detail_lenovo_ready">En este dispositivo, el control de carga requiere Shizuku o Porter</string>
+    <string name="adapter_detail_requires_grapheneos">Requiere GrapheneOS</string>
+    <string name="adapter_detail_grapheneos_ready">El control de carga requiere Shizuku o Porter. El sistema solo aplica un cambio cuando vuelves a conectar el cargador.</string>
+    <string name="adapter_detail_requires_lineageos">Requiere un dispositivo LineageOS cualificado</string>
+    <string name="adapter_detail_lineageos_no_provider">El control de carga de LineageOS no está disponible en esta compilación</string>
+    <string name="adapter_detail_lineageos_ready">En este dispositivo, el control de carga requiere Shizuku o Porter</string>
+    <string name="adapter_detail_enforcement_candidate">La limitación de carga no está confirmada en esta compilación</string>
+    <string name="adapter_detail_enforcement_refuted">Esta compilación cargó por encima del límite que había aceptado, así que el control de carga está desactivado</string>
+    <string name="adapter_detail_none">No se conoce ningún adaptador de carga para este dispositivo</string>
+    <string name="adapter_candidate_hint_samsung_oneui9" formatted="false">En los ajustes de protección de batería de Samsung, elige Máximo y fija su límite en el 80%. Si ya muestra 80%, cámbialo a 85% y vuelve a ponerlo para que el límite se guarde.</string>
+    <string name="adapter_candidate_hint_samsung_oneui67" formatted="false">En los ajustes de protección de batería de Samsung, elige Máximo (la carga se detiene al 80%).</string>
+    <string name="adapter_candidate_hint_oplus_coloros16" formatted="false">En los ajustes de batería, activa Límite de carga y fíjalo en el 80%.</string>
+
+    <!-- Access backend detail + summary labels -->
+    <string name="access_wss_granted">Acceso al control de carga concedido</string>
+    <string name="access_wss_not_granted">Acceso al control de carga no concedido</string>
+    <string name="manager_name_any">Shizuku o Porter</string>
+    <string name="access_shizuku_not_installed">Ni Shizuku ni Porter están instalados</string>
+    <string name="access_shizuku_not_running">%1$s está instalado, pero no se está ejecutando</string>
+    <string name="access_shizuku_not_granted">Permiso de %1$s no concedido</string>
+    <string name="access_shizuku_ready">%1$s listo</string>
+    <string name="access_manager_server_too_old">%1$s necesita una actualización para funcionar con Amply</string>
+    <string name="access_manager_client_too_old">Amply necesita una actualización para funcionar con esta versión de %1$s</string>
+    <string name="access_read_blocked">Android bloquea que terceros lean este ajuste oculto</string>
+    <string name="access_label_wss_shizuku">Acceso del sistema + %1$s</string>
+    <string name="access_label_wss">Acceso del sistema</string>
+    <string name="access_label_shizuku">%1$s</string>
+    <string name="access_label_setup_required">Requiere configuración</string>
+
+    <!-- Dashboard status card (observation title + detail, policy short labels) -->
+    <string name="dashboard_status_verified_active">Política activa: %1$s</string>
+    <string name="dashboard_status_setup_required">Requiere configuración</string>
+    <string name="dashboard_status_unsupported">Dispositivo no compatible</string>
+    <string name="dashboard_status_unknown">Política no verificada</string>
+    <string name="dashboard_detail_hw_confirmed">Confirmado por el hardware de carga de Android</string>
+    <string name="dashboard_detail_readback">Leído de nuevo mediante %1$s</string>
+    <string name="dashboard_detail_system_managed">Activado automáticamente por el sistema porque el dispositivo permanece conectado durante largos periodos</string>
+    <string name="dashboard_detail_readback_conditional">Modo establecido y leído de nuevo mediante %1$s; el sistema decide cuándo se aplica</string>
+    <string name="dashboard_detail_last_requested">Última solicitud de Amply; conecta %1$s para una lectura exacta</string>
+    <string name="dashboard_policy_adaptive">Carga adaptable</string>
+    <string name="dashboard_policy_full" formatted="false">Carga al 100%</string>
+    <string name="dashboard_policy_fixed">Límite del %1$d%%</string>
+    <string name="dashboard_policy_pause_at_full">Pausar al completar</string>
+
+    <!-- Diagnostics status line -->
+    <string name="diagnostics_status_ready">Listo para capturar una referencia.</string>
+    <string name="diagnostics_status_baseline_captured">Referencia capturada (%1$d ajustes). Cambia un ajuste nativo y luego compara.</string>
+    <string name="diagnostics_status_capture_failed">No se pudo capturar la referencia</string>
+    <string name="diagnostics_status_compare_complete">Comparación completada. Revisa abajo los cambios censurados.</string>
+    <string name="diagnostics_status_compare_failed">No se pudo comparar</string>
+
+    <!-- Shared actions -->
+    <string name="action_back">Atrás</string>
+    <string name="action_refresh">Actualizar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_settings">Ajustes</string>
+
+    <!-- General settings + theme enums -->
+    <string name="settings_general_title">General</string>
+    <string name="settings_general_appearance">Apariencia</string>
+    <string name="settings_general_theme_mode">Modo del tema</string>
+    <string name="settings_general_theme_style">Estilo del tema</string>
+    <string name="settings_general_accent_color">Color de acento</string>
+    <string name="settings_general_accent_material_you">Controlado por Material You</string>
+    <string name="theme_mode_system">Según el sistema</string>
+    <string name="theme_mode_dark">Oscuro</string>
+    <string name="theme_mode_light">Claro</string>
+    <string name="theme_style_default">Predeterminado</string>
+    <string name="theme_style_material_you">Material You</string>
+    <string name="theme_style_medium_contrast">Contraste medio</string>
+    <string name="theme_style_high_contrast">Contraste alto</string>
+    <string name="theme_color_green">Verde Amply</string>
+    <string name="theme_color_blue">Azul</string>
+
+    <!-- Settings root -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_version">Amply %1$s</string>
+    <string name="settings_general_subtitle">Tema y apariencia</string>
+    <string name="settings_charging_history_title">Historial de carga</string>
+    <string name="settings_charging_history_subtitle_on">Registrando cargas</string>
+    <string name="settings_charging_history_subtitle_off">Sin registrar</string>
+    <string name="settings_category_advanced">Avanzado</string>
+    <string name="settings_diagnostics_title">Ayudar a añadir compatibilidad</string>
+    <string name="settings_diagnostics_subtitle_ready">Guía a un mantenedor para añadir tu dispositivo · Shizuku o Porter listo</string>
+    <string name="settings_diagnostics_subtitle_setup">Guía a un mantenedor para añadir tu dispositivo · Requiere configurar Shizuku o Porter</string>
+    <string name="settings_category_other">Otros</string>
+    <string name="settings_support_title">Soporte</string>
+    <string name="settings_support_subtitle">Ayuda, contacto y registros de depuración</string>
+    <string name="settings_changelog_title">Registro de cambios</string>
+    <string name="settings_acknowledgements_title">Agradecimientos</string>
+    <string name="settings_acknowledgements_subtitle">Créditos, licencias y agradecimientos</string>
+    <string name="settings_privacy_title">Política de privacidad</string>
+    <string name="settings_privacy_subtitle">Cómo trata Amply los datos</string>
+
+    <!-- Acknowledgements -->
+    <string name="settings_ack_thanks">Gracias</string>
+    <string name="settings_ack_fabian_title">Fabian</string>
+    <string name="settings_ack_fabian_subtitle">Por la idea inicial de la app</string>
+    <string name="settings_ack_aosp_title">Comunidad de código abierto de Android</string>
+    <string name="settings_ack_aosp_subtitle">La plataforma y las herramientas sobre las que se construye Amply</string>
+    <string name="settings_ack_shizuku_title">Shizuku</string>
+    <string name="settings_ack_shizuku_subtitle">API privilegiada y puente de permisos · Apache 2.0</string>
+    <string name="settings_ack_porter_title">Porter SDK</string>
+    <string name="settings_ack_porter_subtitle">Cliente de API privilegiada para Porter y Shizuku · Apache 2.0 / MIT</string>
+    <string name="settings_ack_libraries">Bibliotecas</string>
+    <string name="settings_ack_kotlin_title">Kotlin</string>
+    <string name="settings_ack_kotlin_subtitle">JetBrains · Apache 2.0</string>
+    <string name="settings_ack_compose_title">Jetpack Compose y AndroidX</string>
+    <string name="settings_ack_compose_subtitle">Google · Apache 2.0</string>
+    <string name="settings_ack_dagger_title">Dagger y Hilt</string>
+    <string name="settings_ack_dagger_subtitle">Google · Apache 2.0</string>
+
+    <!-- Support screen -->
+    <string name="settings_support_documentation_title">Documentación</string>
+    <string name="settings_support_documentation_subtitle">Guía de configuración y uso</string>
+    <string name="settings_support_issue_title">Gestor de incidencias</string>
+    <string name="settings_support_issue_subtitle">Informa de un problema reproducible</string>
+    <string name="settings_support_contact_title">Contactar con el desarrollador</string>
+    <string name="settings_support_contact_subtitle">support@darken.eu</string>
+    <string name="settings_support_debug_category">Depuración</string>
+    <string name="settings_support_record_stop_title">Detener registro de depuración</string>
+    <string name="settings_support_record_start_title">Grabar registro de depuración</string>
+    <string name="settings_support_record_recording_subtitle">Registrando eventos de la app · reproduce el problema ahora</string>
+    <string name="settings_support_record_idle_subtitle">Registra eventos detallados de la app mientras reproduces un problema</string>
+    <string name="settings_support_share_title">Compartir el último registro de depuración</string>
+    <string name="settings_support_share_none">No hay grabaciones completadas</string>
+    <string name="settings_support_clear_title">Borrar registros de depuración</string>
+    <string name="settings_support_clear_subtitle">Elimina las grabaciones completadas de este dispositivo</string>
+    <string name="settings_support_consent_title">¿Grabar registro de depuración?</string>
+    <string name="settings_support_consent_body">Amply registrará eventos de la app, el modelo del dispositivo, la versión de Android y los resultados del control de carga. Los registros se quedan en este dispositivo hasta que los compartas o elimines expresamente.</string>
+    <string name="settings_support_consent_start">Iniciar</string>
+    <string name="settings_support_clear_confirm_title">¿Eliminar registros de depuración?</string>
+    <string name="settings_support_clear_confirm_body">Se eliminarán todas las grabaciones de depuración completadas de Amply.</string>
+    <string name="settings_support_clear_confirm_action">Eliminar</string>
+    <string name="settings_support_no_log">No hay ningún registro de depuración completado</string>
+    <string name="settings_support_share_chooser">Compartir registro de depuración de Amply</string>
+    <string name="settings_no_browser">No hay ningún navegador disponible para abrir el enlace</string>
+    <string name="settings_no_email">No hay ninguna app de correo disponible</string>
+
+    <!-- Support: completed-recordings count (positive counts only; zero uses settings_support_share_none) -->
+    <plurals name="settings_support_recordings">
+        <item quantity="one">%1$d grabación completada</item>
+        <item quantity="many">%1$d grabaciones completadas</item>
+        <item quantity="other">%1$d grabaciones completadas</item>
+    </plurals>
+
+    <!-- Access setup guide -->
+    <string name="setup_access_ready_title">El control está listo</string>
+    <string name="setup_access_setup_title">Configura el control de carga</string>
+    <string name="setup_access_ready_body">El acceso al control de carga está concedido.</string>
+    <string name="setup_access_setup_body">Amply necesita un permiso permanente de Android para cambiar la política de carga.</string>
+    <string name="setup_access_option_shizuku">Opción 1 · %1$s (recomendado)</string>
+    <string name="setup_access_shizuku_hint">Con %1$s, Amply puede confirmar la política configurada y ejecutar diagnósticos, no solo escribirla. Inicia o instala %1$s y autoriza a Amply; el permiso permanente se concede entonces automáticamente. El botón de abajo es una alternativa manual por si eso falla.</string>
+    <string name="setup_access_grant_shizuku">Conceder permiso con %1$s</string>
+    <string name="setup_access_granting_shizuku">Concediendo…</string>
+    <string name="setup_access_allow_shizuku">Autorizar a Amply en %1$s</string>
+    <string name="setup_access_open_shizuku">Abrir %1$s</string>
+    <string name="setup_access_option_computer">Opción 2 · Computadora</string>
+    <string name="setup_access_webusb_hint">Lo más fácil: no hace falta instalar ADB. En la computadora a la que está conectado tu teléfono, abre este enlace en Chrome o Edge para conceder el control por USB. Shizuku o Porter siguen siendo necesarios para los diagnósticos y para una lectura fiable.</string>
+    <string name="setup_access_copy_webusb">Copiar enlace del asistente web</string>
+    <string name="setup_access_adb_hint">O, si ya tienes ADB configurado en esa computadora, ejecuta:</string>
+    <string name="setup_access_copy_adb">Copiar comando ADB</string>
+    <string name="setup_access_adb_refresh_note">Amply detecta el permiso automáticamente en cuanto se ejecuta el comando, o toca Actualizar en la barra superior.</string>
+
+    <!-- Guided qualification run: proves the charging hardware obeys a limit, rather than only
+         accepting the setting. Copy avoids "test" as a verb for the user's action, because what is
+         being tested is the phone, not them. -->
+    <string name="qualification_title">Comprobar el límite de carga</string>
+    <string name="qualification_back">Atrás</string>
+    <string name="qualification_continue">Continuar</string>
+    <string name="qualification_start">Iniciar la comprobación</string>
+    <string name="qualification_cancel">Detener la comprobación</string>
+    <string name="qualification_done">Listo</string>
+    <string name="qualification_share_result">Compartir el resultado</string>
+
+    <string name="qualification_intro_title">¿Funciona realmente el límite aquí?</string>
+    <string name="qualification_intro_body">Tu teléfono acepta un límite de carga, pero en algunas compilaciones nada detrás de él llega a detener la carga. Amply no puede distinguirlo solo observando: una batería en reposo por debajo del límite se ve exactamente igual que una detenida por calor o por un cargador débil.</string>
+    <string name="qualification_intro_what_happens">Esta comprobación lo resuelve. Amply fija un límite por debajo de tu nivel actual y espera a que la carga se detenga, sube el límite y espera a que vuelva a empezar, y luego lo baja otra vez. Solo un límite real que funciona hace eso a demanda. Deja el cargador conectado todo el tiempo. Suele tardar entre 30 y 90 minutos.</string>
+    <!-- Candidate adapters: what the build's setting does is itself the open question. -->
+    <string name="qualification_intro_candidate_title">¿Qué hace el ajuste de esta compilación?</string>
+    <string name="qualification_intro_candidate_body">Amply aún no sabe qué hace el ajuste de protección de batería de esta compilación. El mismo ajuste puede significar cosas distintas en compilaciones distintas, y la única forma de averiguarlo es cambiarlo mientras el teléfono carga y observar lo que hace la batería.</string>
+    <string name="qualification_intro_candidate_what_happens" formatted="false">Primero, Amply desactiva la protección de batería durante un rato para medir lo rápido que carga tu teléfono. Después activa el límite del 80% mientras la batería sigue por debajo del 80% y espera a que la carga se detenga ahí, desactiva la protección y espera a que la carga vuelva a empezar, y activa el límite una vez más. Deja el cargador conectado todo el tiempo. La mayor parte del tiempo se va en cargar hasta el 80%, así que tarda lo que necesite tu cargador. Usa un cargador lento para esto, como un cargador básico de 5–10 W o el puerto USB de una computadora: un cargador rápido llena la batería por encima del límite antes de que la comprobación pueda verla subir.</string>
+    <string name="qualification_intro_restore">Tu propio ajuste de carga se restaura al final, y también si detienes la comprobación, desconectas el cargador o el teléfono se reinicia a mitad.</string>
+    <string name="qualification_intro_resolving">Comprobando el ajuste de carga de este teléfono…</string>
+
+    <string name="qualification_precheck_title">Antes de empezar</string>
+    <string name="qualification_precheck_checking">Comprobando…</string>
+    <string name="qualification_precheck_ready">Todo está listo.</string>
+    <string name="qualification_precheck_plan_variable">Amply fijará primero el límite en el %1$d%%, que está por debajo del nivel actual de tu batería, así que la carga debería detenerse casi de inmediato.</string>
+    <!-- Labelled figures, shared by the pre-check and the running step so both read the same way. -->
+    <string name="qualification_status_label_battery">Batería ahora</string>
+    <string name="qualification_status_label_required">Necesario para empezar</string>
+    <string name="qualification_status_label_charging">Cargando</string>
+    <string name="qualification_status_label_eta">Tiempo restante a este ritmo</string>
+    <string name="qualification_status_value_percent">%1$d%%</string>
+    <string name="qualification_status_value_charging_yes">Sí</string>
+    <string name="qualification_status_value_charging_no">Ahora mismo no</string>
+    <string name="qualification_status_value_eta_minutes">Unos %1$d minutos</string>
+    <string name="qualification_status_value_eta_hour">Alrededor de una hora</string>
+    <string name="qualification_status_value_eta_over_hour">Más de una hora</string>
+    <string name="qualification_precheck_plan_fixed">Tu teléfono ofrece un único límite del %1$d%%, así que Amply cargará primero hasta justo por debajo de él. Esa parte puede tardar un rato.</string>
+    <string name="qualification_precheck_plan_fixed_candidate">Amply cargará primero hasta el %1$d%%, luego activará el límite del %2$d%% y observará cómo la batería sube hasta él y se detiene ahí. Eso puede tardar un rato. Usa un cargador lento para esto, como un cargador básico de 5–10 W o el puerto USB de una computadora: un cargador rápido llena la batería por encima del límite antes de que la comprobación pueda verla subir.</string>
+
+    <string name="qualification_blocked_no_adapter">Amply no sabe cómo fijar un límite de carga en este dispositivo, así que no hay nada que comprobar.</string>
+    <string name="qualification_blocked_nothing_to_prove">Ya se sabe que el límite de carga funciona en este dispositivo, así que no hay nada que comprobar.</string>
+    <string name="qualification_blocked_control_unavailable">El control de carga no está disponible en este dispositivo, así que una comprobación no puede cambiar nada.</string>
+    <string name="qualification_blocked_refuted">Ya se vio a esta compilación cargar por encima de su límite, así que no queda nada que comprobar.</string>
+    <string name="qualification_blocked_latches_at_plug">Este sistema solo aplica un nuevo ajuste de carga cuando vuelves a conectar el cargador, así que una comprobación que cambia el ajuste con el cargador conectado no puede medir nada.</string>
+    <string name="qualification_blocked_no_testable_cap">Este dispositivo solo ofrece un modo de carga automático, que el sistema activa cuando lo decide. No hay ningún límite fijo que comprobar.</string>
+    <string name="qualification_blocked_access">Amply todavía no tiene el acceso que necesita para cambiar el ajuste de carga.</string>
+    <string name="qualification_access_not_installed_body">La comprobación cambia el ajuste de carga mediante Shizuku o Porter. Instala e inicia Porter y luego vuelve.</string>
+    <string name="qualification_access_setup_action">Cómo configurar Porter</string>
+    <string name="qualification_access_allow_action">Autorizar a Amply en %1$s</string>
+    <string name="qualification_access_open_action">Abrir %1$s</string>
+    <string name="qualification_blocked_session">Hay una carga completa temporal en curso. Deja que termine primero.</string>
+    <string name="qualification_blocked_recovery">Amply aún tiene pendiente restaurar un ajuste de carga anterior en tu teléfono. Eso tiene que terminar primero.</string>
+    <string name="qualification_blocked_not_charging">Conecta el cargador y déjalo conectado.</string>
+    <string name="qualification_blocked_battery_level">Tu batería está demasiado baja para esta comprobación ahora mismo. Cárgala un poco y vuelve.</string>
+    <string name="qualification_blocked_rule_active">Una de tus condiciones de carga está controlando el límite ahora mismo. La comprobación sobrescribiría lo que esa condición aún tiene pendiente, así que no puede ejecutarse hasta que la condición deje de cumplirse.</string>
+    <string name="qualification_blocked_baseline_unreadable">Amply no puede leer tu ajuste de carga actual, así que no sabe qué restaurar después. No lo va a adivinar.</string>
+    <string name="qualification_blocked_battery_too_full">Tu batería está casi llena. A este nivel deja de cargar por sí sola, así que la comprobación no podría distinguirlo de un límite que funciona. Gasta algo de batería primero y vuelve.</string>
+    <string name="qualification_blocked_above_approach_start">Deja el cargador desconectado hasta que la batería esté al %1$d%% o menos, luego vuelve a conectarlo y empieza.</string>
+
+    <string name="qualification_running_title">Comprobando</string>
+    <string name="qualification_phase_preflight">Preparando la comprobación del límite del %1$d%%.</string>
+    <string name="qualification_phase_charge_up">Cargando hasta justo por debajo del %1$d%%, porque el límite solo se puede comprobar cerca del nivel que fija. Esta parte tarda lo que necesite tu cargador.</string>
+    <string name="qualification_phase_baseline">Midiendo lo rápido que carga normalmente tu teléfono, para tener algo con lo que comparar el límite del %1$d%%.</string>
+    <string name="qualification_phase_cut_1">El límite está fijado en el %1$d%%. Esperando a ver que la carga se detiene y sigue detenida.</string>
+    <string name="qualification_phase_resume">El límite está ahora por encima del %1$d%%. Esperando a ver que la carga vuelve a empezar: esta es la parte que nada más puede simular.</string>
+    <string name="qualification_phase_cut_2">El límite vuelve a estar en el %1$d%%. Esperando a ver que la carga se detiene por segunda vez.</string>
+    <!-- Candidate runs: protection is off while charging up, the cap is switched on below it, and the
+         release removes it again. The charge-up names the level it charges to, every other the cap. -->
+    <string name="qualification_phase_charge_up_candidate">Cargando hasta el %1$d%% con el límite desactivado, para que la comprobación pueda ver la batería subir hasta el límite desde abajo. Esta parte tarda lo que necesite tu cargador.</string>
+    <string name="qualification_phase_cut_1_candidate">El límite del %1$d%% está activado. Esperando a que la batería suba hasta el %1$d%% y se detenga ahí.</string>
+    <string name="qualification_phase_resume_candidate">El límite del %1$d%% vuelve a estar desactivado. Esperando a ver que la carga vuelve a empezar, que es la parte que nada más puede simular.</string>
+    <!-- Shown instead of the phase sentence while that phase's write has not been acknowledged: the
+         phase is recorded before its write lands, and the phase sentences describe a finished change. -->
+    <string name="qualification_running_applying_limit">Fijando el límite en el %1$d%%…</string>
+    <string name="qualification_running_removing_limit">Quitando el límite…</string>
+    <string name="qualification_running_step">Paso %1$d de %2$d · %3$s</string>
+    <string name="qualification_phase_step_charge_up">Cargando hasta el límite</string>
+    <string name="qualification_phase_step_charge_up_candidate">Cargando hasta el %1$d%%</string>
+    <string name="qualification_phase_step_baseline">Midiendo la velocidad de carga normal</string>
+    <string name="qualification_phase_step_cut_1">Esperando a que la carga se detenga</string>
+    <string name="qualification_phase_step_resume">Esperando a que la carga vuelva a empezar</string>
+    <string name="qualification_phase_step_cut_2">Esperando a que la carga se detenga de nuevo</string>
+    <string name="qualification_running_leave_hint">Puedes salir de esta pantalla y bloquear el teléfono. La comprobación sigue en marcha y la encontrarás aquí cuando vuelvas.</string>
+
+    <string name="qualification_result_passed_title">El límite funciona en esta compilación</string>
+    <string name="qualification_result_passed_body">La carga se detuvo en el límite, volvió a empezar cuando se subió el límite y se detuvo una segunda vez. Amply ha activado sus controles de carga para esta compilación. Una actualización del sistema sustituye la compilación, y después puedes volver a ejecutar esta comprobación.</string>
+    <string name="qualification_result_refuted_title">El límite no funciona aquí</string>
+    <string name="qualification_result_refuted_body">Tu teléfono aceptó el límite y siguió cargando por encima de él, así que nada detrás del ajuste está deteniendo la carga. Amply ha desactivado aquí sus controles de carga en lugar de mostrar una protección que no es real. Enviar el resultado ayuda a que se revise esta compilación.</string>
+    <string name="qualification_result_inconclusive_title">Sin una respuesta clara</string>
+    <string name="qualification_result_aborted_title">La comprobación se detuvo antes de tiempo</string>
+    <string name="qualification_result_no_cut_body">La carga nunca se detuvo después de fijar el límite, pero tampoco lo superó nunca, así que esto no prueba nada en ningún sentido: un cargador lento puede verse igual. No se registró nada. Puedes intentarlo de nuevo.</string>
+    <string name="qualification_result_no_resume_body">La carga se detuvo, pero no volvió a empezar cuando se subió el límite. Eso puede deberse a una batería llena, un cargador débil o un teléfono caliente en lugar de un límite que no funciona, así que no se registró nada. Inténtalo de nuevo con otro cargador o con el teléfono más fresco.</string>
+    <string name="qualification_result_no_recut_body">La carga se detuvo y volvió a empezar, pero no se detuvo la segunda vez. No se registró nada. Puedes intentarlo de nuevo.</string>
+    <string name="qualification_result_cap_mismatch_body">La comprobación no confirmó que la carga se detenga en el límite solicitado, así que Amply no ha activado el control a partir de este resultado. Enviarlo ayuda a mapear lo que hace el ajuste de esta compilación.</string>
+    <string name="qualification_result_no_signal_body">Amply no pudo leer nada fiable sobre cuánta carga estaba entrando en este teléfono, así que no puede valorar el resultado. No se registró nada.</string>
+    <string name="qualification_result_near_full_body">Tu batería se llenó durante la comprobación. Una batería llena deja de cargar por sí sola, así que a partir de ahí Amply no puede distinguirlo de un límite que funciona. No se registró nada. Inténtalo de nuevo desde un nivel de batería más bajo.</string>
+    <string name="qualification_result_charge_up_body">La batería no llegó al límite a tiempo. No se registró nada. Un cargador más rápido ayudaría.</string>
+    <string name="qualification_result_no_baseline_body">Entraba muy poca carga en tu teléfono como para que la comprobación tuviera algo con lo que comparar: un cargador débil, una batería casi llena o un teléfono que no informa de su carga con precisión. No se registró nada. Inténtalo de nuevo con otro cargador y desde un nivel de batería más bajo.</string>
+    <string name="qualification_result_precondition_body">La comprobación nunca llegó a empezar. No se registró nada.</string>
+    <string name="qualification_result_signal_too_coarse_body">Tu teléfono informa de cuánta carga está entrando con muy poca frecuencia para esta comprobación. Con actualizaciones tan espaciadas, una carga que nunca se detuvo y una que se detuvo a demanda se ven iguales, así que Amply no dará un veredicto en ningún sentido. No se registró nada.</string>
+    <string name="qualification_result_plug_signal_lost_body">Tu teléfono dejó de indicar que el cargador estaba conectado mientras Amply tenía fijado el límite más bajo. Algunas compilaciones lo indican así cuando el límite entra en acción, y se ve igual si el cable se soltó. Amply no puede distinguir ambos casos, así que no puede terminar la comprobación. Asegúrate de que el cable esté bien conectado e inténtalo de nuevo. Si la comprobación sigue terminando aquí, esta compilación oculta la información que necesita, y enviar el resultado ayuda.</string>
+    <string name="qualification_result_approach_overshot_body">La batería ya estaba demasiado cerca del límite, o por encima de él, antes de que la comprobación pudiera activarlo. No se registró nada. Inténtalo de nuevo con un cargador más lento. Si no se pudo leer el nivel de batería, espera a que el teléfono muestre un porcentaje e inténtalo de nuevo.</string>
+    <string name="qualification_result_no_approach_body">La batería no se cargó hasta el límite mientras la comprobación esperaba, así que nunca vio si la carga se detiene ahí. No se registró nada. Inténtalo de nuevo con un cargador más rápido. Si vuelve a terminar aquí, enviar el resultado ayuda.</string>
+    <string name="qualification_result_unplugged_body">El cargador se desconectó, así que no había nada que medir. Puedes volver a empezar con el cargador conectado.</string>
+    <string name="qualification_result_drift_body">El ajuste de carga se cambió mientras se ejecutaba la comprobación, así que el resultado no tendría ningún significado.</string>
+    <string name="qualification_result_write_failed_body">Amply no pudo cambiar el ajuste de carga.</string>
+    <string name="qualification_result_session_body">Empezó una carga completa temporal, que quita el límite.</string>
+    <string name="qualification_result_cancelled_body">Detuviste la comprobación.</string>
+    <string name="qualification_result_ceiling_body">La comprobación se quedó sin tiempo. No se registró nada.</string>
+    <string name="qualification_result_process_death_body">Amply se detuvo mientras se ejecutaba la comprobación, así que no pudo terminarla.</string>
+    <string name="qualification_result_service_unavailable_body">Amply no pudo iniciar el servicio en segundo plano que necesita la comprobación, así que nunca llegó a arrancar. No se cambió nada. Comprueba que Amply tenga permitido ejecutarse en segundo plano e inténtalo de nuevo.</string>
+    <string name="qualification_result_finalization_body">La comprobación no pudo cerrarse correctamente, así que no se registró nada. Si tu teléfono tiene poco almacenamiento, liberar algo de espacio e intentarlo de nuevo debería ayudar.</string>
+
+    <!-- Rendered under a result body only when the close-out actually wrote the user's own charge
+         setting: a close-out that owed nothing, or deliberately skipped the write to leave a newer
+         choice alone, shows neither line. The failure line states what happened and points at the
+         setting rather than promising a retry - the result is a one-time snapshot and nothing on the
+         screen watches what boot recovery does with the write afterwards. -->
+    <string name="qualification_result_restore_done">Se ha restaurado tu ajuste de carga.</string>
+    <string name="qualification_result_restore_pending">Amply no pudo restaurar tu ajuste de carga al terminar la comprobación. Revisa tu ajuste de carga y cámbialo tú mismo si no es el que quieres.</string>
+
+    <string name="qualification_notification_title">Comprobando el límite de carga</string>
+    <string name="qualification_notification_stop">Detener</string>
+
+    <string name="qualification_deliver_title">Enviar el resultado</string>
+    <string name="qualification_deliver_body">Indica lo que hizo tu teléfono, en qué compilación lo hizo y su nombre de modelo. No contiene datos personales.</string>
+    <string name="qualification_open_issue">Abrir un informe en GitHub</string>
+    <string name="qualification_copy_report">Copiar el resultado</string>
+    <string name="qualification_email">Enviar por correo</string>
+
+    <!-- Contribution wizard ("Help add support") -->
+    <string name="contribution_title">Ayudar a añadir compatibilidad</string>
+    <string name="contribution_share_subject">Descubrimiento de compatibilidad de dispositivos de Amply</string>
+
+    <!-- Privileged access card -->
+    <string name="contribution_shizuku_ready_title">%1$s listo</string>
+    <string name="contribution_shizuku_required_title">Se necesita %1$s</string>
+    <string name="contribution_shizuku_checking">Comprobando el acceso privilegiado…</string>
+    <string name="contribution_shizuku_not_installed_body">Esta guía lee tus ajustes ocultos mediante Shizuku o Porter (solo lectura). Instala e inicia Porter y luego vuelve.</string>
+    <string name="contribution_install_shizuku">Cómo configurar Porter</string>
+    <string name="contribution_allow_shizuku">Autorizar a Amply en %1$s</string>
+    <string name="contribution_open_shizuku">Abrir %1$s</string>
+
+    <!-- Step: intro / consent -->
+    <string name="contribution_intro_title">Ayuda a añadir compatibilidad para tu dispositivo</string>
+    <string name="contribution_intro_body">Cambiarás varias veces el ajuste de protección de batería de tu teléfono mientras Amply registra qué ajustes ocultos cambian. No se envía nada hasta que lo revises y elijas qué incluir.</string>
+    <string name="contribution_intro_candidate_note">Esto genera información provisional para ayudar a un mantenedor. No activa el control en tu dispositivo.</string>
+
+    <!-- Step: details -->
+    <string name="contribution_details_title">Sobre este dispositivo</string>
+    <string name="contribution_details_required">Las dos respuestas de abajo son necesarias. Aunque la captura no encuentre nada, le indican a un mantenedor qué software usa tu teléfono y qué buscar.</string>
+    <string name="contribution_feature_label">Nombre de la función de protección de batería</string>
+    <string name="contribution_feature_hint">¿Cómo se llama en tu teléfono? p. ej., \"Proteger batería\", \"Cuidado de la batería\"</string>
+    <string name="contribution_rom_label">Versión de software</string>
+    <string name="contribution_rom_hint">En Ajustes › Información del teléfono, p. ej., \"One UI 8\", \"HyperOS 2\", \"ColorOS 15\"</string>
+    <string name="contribution_notes_label">¿Algo más? (opcional)</string>
+    <string name="contribution_notes_pii_warning">No escribas números de serie, IMEI ni nombres de cuentas. Esto va en un informe público.</string>
+
+    <!-- Step: capture -->
+    <string name="contribution_capture_title">Captura cada modo</string>
+    <string name="contribution_capture_instructions">Para cada modo que ofrezca tu teléfono (desactivado, cada nivel, adaptable), actívalo en los ajustes de batería, ponle un nombre aquí y luego captúralo.</string>
+    <string name="contribution_open_native">Abrir ajustes de batería</string>
+    <string name="contribution_native_manual">¿No lo encuentras? Busca en Ajustes › Batería una opción de protección de batería o de límite de carga.</string>
+    <string name="contribution_mode_label_hint" formatted="false">Ponle nombre a este modo, p. ej., \"Desactivado\", \"Máximo 80%\"</string>
+    <string name="contribution_capture_action">Capturar este modo</string>
+    <string name="contribution_label_required">Primero ponle un nombre a este modo.</string>
+    <string name="contribution_label_duplicate">Ya capturaste un modo con ese nombre.</string>
+    <string name="contribution_status_no_change">Ese modo no cambió ningún ajuste; se registró de todos modos.</string>
+    <string name="contribution_status_shizuku_required">Se requiere acceso de Shizuku o Porter para capturar.</string>
+    <string name="contribution_capture_empty_error">No se pudo leer nada de los proveedores de ajustes. Comprueba que Shizuku o Porter sigan en ejecución e inténtalo de nuevo.</string>
+    <string name="contribution_undo_last">Deshacer el último</string>
+    <string name="contribution_restart">Empezar de nuevo</string>
+    <string name="contribution_modes_captured">%1$d modo(s) capturado(s)</string>
+    <string name="contribution_changed_count">%1$d ajuste(s) cambiado(s) respecto al modo anterior</string>
+    <string name="contribution_effect_prompt">Al cambiar a este modo mientras carga…</string>
+    <string name="contribution_effect_started">Empezó a cargar</string>
+    <string name="contribution_effect_stopped">Dejó de cargar</string>
+    <string name="contribution_effect_nochange">Ningún cambio visible</string>
+    <string name="contribution_effect_unsure">No lo comprobé</string>
+
+    <!-- Step: review -->
+    <string name="contribution_review_title">Revisa qué enviar</string>
+    <string name="contribution_review_body">Los ajustes de carga conocidos se incluyen automáticamente. Todo lo demás está oculto: muestra una fila para inspeccionarla en tu dispositivo y luego elige si incluirla.</string>
+    <string name="contribution_review_auto">Incluido</string>
+    <string name="contribution_review_hidden">Oculto</string>
+    <string name="contribution_review_reveal">Mostrar</string>
+    <string name="contribution_review_include">Incluir en el informe público</string>
+    <string name="contribution_review_empty_title">No se encontraron diferencias</string>
+    <string name="contribution_review_empty_body">No cambió nada en los ajustes secure, global o system entre los modos que capturaste. Eso suele deberse a una de estas causas:</string>
+    <string name="contribution_review_empty_causes">• El modo no se cambió realmente en los ajustes del sistema entre capturas.\n• Se cambió, pero se capturó antes de que el sistema lo aplicara. Espera a que la pantalla del fabricante muestre el nuevo modo y luego captura.\n• Esta ROM guarda el modo en un lugar que Amply no puede leer.</string>
+    <string name="contribution_review_empty_hint">No hay nada que enviar de esta sesión, así que aquí termina. Empieza de nuevo y vuelve a capturar cada modo si crees que se aplica una de las dos primeras causas. Si tu teléfono no tiene un ajuste de protección de batería que cambiar, o lo guarda en un lugar que Amply no puede leer, este dispositivo no se puede mapear de esta forma.</string>
+    <string name="contribution_review_nothing_included_title">Aún no se ha incluido nada</string>
+    <string name="contribution_review_nothing_included_body">Algunos ajustes sí cambiaron, pero ninguno está todavía en el informe. La compatibilidad con un dispositivo nuevo suele estar escondida en una de las filas de abajo, así que muéstralas, comprueba que no contengan nada personal e incluye al menos una. Un informe sin ajustes no sirve.</string>
+
+    <!-- Step: deliver -->
+    <string name="contribution_deliver_title">Envíalo</string>
+    <string name="contribution_deliver_preview">Se enviará exactamente este texto. Revísalo una vez más.</string>
+    <string name="contribution_open_issue">Abrir una incidencia en GitHub</string>
+    <string name="contribution_copy_report">Copiar informe</string>
+    <string name="contribution_email">Enviar por correo en su lugar</string>
+    <string name="contribution_too_large">El informe es grande. Cópialo y pégalo en una incidencia en blanco o en un correo.</string>
+    <string name="contribution_report_copied">Informe copiado</string>
+
+    <!-- Navigation -->
+    <string name="contribution_next">Siguiente</string>
+    <string name="contribution_back">Atrás</string>
+
+    <!-- Dashboard (static UI) -->
+    <string name="dashboard_manufacturer_fallback">estos dispositivos</string>
+    <!-- Substituted into setup_unsupported_body on a custom ROM, in place of the hardware vendor. -->
+    <string name="platform_name_lineageos">LineageOS</string>
+    <string name="setup_unsupported_probe_hint">Conectar Shizuku o Porter permite a Amply incluir qué método de control de carga usa tu ROM, lo que ayuda a averiguar si la compatibilidad es posible.</string>
+    <string name="setup_unsupported_allow_shizuku_action">Autorizar a Amply en %1$s</string>
+    <string name="dashboard_applying">Aplicando…</string>
+    <string name="dashboard_device_line">%1$s · API de Android %2$d</string>
+    <string name="dashboard_waiting_target">Esperando a que el sistema cambie a %1$s. Puede tardar unos 15 segundos…</string>
+    <string name="dashboard_waiting_replug">El sistema lo aplicará la próxima vez que desconectes y vuelvas a conectar el cargador</string>
+    <string name="dashboard_hw_unconfirmed">El hardware de carga aún no ha confirmado %1$s. Puede que no se esté aplicando</string>
+
+    <!-- Enforcement tier (adapters where a setting can read back while the hardware ignores it) -->
+    <string name="dashboard_enforcement_candidate_title">La limitación de carga no está confirmada aquí</string>
+    <string name="dashboard_enforcement_candidate_body">Tu compilación acepta un límite de carga, pero si el hardware de carga lo respeta realmente varía de una compilación a otra, y Amply no puede saberlo desde fuera: una batería en reposo por debajo del límite se ve igual que una detenida por calor o por un cargador débil. Puedes activar los controles de todos modos. Amply no afirmará que el límite funciona, y volverá a desactivar los controles si alguna vez ve que la batería carga por encima del límite.</string>
+    <string name="dashboard_enforcement_candidate_action">Activar de todos modos</string>
+    <string name="dashboard_enforcement_prove_action">Comprobar si funciona</string>
+    <!-- Candidate adapters: Amply's value mapping for the build is a guess, and only the guided check can switch control on. -->
+    <string name="dashboard_enforcement_candidate_mapping_title">Amply aún no conoce esta compilación</string>
+    <string name="dashboard_enforcement_candidate_mapping_body" formatted="false">Amply aún no sabe qué hace el ajuste de protección de batería de esta compilación, así que sus controles de carga siguen desactivados. La comprobación lo averigua cambiando el ajuste mientras cargas y observando lo que hace la batería. Si el límite funciona, Amply activa sus controles de carga para esta compilación, con un límite del 80%.</string>
+    <string name="dashboard_enforcement_unverified_title">Límite de carga no confirmado</string>
+    <string name="dashboard_enforcement_unverified_body">Los controles están disponibles, pero nada de lo que Amply puede ver demuestra que el límite funcione en esta compilación. Sigue vigilando lo contrario: si observa que la batería carga por encima del límite, Amply vuelve a desactivar sus controles de carga.</string>
+    <string name="dashboard_enforcement_unverified_note">Establecido, pero sin confirmar que funcione en esta compilación</string>
+    <string name="dashboard_cap_unconfirmed_note">Establecido. El hardware de carga no ha confirmado el límite</string>
+    <string name="dashboard_enforcement_self_qualified_title">Has demostrado aquí el límite de carga</string>
+    <string name="dashboard_enforcement_self_qualified_body">La comprobación guiada detuvo la carga en el límite, la reanudó y la detuvo una segunda vez, así que el hardware de carga respeta realmente el límite en esta compilación. Ese resultado solo vale para esta compilación: una actualización del sistema la sustituye, y después puedes volver a ejecutar la comprobación.</string>
+    <string name="dashboard_enforcement_refuted_title">La limitación de carga no funciona en esta compilación</string>
+    <string name="dashboard_enforcement_refuted_body">Tu compilación aceptó el límite y luego cargó por encima de él, así que el hardware de carga lo ignora. Amply ha desactivado aquí sus controles de carga en lugar de mostrar una protección que no es real. Un informe ayuda a que se revise esta compilación.</string>
+    <!-- Hero wording for the tiers that keep the controls off: the device is matched, so the generic
+         "unsupported device" line would contradict the card right below it. -->
+    <string name="dashboard_enforcement_candidate_hero_title">El control de carga no está activado</string>
+    <string name="dashboard_enforcement_candidate_hero_body">Amply puede controlar la carga en esta compilación, pero no puede confirmar que el límite se mantenga. La tarjeta de abajo lo activa de todos modos.</string>
+    <string name="dashboard_enforcement_candidate_mapping_hero_body">Amply aún no sabe qué hace el ajuste de protección de batería de esta compilación. La comprobación de la tarjeta de abajo lo averigua.</string>
+    <string name="dashboard_enforcement_refuted_hero_title">La limitación de carga no funciona aquí</string>
+    <string name="dashboard_settling_fallback_target">la nueva política</string>
+    <string name="dashboard_session_once_title" formatted="false">Cargando al 100% una vez</string>
+    <string name="dashboard_session_returns">%1$s volverá automáticamente al llegar al 100%% o al desconectar.</string>
+    <string name="dashboard_policy_desc_fixed">Esta política detiene la carga al %1$d%% para proteger la salud de la batería a largo plazo.</string>
+    <string name="dashboard_policy_desc_adaptive">El sistema decide cuándo retener la carga, normalmente durante la noche, y la completa antes de la hora a la que sueles desconectar. Puede que no la retenga en otros momentos.</string>
+    <string name="dashboard_policy_desc_full" formatted="false">Esta política carga la batería por completo hasta el 100% sin límite.</string>
+    <string name="dashboard_policy_desc_pause" formatted="false">Esta política carga hasta el 100%, luego hace una pausa y mantiene la batería casi llena.</string>
+    <string name="dashboard_fullcharge_active_title">Cargando por completo una vez</string>
+    <string name="dashboard_fullcharge_idle_title">¿Necesitas la batería llena?</string>
+    <string name="dashboard_fullcharge_recorded_title">Carga única registrada</string>
+    <string name="dashboard_fullcharge_recorded_body" formatted="false">La carga al 100% no está confirmada. Restaurar finaliza la carga registrada.</string>
+    <string name="dashboard_fullcharge_idle_body" formatted="false">Permite temporalmente el 100% y luego restaura automáticamente tu política de protección.</string>
+    <string name="dashboard_fullcharge_restore">Restaurar la protección ahora</string>
+    <string name="dashboard_fullcharge_start" formatted="false">Cargar al 100% una vez</string>
+    <string name="dashboard_policy_choice_fixed">%1$d%%</string>
+    <string name="dashboard_policy_choice_adaptive">Adaptable</string>
+    <string name="dashboard_policy_choice_100" formatted="false">100%</string>
+    <string name="dashboard_policy_choice_pause">Pausa</string>
+    <string name="dashboard_policy_card_title">Política de carga</string>
+    <string name="dashboard_native_settings">Ajustes del sistema</string>
+    <string name="dashboard_reconnect_title">Gesto de reconexión</string>
+    <string name="dashboard_reconnect_body_on" formatted="false">Al llegar al límite del 80%, desconecta durante al menos 2 segundos y vuelve a conectar en menos de 10. Una notificación permanente mantiene fiable el gesto.</string>
+    <string name="dashboard_reconnect_body_on_any_level">Con cualquier nivel de carga, mientras haya una política de protección establecida, desconecta durante al menos 2 segundos y vuelve a conectar en menos de 10. Una notificación permanente mantiene fiable el gesto.</string>
+    <string name="dashboard_reconnect_body_off">Si quieres, desconecta y vuelve a conectar rápidamente mientras tu límite de carga se mantiene para cargar por completo una vez.</string>
+    <string name="dashboard_reconnect_body_off_any_level">Si quieres, desconecta y vuelve a conectar rápidamente con cualquier nivel de carga para cargar por completo una vez.</string>
+    <string name="settings_charging_title">Carga</string>
+    <string name="settings_charging_subtitle_on">Gesto de reconexión activado</string>
+    <string name="settings_charging_subtitle_off">Gesto de reconexión desactivado</string>
+    <string name="settings_reconnect_category">Activador</string>
+    <string name="settings_reconnect_enabled_title">Gesto de reconexión</string>
+    <string name="settings_reconnect_enabled_body">Detecta una desconexión y reconexión rápidas que inician una carga completa única. Mantiene una notificación permanente mientras vigila.</string>
+    <string name="settings_reconnect_enabled_unavailable">No disponible en este dispositivo</string>
+    <string name="settings_reconnect_any_level_title">Cualquier nivel de carga</string>
+    <string name="settings_reconnect_any_level_body" formatted="false">Activa el gesto siempre que se detecte una política de protección, no solo mientras el límite del 80% retiene la batería.</string>
+    <string name="settings_reconnect_notification_actions_category">Botones de la notificación</string>
+    <string name="settings_reconnect_notification_actions_hint">Elige hasta tres modos de carga. Aparecen como botones en la notificación del gesto de reconexión y cambian tu carga de forma permanente.</string>
+    <string name="settings_reconnect_any_level_hint" formatted="false">Más sensible: cualquier desconexión y reconexión de 2–10 segundos inicia una carga completa, p. ej., también por debajo del 80%. Los cortes de corriente momentáneos de menos de 2 segundos, como cuando un vehículo corta la alimentación USB al arrancar, nunca lo activan.</string>
+    <string name="settings_reconnect_any_level_only_hint">Este dispositivo indica cuándo hay un límite de carga establecido, pero no cuándo lo está reteniendo activamente, así que el gesto funciona con cualquier nivel de carga mientras haya un límite activo.</string>
+    <string name="dashboard_shizuku_title">Mejor con %1$s</string>
+    <string name="dashboard_shizuku_body">%1$s le da a Amply una lectura exacta de la política en lugar de depender del estado del hardware y de la última solicitud.</string>
+    <string name="dashboard_shizuku_required_title">Se requiere %1$s para cambiar la carga</string>
+    <string name="dashboard_shizuku_required_body">Este dispositivo guarda su ajuste de carga donde solo %1$s puede cambiarlo. Conecta %1$s para cambiar de política; hasta entonces, los controles de carga seguirán desactivados.</string>
+    <string name="dashboard_shizuku_allow">Permitir acceso</string>
+    <string name="dashboard_shizuku_open">Abrir %1$s</string>
+    <string name="dashboard_adb_copied">Comando ADB copiado</string>
+    <string name="dashboard_weblink_copied">Enlace del asistente web copiado</string>
+    <string name="dashboard_clip_label_setup_command">Comando de configuración de Amply</string>
+    <string name="dashboard_clip_label_web_helper">Enlace del asistente web de Amply</string>
+    <string name="dashboard_wss_grant_failed_toast">No se pudo conceder el permiso mediante %1$s. Asegúrate de que Amply esté autorizado en %1$s.</string>
+    <string name="dashboard_quickaccess_title">Acceso rápido</string>
+    <string name="dashboard_quickaccess_body" formatted="false">Inicia una carga completa sin abrir la app: añade el widget de Amply a tu pantalla de inicio o el icono “100% una vez” a los Ajustes rápidos.</string>
+    <string name="dashboard_quickaccess_add_widget">Añadir widget</string>
+    <string name="dashboard_quickaccess_add_tile">Añadir icono</string>
+    <string name="dashboard_quickaccess_dismiss">Descartar</string>
+    <string name="dashboard_quickaccess_widget_manual">Fijar widgets no está disponible aquí. Mantén pulsada la pantalla de inicio y añade el widget de Amply desde el selector de widgets.</string>
+    <string name="dashboard_quickaccess_tile_manual">Abre los Ajustes rápidos, toca el botón de editar y arrastra el icono de Amply a su sitio.</string>
+
+    <!-- Interrupted-session warning card -->
+    <string name="dashboard_interruption_title_restored">Límite de carga restaurado tras una interrupción</string>
+    <string name="dashboard_interruption_title_pending">El límite de carga requiere atención</string>
+    <string name="dashboard_interruption_title_unconfirmed">Restauración del límite de carga sin confirmar</string>
+    <string name="dashboard_interruption_reason_user">Amply se detuvo mientras supervisaba una carga completa temporal.</string>
+    <string name="dashboard_interruption_reason_other">Amply se interrumpió mientras supervisaba una carga completa temporal.</string>
+    <string name="dashboard_interruption_outcome_restored">Tu límite de carga ya se ha restaurado.</string>
+    <string name="dashboard_interruption_outcome_pending">Tu límite de carga aún no se pudo restaurar. Amply sigue intentándolo. Revisa la política actual abajo.</string>
+    <string name="dashboard_interruption_outcome_unconfirmed">Tu límite de carga se volvió a escribir, pero el hardware de carga no lo ha confirmado. Revisa la política actual abajo.</string>
+    <string name="dashboard_interruption_dismiss_action">Descartar</string>
+
+    <!-- Charge alarm (dashboard card + notification) -->
+    <string name="dashboard_alarm_title">Alarma de carga</string>
+    <string name="dashboard_alarm_body_on">Amply te avisará para que desconectes cuando la carga alcance tu objetivo. Funciona sin ninguna configuración especial.</string>
+    <string name="dashboard_alarm_body_off">Recibe un recordatorio para desconectar a un nivel elegido, incluso sin ADB, Shizuku ni Porter.</string>
+    <string name="dashboard_alarm_target_label">Avisar al %1$d%%</string>
+    <string name="dashboard_alarm_notifications_blocked">Las notificaciones están desactivadas, así que la alarma no puede avisarte.</string>
+    <string name="dashboard_alarm_notifications_fix_action">Activar</string>
+    <string name="alarm_channel_name">Alarma de carga</string>
+    <string name="alarm_channel_description">Te avisa para que desconectes cuando la batería alcanza el nivel que elegiste</string>
+    <string name="alarm_notification_title">Hora de desconectar</string>
+    <string name="alarm_notification_body">La batería llegó al %1$d%%. Desconecta para protegerla.</string>
+
+    <!-- Background monitor (quiet foreground-service notification) -->
+    <string name="monitor_channel_name">Supervisión en segundo plano</string>
+    <string name="monitor_channel_description">Se muestra mientras Amply vigila la batería en segundo plano</string>
+    <string name="monitor_notification_title">Amply está vigilando la batería</string>
+    <string name="monitor_notification_body">Vigilando tu nivel de carga.</string>
+
+    <!-- What the battery is observably doing, shown under the policy in the dashboard hero -->
+    <string name="dashboard_effect_charging">Cargando · %1$s</string>
+    <!-- Deliberately not "paused": a not-charging state can also be thermal or a weak supply -->
+    <string name="dashboard_effect_connected_not_charging">Conectado · sin cargar · %1$s</string>
+    <!-- Power is present but the charge status is unreported: claim the connection only -->
+    <string name="dashboard_effect_connected">Conectado · %1$s</string>
+    <string name="dashboard_effect_full">Llena · %1$s</string>
+    <string name="dashboard_effect_on_battery">Con batería · %1$s</string>
+    <string name="dashboard_effect_unknown">Estado de alimentación no indicado</string>
+
+    <!-- Battery reading + hub screen -->
+    <string name="battery_info_summary">%1$s · %2$s · %3$s</string>
+    <string name="battery_info_summary_power">%1$s · %2$s · %3$s · %4$s</string>
+    <string name="battery_value_not_reported">No indicado</string>
+    <string name="battery_value_unknown">Desconocido</string>
+    <string name="battery_value_not_charging">Sin cargar</string>
+    <string name="battery_value_none">—</string>
+    <string name="battery_hub_title">Batería y carga</string>
+    <string name="battery_hub_history_action">Historial de carga</string>
+    <string name="battery_hub_section_now">Ahora</string>
+    <string name="battery_hub_section_charge">Carga</string>
+    <string name="battery_hub_section_charge_live">Esta carga</string>
+    <string name="battery_hub_section_charge_last">Última carga</string>
+    <string name="battery_hub_teaser_none">Aún no se ha registrado ninguna carga</string>
+    <string name="battery_hub_teaser_indeterminate">No se puede leer la batería ahora mismo</string>
+    <string name="battery_hub_teaser_loading">Cargando…</string>
+    <string name="battery_hub_teaser_unavailable">Las estadísticas no están disponibles ahora mismo</string>
+    <string name="battery_hub_teaser_open_action">Ver sesión de carga</string>
+    <string name="battery_detail_section_battery">Esta batería</string>
+    <string name="battery_detail_section_charger">Este cargador</string>
+    <string name="battery_detail_status">Estado</string>
+    <string name="battery_detail_power_source">Fuente de alimentación</string>
+    <string name="battery_detail_technology">Tecnología</string>
+    <string name="battery_detail_health">Estado de la batería</string>
+    <string name="battery_detail_cycle_count">Ciclos de carga</string>
+    <string name="battery_detail_charger_max">Máximo del cargador</string>
+    <string name="battery_detail_charge_counter">Carga restante</string>
+
+    <!-- Per-metric tiles and their detail screen -->
+    <string name="battery_metric_open_action">Abrir detalles de la métrica</string>
+    <string name="battery_metric_level_title">Nivel</string>
+    <string name="battery_metric_level_explainer">El nivel de carga de la batería, en porcentaje. Es una estimación del propio teléfono y no una medición directa, así que puede cambiar a saltos cuando se corrige la estimación.</string>
+    <string name="battery_metric_power_title">Potencia de carga</string>
+    <string name="battery_metric_power_explainer">Lo rápido que entra la energía en la batería, medido en la propia batería (tensión x corriente). Normalmente es más alta al principio de una carga y disminuye cerca del final. Solo se registra mientras la batería está recibiendo carga realmente.</string>
+    <string name="battery_metric_voltage_title">Tensión</string>
+    <string name="battery_metric_voltage_explainer">La tensión de la celda de la batería. Sube a medida que la batería se llena y baja bajo carga, así que sigue el nivel de carga más que la velocidad de carga.</string>
+    <string name="battery_metric_current_title">Corriente actual</string>
+    <string name="battery_metric_current_explainer">La corriente que entra o sale de la batería. Normalmente, un valor positivo significa que está cargando y uno negativo que se está descargando, pero el signo depende del fabricante, así que algunos dispositivos lo indican al revés.</string>
+    <string name="battery_metric_temperature_title">Temperatura</string>
+    <string name="battery_metric_temperature_explainer">La temperatura de la batería según el teléfono. El calor sostenido es lo que más rápido envejece una batería, así que una carga que se mantiene fresca la desgasta menos que una rápida que se calienta.</string>
+    <string name="battery_metric_min">Mínimo</string>
+    <string name="battery_metric_avg">Media</string>
+    <string name="battery_metric_max">Máximo</string>
+
+    <!-- Charge-time estimates (hub card + dashboard line) -->
+    <string name="charge_time_title">Tiempo de carga</string>
+    <string name="charge_time_headline_full_countdown">Llena en unos %1$s</string>
+    <string name="charge_time_headline_full_reference">Normalmente unos %1$s hasta llenarse desde aquí</string>
+    <string name="charge_time_headline_eighty_countdown">80%% en unos %1$s</string>
+    <string name="charge_time_headline_eighty_reference">Normalmente unos %1$s hasta el 80%% desde aquí</string>
+    <string name="charge_time_to_eighty" formatted="false">Hasta el 80%</string>
+    <string name="charge_time_to_full" formatted="false">Hasta el 100%</string>
+    <string name="charge_time_avg_speed">Velocidad media</string>
+    <string name="charge_time_value_missing">Aún no hay suficientes datos</string>
+    <string name="charge_time_split_title">En qué se va el tiempo</string>
+    <string name="charge_time_split_to_fifty" formatted="false">Hasta el 50%</string>
+    <string name="charge_time_split_fifty_eighty" formatted="false">50–80%</string>
+    <string name="charge_time_split_eighty_hundred" formatted="false">80–100%</string>
+    <string name="charge_time_trickle_note" formatted="false">El último tramo es el que más tarda: tu dispositivo reduce la velocidad a propósito cerca del 100% para cuidar la batería.</string>
+    <plurals name="charge_time_provenance_same_type">
+        <item quantity="one">A partir de %1$d carga con este tipo de cargador</item>
+        <item quantity="many">A partir de %1$d cargas con este tipo de cargador</item>
+        <item quantity="other">A partir de %1$d cargas con este tipo de cargador</item>
+    </plurals>
+    <plurals name="charge_time_provenance_pooled">
+        <item quantity="one">A partir de %1$d carga, con todos los tipos de cargador</item>
+        <item quantity="many">A partir de %1$d cargas, con todos los tipos de cargador</item>
+        <item quantity="other">A partir de %1$d cargas, con todos los tipos de cargador</item>
+    </plurals>
+    <string name="charge_time_loading">Calculando tus tiempos de carga…</string>
+    <string name="charge_time_unavailable">Las estadísticas no están disponibles ahora mismo</string>
+    <string name="charge_time_not_enough">Amply necesita registrar algunas cargas más antes de poder estimar cuánto tardan las tuyas.</string>
+    <string name="battery_status_charging">Cargando</string>
+    <string name="battery_status_discharging">Descargando</string>
+    <string name="battery_status_not_charging">Sin cargar</string>
+    <string name="battery_status_plugged_not_charging">Conectado, sin cargar</string>
+    <string name="battery_status_full">Llena</string>
+    <string name="battery_health_good">Buena</string>
+    <string name="battery_health_overheat">Sobrecalentada</string>
+    <string name="battery_health_dead">Inservible</string>
+    <string name="battery_health_over_voltage">Sobretensión</string>
+    <string name="battery_health_failure">Fallo no especificado</string>
+    <string name="battery_health_cold">Fría</string>
+    <string name="battery_plug_unplugged">No conectado</string>
+    <string name="battery_plug_ac">Cargador de corriente</string>
+    <string name="battery_plug_usb">USB</string>
+    <string name="battery_plug_wireless">Inalámbrico</string>
+    <string name="battery_plug_other">Conectado</string>
+
+    <!-- OEM protection guide (unsupported devices) -->
+    <string name="setup_oem_guide_title">Protege tu batería en los ajustes del sistema</string>
+    <string name="setup_oem_guide_open_action">Abrir ajustes de batería</string>
+    <string name="setup_oem_guide_samsung">Los teléfonos Samsung incluyen la protección de batería en Ajustes → Batería → Protección de batería. Amply no puede controlarla directamente en este dispositivo, pero puedes activarla ahí.</string>
+    <string name="setup_oem_guide_oneplus">Los teléfonos OnePlus y Oppo ofrecen limitación de carga en Ajustes → Batería → Estado de la batería (o Carga inteligente). Amply no puede controlarla directamente en este dispositivo, pero puedes activarla ahí.</string>
+    <string name="setup_oem_guide_xiaomi">Los teléfonos Xiaomi, Redmi y POCO pueden ofrecer limitación o protección de carga en Ajustes → Batería → Protección de batería. Amply no puede controlarla directamente en este dispositivo, pero puedes buscarla ahí.</string>
+    <string name="setup_oem_guide_nothing">Los teléfonos Nothing ofrecen un límite de carga en Estado de la batería, dentro de los ajustes de batería. Amply no puede controlarlo directamente en este dispositivo, pero puedes fijar un límite ahí.</string>
+    <string name="setup_oem_guide_lenovo">Algunos dispositivos Lenovo ofrecen un modo de protección de batería en los ajustes de batería. Amply no puede controlarlo directamente en este dispositivo, pero puedes activarlo ahí.</string>
+    <string name="setup_oem_guide_google">Busca la optimización de carga en Ajustes → Batería. Amply no puede controlarla directamente en este dispositivo.</string>
+    <string name="setup_oem_guide_lineageos">LineageOS incluye Control de carga en Ajustes → Batería. Amply no puede controlarlo directamente en este dispositivo, pero puedes fijar un límite ahí.</string>
+    <string name="setup_oem_guide_generic">Puede que tu teléfono ofrezca una opción integrada de protección de batería o de límite de carga en sus ajustes de batería. Amply no puede controlarla directamente en este dispositivo, pero vale la pena echar un vistazo.</string>
+
+    <!-- Widget (in-widget text) -->
+    <string name="widget_brand_status">Amply · %1$s</string>
+    <string name="widget_button_protect" formatted="false">∞80%</string>
+    <string name="widget_button_protect_fixed">∞%1$d%%</string>
+    <string name="widget_button_protect_adaptive">∞Auto</string>
+    <string name="widget_button_always_full" formatted="false">∞100%</string>
+    <string name="widget_button_pause_at_full">∞Pausa</string>
+    <string name="widget_button_full_once" formatted="false">1×100%</string>
+    <string name="widget_status_charging_waiting" formatted="false">Cargando al 100% · esperando…</string>
+    <string name="widget_status_charging_once" formatted="false">Cargando al 100% una vez</string>
+    <string name="widget_status_charging_replug" formatted="false">1×100% · vuelve a conectar para empezar</string>
+    <string name="widget_status_waiting_suffix">%1$s · esperando al sistema…</string>
+    <string name="widget_status_replug_suffix">%1$s · vuelve a conectar para aplicar</string>
+    <string name="widget_status_unverified_suffix">%1$s · sin confirmar</string>
+    <string name="widget_status_enforcement_candidate">Limitación de carga desactivada (sin confirmar)</string>
+    <string name="widget_status_enforcement_refuted">Limitación de carga no disponible</string>
+    <string name="widget_label_limited">Limitado al %1$d%%</string>
+    <string name="widget_label_unlimited" formatted="false">Sin límite (100%)</string>
+    <string name="widget_label_adaptive">Carga adaptable</string>
+    <string name="widget_label_pause_at_full">Pausar al completar la carga</string>
+    <string name="widget_label_tap">Toca para fijar un límite</string>
+
+    <!-- Battery statistics -->
+    <string name="dashboard_charging_title_charging">Cargando</string>
+    <string name="dashboard_charging_title_slow">Cargando lentamente</string>
+    <string name="dashboard_charging_title_fast">Cargando rápidamente</string>
+    <string name="dashboard_charging_title_very_fast">Cargando muy rápidamente</string>
+    <string name="dashboard_charging_title_connected">Conectado</string>
+    <string name="dashboard_charging_title_idle">Batería</string>
+    <string name="dashboard_charging_open_action">Abrir batería y carga</string>
+    <string name="dashboard_charging_history_hint">Activa el registro de cargas para ver también aquí las curvas de velocidad, potencia y temperatura</string>
+    <string name="dashboard_stats_last">Última carga: %1$s</string>
+    <string name="dashboard_stats_recording_empty">Registrando: aún no hay ninguna sesión completada</string>
+    <string name="dashboard_stats_loading">Cargando…</string>
+    <string name="dashboard_stats_unavailable">Las estadísticas no están disponibles ahora mismo</string>
+    <string name="dashboard_charging_indeterminate">No se puede leer la batería ahora mismo</string>
+    <string name="dashboard_stats_live_since">Desde %1$s</string>
+    <string name="dashboard_stats_live_starting">Cargador detectado, el registro está empezando…</string>
+    <string name="dashboard_stats_live_start_failed">Cargador detectado, pero el registro no pudo empezar</string>
+    <string name="dashboard_stats_retry_action">Reintentar</string>
+    <plurals name="dashboard_stats_session_count">
+        <item quantity="one">%1$d sesión registrada</item>
+        <item quantity="many">%1$d sesiones registradas</item>
+        <item quantity="other">%1$d sesiones registradas</item>
+    </plurals>
+    <string name="charge_history_title">Historial de carga</string>
+    <string name="charge_history_loading">Cargando…</string>
+    <string name="charge_history_unavailable">El historial de carga no está disponible ahora mismo</string>
+    <string name="stats_capture_title">Registrar estadísticas</string>
+    <string name="stats_capture_subtitle">Registra cada carga en detalle: nivel, velocidad de carga y temperatura a lo largo del tiempo. Mientras está activado, Amply mantiene una notificación permanente y se ejecuta de forma continua.</string>
+    <string name="stats_capture_optin_action">Empezar a registrar</string>
+    <string name="stats_capture_optin_hint">Puedes volver a desactivar el registro en Ajustes › Historial de carga.</string>
+    <string name="stats_retention_title">Conservar el historial durante</string>
+    <string name="stats_retention_value">%1$d días</string>
+    <string name="stats_retention_footer">Las cargas más antiguas se eliminan automáticamente.</string>
+    <string name="stats_retention_footer_forever">Las cargas se conservan hasta que las borres.</string>
+    <string name="stats_retention_forever">Siempre</string>
+    <string name="stats_storage_title">Almacenamiento usado</string>
+    <string name="stats_empty">Aún no se ha registrado ninguna sesión de carga. Conecta el cargador con el registro activado para capturar una.</string>
+    <string name="stats_clear_action">Borrar datos de estadísticas</string>
+    <string name="stats_clear_confirm_title">¿Borrar estadísticas?</string>
+    <string name="stats_clear_confirm_message">Esto elimina de forma permanente todas las sesiones de carga registradas en este dispositivo. No se puede deshacer.</string>
+    <string name="stats_clear_confirm_positive">Borrar</string>
+    <string name="stats_action_cancel">Cancelar</string>
+    <string name="stats_session_partial">Parcial</string>
+    <string name="stats_session_limit_likely">Probablemente alcanzó el límite</string>
+    <string name="stats_session_open_action">Ver sesión</string>
+    <string name="stats_detail_title">Sesión de carga</string>
+    <string name="stats_detail_started">Inicio</string>
+    <string name="stats_detail_ended">Fin</string>
+    <string name="stats_detail_curve_title">Curva de carga</string>
+    <string name="stats_curve_empty">No hay datos de curva para esta sesión</string>
+    <string name="stats_curve_axis_time_desc">Tiempo transcurrido</string>
+    <string name="stats_curve_series_percent">Nivel</string>
+    <string name="stats_curve_series_power">Potencia</string>
+    <string name="stats_curve_series_temperature">Temperatura</string>
+    <string name="stats_curve_series_temperature_shape_only">Temperatura (solo la forma)</string>
+    <string name="stats_detail_level">Nivel</string>
+    <string name="stats_detail_duration">Duración</string>
+    <string name="stats_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="stats_duration_minutes">%1$d min</string>
+    <string name="stats_duration_seconds">%1$d s</string>
+    <string name="stats_detail_charging_type">Conexión</string>
+    <string name="stats_detail_power_now">Potencia actual</string>
+    <string name="stats_detail_avg_power">Potencia media</string>
+    <string name="stats_detail_peak_power">Potencia máxima</string>
+    <string name="stats_detail_temperature">Rango de temperatura</string>
+    <string name="stats_detail_limit_likely">Probablemente alcanzó el límite</string>
+    <string name="stats_detail_partial_note">Esta sesión es parcial: el registro empezó a mitad de la carga o se interrumpió por un reinicio de la app o del dispositivo, así que su duración y su curva pueden estar incompletas.</string>
+    <string name="stats_detail_missing">Esta sesión ya no está disponible</string>
+    <string name="stats_value_yes">Sí</string>
+    <string name="stats_value_no">No</string>
+    <string name="stats_charging_type_ac">Cargador de corriente</string>
+    <string name="stats_charging_type_usb">USB</string>
+    <string name="stats_charging_type_wireless">Inalámbrico</string>
+    <string name="stats_charging_type_dock">Base</string>
+    <string name="stats_charging_type_mixed">Mixto</string>
+    <string name="stats_charging_type_unknown">Desconocido</string>
+
+    <!--
+    Upgrade — shared across both flavors. The tier word itself (app_name_upgrade_postfix) is
+    flavor-specific and lives in src/foss and src/gplay, as does all the per-flavor pitch copy.
+    -->
+    <!-- Composes the app name with its tier word. Both slots are placeholders so the word order and
+         punctuation stay a translator's decision. -->
+    <string name="app_name_upgraded_template">%1$s %2$s</string>
+    <string name="upgrade_loading">Cargando…</string>
+    <string name="upgrade_dismiss_action">Descartar</string>
+    <string name="upgrade_retry_action">Reintentar</string>
+
+    <!-- Settings row + dashboard promo -->
+    <string name="settings_pro_subtitle_active">Mejora activa, ¡gracias!</string>
+    <string name="settings_pro_subtitle_free">Versión gratuita</string>
+    <string name="dashboard_upgrade_title">Desbloquea las funciones extra</string>
+    <string name="dashboard_upgrade_body">La mejora añade funciones extra y apoya el desarrollo.</string>
+    <string name="dashboard_upgrade_action">Mejorar</string>
+
+    <!-- Tile + widget locked states -->
+    <string name="tile_upgrade_required">Toca para desbloquear con %1$s</string>
+    <string name="widget_locked_body">Toca para desbloquear el widget</string>
+
+    <!-- Widget configuration -->
+    <string name="widget_config_title">Botones del widget</string>
+    <string name="widget_config_picker_hint" formatted="false">Elige hasta tres modos de carga para este widget. Cambian tu carga de forma permanente; el botón 1×100% siempre está presente.</string>
+    <string name="widget_config_confirm_action">Guardar</string>
+    <string name="widget_config_done_action">Añadir widget</string>
+    <string name="widget_config_loading">Comprobando este dispositivo…</string>
+    <string name="widget_config_error">Amply no pudo leer la configuración de carga en este momento.</string>
+    <string name="widget_config_retry_action">Reintentar</string>
+    <string name="widget_config_locked">El widget forma parte de la mejora. Puedes colocarlo igualmente y se desbloqueará cuando mejores.</string>
+    <string name="widget_config_upgrade_action">Mejorar</string>
+    <string name="widget_config_unavailable">Amply no puede controlar la carga en este dispositivo, así que los botones se quedan con sus valores predeterminados.</string>
+    <string name="widget_config_not_configurable">Este dispositivo solo ofrece dos modos de carga, así que el widget ya muestra los dos.</string>
+    <string name="widget_config_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <!-- Charge conditions — the rules list, its editor, and the dashboard card -->
+    <string name="rules_title">Condiciones de carga</string>
+    <string name="rules_priority_note">Gana la primera condición de la lista que se cumpla.</string>
+    <string name="rules_empty_title">Aún no hay condiciones</string>
+    <string name="rules_empty_body">Haz que una política de carga se adapte a tu situación: mientras un dispositivo Bluetooth esté conectado o mientras uses un cargador concreto.</string>
+    <string name="rules_add_action">Añadir condición</string>
+    <string name="rules_active_marker">Activa ahora</string>
+    <!-- Condition and effect on one card summary line, e.g. "While charging via USB · Limit to 80%" -->
+    <string name="rules_row_summary">%1$s · %2$s</string>
+    <string name="rules_kind_protection">Protege la batería</string>
+    <string name="rules_kind_charge">Carga por completo</string>
+    <string name="rules_condition_bluetooth">Mientras %1$s esté conectado</string>
+    <string name="rules_condition_bluetooth_unnamed">Mientras un dispositivo vinculado esté conectado</string>
+    <string name="rules_condition_charger">Mientras se carga mediante %1$s</string>
+    <string name="rules_condition_charger_none">No se ha seleccionado ningún tipo de cargador</string>
+    <!-- Quoted: Android strips trailing whitespace from an unquoted resource, which would join charger types as "Wireless,Dock". -->
+    <string name="rules_condition_separator">", "</string>
+    <string name="rules_condition_unsupported">Este dispositivo no puede actuar según condiciones de cargador.</string>
+    <string name="rules_policy_unavailable">Este modo de carga no está disponible en este dispositivo.</string>
+    <string name="rules_unavailable_body">Las condiciones de carga no funcionan en esta compilación, así que Amply no cambiará el ajuste de carga por su cuenta.</string>
+    <string name="rules_failure_warning">El último cambio no se pudo aplicar. Amply sigue intentándolo.</string>
+    <string name="rules_bluetooth_permission_warning">El acceso a Bluetooth está desactivado, así que no se pueden detectar las condiciones de dispositivo.</string>
+    <string name="rules_notification_footnote">Mientras haya una condición activada, Amply mantiene una notificación discreta para poder vigilarla.</string>
+    <string name="rules_action_edit">Editar</string>
+    <string name="rules_action_delete">Eliminar</string>
+    <string name="rules_action_move_up">Subir</string>
+    <string name="rules_action_move_down">Bajar</string>
+
+    <string name="rules_editor_title_new">Nueva condición</string>
+    <string name="rules_editor_title_edit">Editar condición</string>
+    <string name="rules_editor_when_header">Cuando</string>
+    <string name="rules_editor_kind_bluetooth">Hay un dispositivo Bluetooth conectado</string>
+    <string name="rules_editor_kind_bluetooth_desc">Se aplica mientras el dispositivo esté conectado, tengas o no el cargador conectado.</string>
+    <string name="rules_editor_kind_charger">Cargando con un cargador concreto</string>
+    <string name="rules_editor_kind_charger_desc">Usa el tipo de cargador que indica Android mientras estás conectado al cargador.</string>
+    <string name="rules_editor_device_header">Dispositivo vinculado</string>
+    <string name="rules_editor_device_empty">No se encontraron dispositivos Bluetooth vinculados.</string>
+    <string name="rules_editor_device_unnamed">Dispositivo sin nombre</string>
+    <string name="rules_editor_device_unpaired">Ya no está vinculado</string>
+    <string name="rules_editor_device_connected">Conectado ahora</string>
+    <string name="rules_editor_connection_unavailable">Estado de conexión no disponible</string>
+    <string name="rules_editor_charger_header">Tipos de cargador</string>
+    <string name="rules_editor_charger_hint">Elige al menos uno.</string>
+    <string name="rules_editor_charger_detected">Detectado ahora: %1$s</string>
+    <string name="rules_editor_charger_detected_unknown">Cargador conectado, tipo no reconocido</string>
+    <string name="rules_editor_policy_header">Entonces, cargar así</string>
+    <string name="rules_editor_label_header">Nombre (opcional)</string>
+    <string name="rules_editor_label_hint">Auto</string>
+    <string name="rules_editor_label_helper">El nombre solo sirve de etiqueta para la condición. No influye en cuándo se aplica.</string>
+    <string name="rules_editor_bluetooth_permission">Permite el acceso a Bluetooth para elegir un dispositivo vinculado.</string>
+    <string name="rules_editor_bluetooth_permission_action">Permitir</string>
+    <string name="rules_editor_save">Guardar</string>
+    <string name="rules_editor_more_actions">Más opciones</string>
+    <string name="rules_editor_delete_title">¿Eliminar esta condición?</string>
+    <string name="rules_editor_delete_body">Deja de aplicarse de inmediato y desaparece de la lista.</string>
+    <string name="rules_editor_discard_title">¿Descartar los cambios?</string>
+    <string name="rules_editor_discard_body">Tus cambios en esta condición no se han guardado.</string>
+    <string name="rules_editor_discard_confirm">Descartar</string>
+    <string name="rules_editor_discard_keep">Seguir editando</string>
+
+    <string name="rules_plug_ac">Cargador de corriente</string>
+    <string name="rules_plug_usb">USB</string>
+    <string name="rules_plug_wireless">Inalámbrico</string>
+    <string name="rules_plug_dock">Base</string>
+
+    <string name="dashboard_conditions_title">Condiciones de carga</string>
+    <string name="dashboard_conditions_open">Abrir condiciones de carga</string>
+    <string name="dashboard_conditions_empty_body">Haz que una política de carga se adapte a tu situación, como al conectarte a tu vehículo.</string>
+    <string name="dashboard_conditions_empty_action">Configurar una</string>
+    <string name="dashboard_conditions_waiting">Esperando a que se cumpla</string>
+    <string name="dashboard_conditions_active">Activa</string>
+    <string name="dashboard_conditions_unavailable_body" formatted="false">Las condiciones de carga no funcionan en esta compilación. Aquí Amply solo ha confirmado el límite del 80%, así que solo cambia la carga cuando tú lo pides.</string>
+    <string name="dashboard_hero_condition">Establecido por la condición: %1$s</string>
+
+    <string name="settings_rules_title">Condiciones de carga</string>
+    <string name="settings_rules_subtitle_on">Activadas: %1$d</string>
+    <string name="settings_rules_subtitle_off">Haz que una política se adapte a tu situación</string>
+
+    <!-- Backup & restore (settings row + screen) -->
+    <string name="settings_backup_title">Copia de seguridad y restauración</string>
+    <string name="settings_backup_subtitle">Guarda o restaura tus ajustes y condiciones de carga</string>
+    <string name="backup_export_title">Exportar copia de seguridad</string>
+    <string name="backup_export_subtitle">Guarda tus ajustes y condiciones de carga en un archivo</string>
+    <string name="backup_import_title">Importar copia de seguridad</string>
+    <string name="backup_import_subtitle">Restaura los ajustes y condiciones de carga desde un archivo de copia de seguridad</string>
+    <string name="backup_disclosure">Los archivos de copia de seguridad no están cifrados. Incluyen los nombres y las direcciones de los dispositivos Bluetooth que usan tus condiciones de carga.</string>
+    <string name="backup_no_file_picker">No hay ningún selector de archivos disponible</string>
+    <string name="backup_message_dismiss_action">Descartar</string>
+
+    <string name="backup_import_dialog_title">¿Restaurar esta copia de seguridad?</string>
+    <string name="backup_import_dialog_created">Creada el %1$s con Amply %2$s</string>
+    <string name="backup_import_dialog_created_date">Creada el %1$s</string>
+    <string name="backup_import_dialog_created_version">Creada con Amply %1$s</string>
+    <string name="backup_import_dialog_settings">Ajustes: %1$s</string>
+    <string name="backup_import_dialog_settings_none">Sin ajustes</string>
+    <string name="backup_import_dialog_settings_separator">", "</string>
+    <plurals name="backup_import_dialog_rules">
+        <item quantity="one">%1$d condición de carga. Tus condiciones de carga actuales se sustituirán.</item>
+        <item quantity="many">%1$d condiciones de carga. Tus condiciones de carga actuales se sustituirán.</item>
+        <item quantity="other">%1$d condiciones de carga. Tus condiciones de carga actuales se sustituirán.</item>
+    </plurals>
+    <string name="backup_import_dialog_rules_none">Sin condiciones de carga. Tus condiciones de carga actuales se eliminarán.</string>
+    <string name="backup_import_dialog_confirm_action">Restaurar</string>
+    <string name="backup_part_theme">Apariencia</string>
+    <string name="backup_part_charge_alarm">Alarma de carga</string>
+    <string name="backup_part_reconnect_gesture">Gesto de reconexión</string>
+    <string name="backup_part_notification_buttons">Botones de la notificación</string>
+    <string name="backup_part_history_retention">Conservación del historial</string>
+
+    <string name="backup_message_export_saved">Copia de seguridad guardada</string>
+    <string name="backup_message_export_failed">No se pudo guardar la copia de seguridad</string>
+    <string name="backup_message_read_failed">No se pudo leer el archivo</string>
+    <string name="backup_message_not_a_backup">Este archivo no es una copia de seguridad de Amply</string>
+    <string name="backup_message_newer_version">Esta copia de seguridad necesita una versión más reciente de Amply (formato de copia %1$d)</string>
+    <string name="backup_message_too_large">Este archivo es demasiado grande para ser una copia de seguridad de Amply</string>
+    <string name="backup_message_pro_unknown">No se pudo confirmar tu estado Pro, inténtalo de nuevo</string>
+    <string name="backup_message_imported">Copia de seguridad restaurada.</string>
+    <string name="backup_message_imported_partial">Copia de seguridad restaurada parcialmente; algunos ajustes no se pudieron escribir.</string>
+    <plurals name="backup_message_rules_imported">
+        <item quantity="one">%1$d condición de carga importada.</item>
+        <item quantity="many">%1$d condiciones de carga importadas.</item>
+        <item quantity="other">%1$d condiciones de carga importadas.</item>
+    </plurals>
+    <string name="backup_message_rules_none">Condiciones de carga borradas: la copia de seguridad no tenía ninguna.</string>
+    <plurals name="backup_message_skipped">
+        <item quantity="one">Se omitió %1$d entrada ilegible.</item>
+        <item quantity="many">Se omitieron %1$d entradas ilegibles.</item>
+        <item quantity="other">Se omitieron %1$d entradas ilegibles.</item>
+    </plurals>
+    <plurals name="backup_message_unsupported_rules">
+        <item quantity="one">%1$d condición de carga usa un modo de carga que este dispositivo no ofrece.</item>
+        <item quantity="many">%1$d condiciones de carga usan un modo de carga que este dispositivo no ofrece.</item>
+        <item quantity="other">%1$d condiciones de carga usan un modo de carga que este dispositivo no ofrece.</item>
+    </plurals>
+    <string name="backup_message_gesture_downgraded">Gesto de reconexión desactivado: no está disponible en este dispositivo.</string>
+    <string name="backup_message_notifications_denied">Se denegaron las notificaciones, así que la alarma, el gesto y las condiciones de carga se importaron desactivados.</string>
+</resources>

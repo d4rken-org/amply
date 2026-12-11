@@ -74,8 +74,9 @@ Never commit signing material or point these at repo paths.
 `.github/workflows/code-checks.yml` runs on push to `main` and on PRs as matrix jobs (CAPod parity): wrapper
 validation (in the Gradle setup of the shared `d4rken-org/.github` android-setup action),
 `lintVital{Foss,Gplay}{Beta,Release}`, `assemble{Foss,Gplay}Debug`,
-`test{Foss,Gplay}DebugUnitTest`, a fastlane metadata length check, and a **release-tooling check** (shellcheck +
-bats on `bump.sh`, plus `bump.sh --mode=check`). It skips version-bump-only pushes (`paths-ignore: VERSION,
+`test{Foss,Gplay}DebugUnitTest`, a fastlane metadata length check, a translation check
+(`tools/i18n/check_translations.py`), and a **release-tooling check** (shellcheck + bats on `bump.sh`, plus
+`bump.sh --mode=check`). It skips version-bump-only pushes (`paths-ignore: VERSION,
 version.properties`). CI does **not** run R8/minified packaging (lintVital only compiles the beta/release sources) —
 run `./gradlew assembleFossRelease assembleGplayRelease` locally before tagging a release.
 

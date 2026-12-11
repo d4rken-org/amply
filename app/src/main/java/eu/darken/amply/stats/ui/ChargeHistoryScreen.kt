@@ -186,6 +186,7 @@ private fun Notice(text: String) = Text(
 
 @Composable
 private fun SessionRow(session: ChargeSessionSummary, onClick: () -> Unit) {
+    val units = durationUnits()
     AmplyClickableCard(
         onClick = onClick,
         onClickLabel = stringResource(R.string.stats_session_open_action),
@@ -200,7 +201,7 @@ private fun SessionRow(session: ChargeSessionSummary, onClick: () -> Unit) {
                 Text(
                     buildString {
                         append(StatsFormat.percentRange(session.startPercent, session.endPercent))
-                        StatsFormat.duration(session.durationMillis)?.let { append("  ·  $it") }
+                        StatsFormat.duration(session.durationMillis, units)?.let { append("  ·  $it") }
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -36,6 +36,7 @@ import eu.darken.amply.stats.core.StatsSealReason
 import eu.darken.amply.stats.ui.ChargeTimeState
 import eu.darken.amply.stats.ui.StatsCurveChart
 import eu.darken.amply.stats.ui.StatsFormat
+import eu.darken.amply.stats.ui.durationUnits
 import eu.darken.amply.stats.ui.rememberLiveElapsedMillis
 import eu.darken.amply.stats.ui.shouldShowLiveCurve
 
@@ -100,7 +101,7 @@ fun ChargingCard(
         ),
         icon = if (onCharger) Icons.Filled.BatteryChargingFull else Icons.AutoMirrored.Filled.ShowChart,
         modifier = modifier.testTag(CHARGING_CARD_TEST_TAG),
-        headerStatus = elapsedMillis?.let { StatsFormat.duration(it) },
+        headerStatus = elapsedMillis?.let { StatsFormat.duration(it, durationUnits()) },
     ) {
         Text(
             batteryNowLine(battery),
@@ -207,10 +208,10 @@ private fun ColumnScope.LiveBody(
 private fun RemainingTimeLine(chargeTime: ChargeTimeState) {
     val ready = chargeTime as? ChargeTimeState.Ready ?: return
     if (!ready.charging) return
-    val toFull = StatsFormat.duration(ready.estimate.toFullMillis)
+    val toFull = StatsFormat.duration(ready.estimate.toFullMillis, durationUnits())
     val text = when {
         toFull != null -> stringResource(R.string.charge_time_headline_full_countdown, toFull)
-        else -> StatsFormat.duration(ready.estimate.toEightyMillis)
+        else -> StatsFormat.duration(ready.estimate.toEightyMillis, durationUnits())
             ?.let { stringResource(R.string.charge_time_headline_eighty_countdown, it) }
     } ?: return
     Text(
@@ -249,7 +250,7 @@ private fun IdleBody(idle: ChargingCardPresentation.Idle) {
     val lastSession = idle.lastSession
     if (lastSession != null) {
         val range = StatsFormat.percentRange(lastSession.startPercent, lastSession.endPercent)
-        val duration = StatsFormat.duration(lastSession.durationMillis)
+        val duration = StatsFormat.duration(lastSession.durationMillis, durationUnits())
         val summary = if (duration != null) "$range  ·  $duration" else range
         BodyText(stringResource(R.string.dashboard_stats_last, summary))
         Text(

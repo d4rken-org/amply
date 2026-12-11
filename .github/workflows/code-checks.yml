@@ -73,6 +73,17 @@ jobs:
       - name: Validate metadata lengths
         run: bash fastlane/check_metadata_length.sh
 
+  check-translations:
+    name: Translations
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
+      - name: Test the translation checker
+        run: python3 -m unittest discover -s tools/i18n -p 'test_*.py'
+      - name: Check translated strings against the base strings
+        run: python3 tools/i18n/check_translations.py
+
   check-screenshots:
     name: Screenshot sources
     runs-on: ubuntu-24.04

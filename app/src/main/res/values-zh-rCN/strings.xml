@@ -1,0 +1,1004 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Amply</string>
+    <string name="tile_label" formatted="false">单次 100%</string>
+    <string name="tile_active">恢复上限</string>
+    <string name="tile_override_active">已临时解除上限</string>
+    <string name="tile_replug_hint">重新插拔以应用</string>
+    <string name="tile_enforcement_unverified">此系统版本上的充电限制尚未确认</string>
+    <string name="tile_applying">正在应用…</string>
+    <string name="widget_description">Amply 充电控制</string>
+    <string name="session_channel_name">充满与恢复</string>
+    <string name="session_channel_description" formatted="false">在 Amply 允许充满电期间，以及之后恢复您的上限时显示</string>
+    <string name="session_notification_title" formatted="false">单次充至 100%</string>
+    <string name="session_notification_armed">正在等待连接充电器</string>
+    <string name="session_notification_active" formatted="false">充至 100% 或拔下充电器时，充电保护将恢复。</string>
+    <string name="session_notification_replug">拔下并重新插入充电器，即可开始充满</string>
+    <string name="session_notification_grace">请在 %1$d 秒内重新插入，以充满电</string>
+    <string name="session_notification_restore">立即恢复</string>
+    <string name="gesture_channel_name">重插手势</string>
+    <string name="gesture_channel_description" formatted="false">在“重插充至 100%”手势等待重新插入时显示</string>
+    <string name="gesture_notification_title">重插手势已开启</string>
+    <string name="gesture_notification_waiting">充电上限正在保持电量，等待一次快速拔下并重新插入。</string>
+    <string name="gesture_notification_waiting_limit">在您的 %1$d%% 上限处等待一次快速拔下并重新插入。</string>
+    <string name="gesture_notification_armed">请立即重插：在 10 秒内重新插入即可充满电。</string>
+    <string name="gesture_notification_armed_any_level">任意电量下均已就绪：拔下 2 秒，然后在 10 秒内重新插入即可充满电。</string>
+    <string name="gesture_notification_armed_limit">已在 %1$d%% 上限处就绪：拔下 2 秒，然后在 10 秒内重新插入即可充满电。</string>
+    <string name="gesture_notification_armed_holding">充电上限保持期间已就绪：拔下 2 秒，然后在 10 秒内重新插入即可充满电。</string>
+    <string name="gesture_notification_waiting_any_level">在任意电量下等待一次快速拔下并重新插入。</string>
+    <string name="gesture_notification_disable_hint">您可以关闭此通知（长按通知），手势不会因此停止。</string>
+    <string name="gesture_notification_action_protect_fixed">限制为 %1$d%%</string>
+    <string name="gesture_notification_action_protect_adaptive">自适应充电</string>
+    <string name="gesture_notification_action_protect">充电上限</string>
+    <string name="gesture_notification_action_always_full" formatted="false">始终 100%</string>
+    <string name="gesture_notification_action_pause_at_full">充满后暂停</string>
+    <string name="recovery_channel_name">充电策略恢复</string>
+    <string name="recovery_channel_description">在无法恢复您的保护性充电上限时提醒您</string>
+    <string name="recovery_notification_title">充电上限需要处理</string>
+    <string name="recovery_notification_body">请打开 Amply 并重启 Shizuku 或 Porter，以恢复您的保护策略。</string>
+    <string name="recovery_notification_body_convergence">保护策略已重新写入，但充电硬件尚未确认。请打开 Amply 查看。</string>
+    <string name="recovery_notification_body_unavailable">您的充电模式未被更改。充电控制当前不可用。请打开 Amply 检查您的配置。</string>
+    <string name="recovering_notification_title">正在恢复充电上限</string>
+    <string name="recovering_notification_body">正在与充电硬件确认保护策略。</string>
+    <string name="setup_unsupported_title">尚不支持此设备</string>
+    <string name="setup_unsupported_body">Amply 通过切换手机内置的电池保护设置来工作。目前尚未适配%1$s设备，但您可以帮我添加支持。</string>
+    <string name="setup_unsupported_candidate_title">帮助适配此系统版本</string>
+    <string name="setup_unsupported_candidate_body">在这里，Amply 只知道如何测试一项设置。记录此系统版本中其他电池保护模式的作用，有助于实现完整支持。</string>
+    <string name="setup_unsupported_wizard_action">帮助添加支持（引导式）</string>
+    <string name="setup_unsupported_help_action">更多帮助与联系方式</string>
+    <string name="setup_unsupported_no_browser">没有可用的浏览器。请复制报告并手动打开 GitHub。</string>
+    <string name="setup_unsupported_email_note">Amply 的报告包含您设备的型号和系统版本信息、Android 版本、电池状态，以及 Amply 的版本和兼容性检查结果。报告不包含序列号、账号数据或联系方式。</string>
+    <string name="setup_unsupported_email_action">通过电子邮件联系支持</string>
+    <string name="setup_unsupported_email_body">您好！我希望 Amply 能在我的设备上支持充电控制。我已附上 Amply 收集的详细信息，希望能帮助您添加支持。谢谢！</string>
+    <string name="setup_unsupported_no_email">没有可用的电子邮件应用</string>
+
+    <string name="onboarding_welcome_title">欢迎使用 Amply</string>
+    <string name="onboarding_welcome_subtitle">每天保护电池，只在您需要时充满电。</string>
+    <string name="onboarding_feature_protection_title" formatted="false">保持 80% 保护</string>
+    <string name="onboarding_feature_protection_body">无需在 Android 设置中层层查找即可切换策略。</string>
+    <string name="onboarding_feature_fullcharge_title">单次充满</string>
+    <string name="onboarding_feature_fullcharge_body">充满或拔下充电器时，保护会自动恢复。</string>
+    <string name="onboarding_feature_shortcut_title">可选的重插手势</string>
+    <string name="onboarding_feature_shortcut_body">快速拔下并重新插入，即可请求一次充满。</string>
+    <string name="onboarding_next_action">下一步</string>
+    <string name="onboarding_continue_action">开始使用</string>
+    <string name="onboarding_caveats_title">开始之前</string>
+    <string name="onboarding_caveat_compat_title">Amply 并非适用于所有设备</string>
+    <string name="onboarding_caveat_compat_body">充电控制需要设备 ROM 的支持，以及一项应用无法自行授予的权限。您需要手动完成设置。</string>
+    <string name="onboarding_caveat_support_title">支持的设备</string>
+    <string name="onboarding_caveat_support_body">目前支持：运行 Android 15 及以上版本的 Pixel 6a 或更新机型、运行已验证 One UI 版本的 Samsung 设备、运行 HyperOS 2 的 Xiaomi 设备、运行 ColorOS 15 的 OnePlus、OPPO 或 realme 设备、运行 Nothing OS 4 的 Nothing Phone (3a) Pro，以及运行 Android 9 的 Lenovo Tab V7。Amply 会检查您的具体设备并显示可用的功能。</string>
+    <string name="onboarding_caveat_setup_title">需要手动设置</string>
+    <string name="onboarding_caveat_setup_body">权限需要您自己授予：在电脑上执行一条 ADB 命令，或通过 Shizuku 或 Porter 应用授予。部分设备必须使用 Shizuku 或 Porter。主界面会引导您选择合适的方式。</string>
+    <string name="onboarding_page_progress">第 %1$d 页，共 %2$d 页</string>
+
+    <!-- Charging policy labels -->
+    <string name="charging_policy_unrestricted_label" formatted="false">不限制（100%）</string>
+    <string name="charging_policy_adaptive_label">自适应充电</string>
+    <string name="charging_policy_fixed_label">限制为 %1$d%%</string>
+    <string name="charging_policy_pause_at_full_label">充满后暂停</string>
+
+    <!-- Charging state messages (dashboard status line) -->
+    <string name="charging_message_setup_required">需要设置</string>
+    <string name="charging_message_applying">正在应用%1$s…</string>
+    <string name="charging_message_write_failed">写入失败</string>
+    <string name="charging_message_verified">%1$s设置已验证</string>
+    <string name="charging_message_applied_replug">已设置%1$s：请重新连接充电器，以便系统采用该设置</string>
+    <string name="charging_message_saved_unconfirmed">%1$s已保存，但充电硬件尚未确认</string>
+    <string name="charging_message_requested">已请求%1$s</string>
+    <string name="charging_message_shizuku_granted">已授予 %1$s 权限</string>
+    <string name="charging_message_shizuku_denied">未授予 %1$s 权限</string>
+    <string name="charging_message_wss_granted">已授予充电控制权限</string>
+    <string name="charging_message_wss_failed">无法授予充电控制权限</string>
+
+    <!-- Charge observation reasons (dashboard status detail) -->
+    <string name="charging_reason_loading">正在加载</string>
+    <string name="charging_reason_state_unavailable">状态不可用</string>
+    <string name="charging_reason_write_failed">设置写入失败</string>
+    <string name="charging_reason_qualification_not_running">当前没有正在进行的验证检查</string>
+    <string name="charging_reason_needs_setup">请授予充电控制权限，或连接 Shizuku 或 Porter</string>
+    <string name="charging_reason_policy_unsupported">%2$s不支持%1$s</string>
+    <string name="charging_reason_settings_unreadable">无法读取设置</string>
+    <string name="charging_reason_values_unrecognized">无法识别的值：%1$s=%2$s，%3$s=%4$s</string>
+    <string name="charging_reason_value_unrecognized">无法识别的值：%1$s=%2$s</string>
+    <string name="charging_reason_nothing_never_set">此手机从未设置过电池健康。请先在 Amply 或电池设置中选择一个充电上限。</string>
+    <string name="charging_reason_lenovo_never_set">此设备从未设置过电池保护模式。请先在 Amply 或电池设置中将其开启或关闭。</string>
+    <string name="charging_reason_hw_normal">充电硬件状态正常；没有 Shizuku 或 Porter 时，Amply 无法区分不限制与未激活的自适应充电</string>
+    <string name="charging_reason_hw_too_cold">由于电池温度过低，充电当前受到温度限制</string>
+    <string name="charging_reason_hw_too_hot">由于电池温度过高，充电当前受到温度限制</string>
+    <string name="charging_reason_hw_unrecognized">Android 未报告可识别的充电硬件状态</string>
+    <string name="charging_reason_lab_diagnostics_only">此厂商适配器仅用于诊断</string>
+
+    <!-- Adapter display names -->
+    <string name="adapter_name_detecting">正在检测…</string>
+    <string name="adapter_name_unsupported">不支持的设备</string>
+    <string name="adapter_name_pixel">Google Pixel 充电优化</string>
+    <string name="adapter_name_samsung">Samsung（诊断）</string>
+    <string name="adapter_name_samsung_protection">Samsung 电池保护</string>
+    <string name="adapter_name_xiaomi">Xiaomi（诊断）</string>
+    <string name="adapter_name_xiaomi_protection">Xiaomi 充电保护</string>
+    <string name="adapter_name_oneplus">OnePlus/OPPO/realme（诊断）</string>
+    <string name="adapter_name_oplus_protection">ColorOS 充电保护</string>
+    <string name="adapter_name_nothing_protection">Nothing 电池健康</string>
+    <string name="adapter_name_lenovo_protection">Lenovo 电池保护</string>
+    <string name="adapter_name_lineageos">LineageOS 充电控制</string>
+    <string name="adapter_name_grapheneos">GrapheneOS 充电上限</string>
+
+    <!-- Adapter support detail (why a device is or isn\'t controllable) -->
+    <string name="adapter_detail_requires_pixel">需要受支持的 Google Pixel 手机</string>
+    <string name="adapter_detail_requires_android15">需要 Android 15 或更高版本</string>
+    <string name="adapter_detail_requires_model" formatted="false">Pixel 6a 及更新机型的手机官方支持 80% 上限</string>
+    <string name="adapter_detail_no_tablet">不支持 Pixel 平板</string>
+    <string name="adapter_detail_no_controller">Google 的充电优化控制器不可用</string>
+    <string name="adapter_detail_disabled_build">此应用版本已停用该适配器</string>
+    <string name="adapter_detail_pixel_ready">充电设置的更改约需 15 秒才能传达到硬件</string>
+    <string name="adapter_detail_lab_diagnostics">仅为诊断而检测；不提供任何未经验证的写入</string>
+    <string name="adapter_detail_requires_samsung">需要运行已验证 One UI 版本的 Samsung 设备</string>
+    <string name="adapter_detail_samsung_no_key">此设备上不存在电池保护设置</string>
+    <string name="adapter_detail_secondary_user">充电保护作用于整台设备；仅限主用户控制</string>
+    <string name="adapter_detail_samsung_ready">更改会立即应用到硬件</string>
+    <string name="adapter_detail_requires_xiaomi">需要运行 HyperOS 2 的已验证 Xiaomi 设备</string>
+    <string name="adapter_detail_requires_xiaomi_hyperos3">需要运行 HyperOS 3 且经过实机验证的 Xiaomi 设备</string>
+    <string name="adapter_detail_xiaomi_ready">设置更改立即生效；无需重新连接</string>
+    <string name="adapter_detail_xiaomi_hyperos3_ready">更改会立即应用到硬件</string>
+    <string name="adapter_detail_requires_oplus">需要运行 ColorOS 15 的 OnePlus、OPPO 或 realme 设备</string>
+    <string name="adapter_detail_oplus_ready">此设备上的充电控制需要 Shizuku 或 Porter</string>
+    <string name="adapter_detail_requires_nothing">需要运行 Android 16 且经过实机验证的 Nothing 手机</string>
+    <string name="adapter_detail_nothing_ready">此设备上的充电控制需要 Shizuku 或 Porter</string>
+    <string name="adapter_detail_requires_lenovo">需要运行 Android 9 且经过实机验证的 Lenovo 设备</string>
+    <string name="adapter_detail_lenovo_ready">此设备上的充电控制需要 Shizuku 或 Porter</string>
+    <string name="adapter_detail_requires_grapheneos">需要 GrapheneOS</string>
+    <string name="adapter_detail_grapheneos_ready">充电控制需要 Shizuku 或 Porter。系统只有在您重新连接充电器时才会采用更改。</string>
+    <string name="adapter_detail_requires_lineageos">需要经过实机验证的 LineageOS 设备</string>
+    <string name="adapter_detail_lineageos_no_provider">此系统版本不提供 LineageOS 充电控制</string>
+    <string name="adapter_detail_lineageos_ready">此设备上的充电控制需要 Shizuku 或 Porter</string>
+    <string name="adapter_detail_enforcement_candidate">此系统版本上的充电限制尚未确认</string>
+    <string name="adapter_detail_enforcement_refuted">此系统版本接受了上限，却仍充电超过该上限，因此充电控制已关闭</string>
+    <string name="adapter_detail_none">此设备没有已知的充电适配器</string>
+    <string name="adapter_candidate_hint_samsung_oneui9" formatted="false">在 Samsung 的电池保护设置中，选择“最大”并将其上限设为 80%。如果已显示 80%，请先调到 85% 再调回来，以便保存该上限。</string>
+    <string name="adapter_candidate_hint_samsung_oneui67" formatted="false">在 Samsung 的电池保护设置中，选择“最大”（充电在 80% 时停止）。</string>
+    <string name="adapter_candidate_hint_oplus_coloros16" formatted="false">在电池设置中，开启“充电上限”并将其设为 80%。</string>
+
+    <!-- Access backend detail + summary labels -->
+    <string name="access_wss_granted">已授予充电控制权限</string>
+    <string name="access_wss_not_granted">未授予充电控制权限</string>
+    <string name="manager_name_any">Shizuku 或 Porter</string>
+    <string name="access_shizuku_not_installed">Shizuku 和 Porter 均未安装</string>
+    <string name="access_shizuku_not_running">%1$s 已安装但未运行</string>
+    <string name="access_shizuku_not_granted">未授予 %1$s 权限</string>
+    <string name="access_shizuku_ready">%1$s 已就绪</string>
+    <string name="access_manager_server_too_old">%1$s 需要更新才能与 Amply 配合使用</string>
+    <string name="access_manager_client_too_old">Amply 需要更新才能与此版本的 %1$s 配合使用</string>
+    <string name="access_read_blocked">Android 禁止第三方读取此隐藏设置</string>
+    <string name="access_label_wss_shizuku">系统权限 + %1$s</string>
+    <string name="access_label_wss">系统权限</string>
+    <string name="access_label_shizuku">%1$s</string>
+    <string name="access_label_setup_required">需要设置</string>
+
+    <!-- Dashboard status card (observation title + detail, policy short labels) -->
+    <string name="dashboard_status_verified_active">%1$s已生效</string>
+    <string name="dashboard_status_setup_required">需要设置</string>
+    <string name="dashboard_status_unsupported">不支持的设备</string>
+    <string name="dashboard_status_unknown">策略未验证</string>
+    <string name="dashboard_detail_hw_confirmed">已由 Android 的充电硬件确认</string>
+    <string name="dashboard_detail_readback">已通过 %1$s 回读</string>
+    <string name="dashboard_detail_system_managed">由于设备长时间连接电源，系统已自动开启</string>
+    <string name="dashboard_detail_readback_conditional">模式已通过 %1$s 设置并回读；何时生效由系统决定</string>
+    <string name="dashboard_detail_last_requested">这是 Amply 最后一次请求的设置；连接 %1$s 可精确回读</string>
+    <string name="dashboard_policy_adaptive">自适应充电</string>
+    <string name="dashboard_policy_full" formatted="false">充至 100%</string>
+    <string name="dashboard_policy_fixed">%1$d%% 上限</string>
+    <string name="dashboard_policy_pause_at_full">充满后暂停</string>
+
+    <!-- Diagnostics status line -->
+    <string name="diagnostics_status_ready">已准备好采集基准。</string>
+    <string name="diagnostics_status_baseline_captured">已采集基准（%1$d 项设置）。请更改一项系统原生设置，然后进行比较。</string>
+    <string name="diagnostics_status_capture_failed">基准采集失败</string>
+    <string name="diagnostics_status_compare_complete">比较完成。请查看下方已脱敏的更改。</string>
+    <string name="diagnostics_status_compare_failed">比较失败</string>
+
+    <!-- Shared actions -->
+    <string name="action_back">返回</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_settings">设置</string>
+
+    <!-- General settings + theme enums -->
+    <string name="settings_general_title">常规</string>
+    <string name="settings_general_appearance">外观</string>
+    <string name="settings_general_theme_mode">主题模式</string>
+    <string name="settings_general_theme_style">主题样式</string>
+    <string name="settings_general_accent_color">强调色</string>
+    <string name="settings_general_accent_material_you">由 Material You 控制</string>
+    <string name="theme_mode_system">跟随系统</string>
+    <string name="theme_mode_dark">深色</string>
+    <string name="theme_mode_light">浅色</string>
+    <string name="theme_style_default">默认</string>
+    <string name="theme_style_material_you">Material You</string>
+    <string name="theme_style_medium_contrast">中对比度</string>
+    <string name="theme_style_high_contrast">高对比度</string>
+    <string name="theme_color_green">Amply 绿</string>
+    <string name="theme_color_blue">蓝色</string>
+
+    <!-- Settings root -->
+    <string name="settings_title">设置</string>
+    <string name="settings_version">Amply %1$s</string>
+    <string name="settings_general_subtitle">主题与外观</string>
+    <string name="settings_charging_history_title">充电历史</string>
+    <string name="settings_charging_history_subtitle_on">正在记录充电</string>
+    <string name="settings_charging_history_subtitle_off">未记录</string>
+    <string name="settings_category_advanced">高级</string>
+    <string name="settings_diagnostics_title">帮助添加支持</string>
+    <string name="settings_diagnostics_subtitle_ready">协助维护者添加您的设备 · Shizuku 或 Porter 已就绪</string>
+    <string name="settings_diagnostics_subtitle_setup">协助维护者添加您的设备 · 需要设置 Shizuku 或 Porter</string>
+    <string name="settings_category_other">其他</string>
+    <string name="settings_support_title">支持</string>
+    <string name="settings_support_subtitle">帮助、联系方式与调试日志</string>
+    <string name="settings_changelog_title">更新日志</string>
+    <string name="settings_acknowledgements_title">致谢</string>
+    <string name="settings_acknowledgements_subtitle">贡献者、许可证与感谢</string>
+    <string name="settings_privacy_title">隐私政策</string>
+    <string name="settings_privacy_subtitle">Amply 如何处理数据</string>
+
+    <!-- Acknowledgements -->
+    <string name="settings_ack_thanks">感谢</string>
+    <string name="settings_ack_fabian_title">Fabian</string>
+    <string name="settings_ack_fabian_subtitle">提供了最初的应用构想</string>
+    <string name="settings_ack_aosp_title">Android 开源社区</string>
+    <string name="settings_ack_aosp_subtitle">Amply 赖以构建的平台和工具</string>
+    <string name="settings_ack_shizuku_title">Shizuku</string>
+    <string name="settings_ack_shizuku_subtitle">特权 API 与权限桥接 · Apache 2.0</string>
+    <string name="settings_ack_porter_title">Porter SDK</string>
+    <string name="settings_ack_porter_subtitle">适用于 Porter 和 Shizuku 的特权 API 客户端 · Apache 2.0 / MIT</string>
+    <string name="settings_ack_libraries">开源库</string>
+    <string name="settings_ack_kotlin_title">Kotlin</string>
+    <string name="settings_ack_kotlin_subtitle">JetBrains · Apache 2.0</string>
+    <string name="settings_ack_compose_title">Jetpack Compose 与 AndroidX</string>
+    <string name="settings_ack_compose_subtitle">Google · Apache 2.0</string>
+    <string name="settings_ack_dagger_title">Dagger 与 Hilt</string>
+    <string name="settings_ack_dagger_subtitle">Google · Apache 2.0</string>
+
+    <!-- Support screen -->
+    <string name="settings_support_documentation_title">文档</string>
+    <string name="settings_support_documentation_subtitle">设置与使用指南</string>
+    <string name="settings_support_issue_title">问题跟踪</string>
+    <string name="settings_support_issue_subtitle">报告可复现的问题</string>
+    <string name="settings_support_contact_title">联系开发者</string>
+    <string name="settings_support_contact_subtitle">support@darken.eu</string>
+    <string name="settings_support_debug_category">调试</string>
+    <string name="settings_support_record_stop_title">停止记录调试日志</string>
+    <string name="settings_support_record_start_title">记录调试日志</string>
+    <string name="settings_support_record_recording_subtitle">正在记录应用事件 · 请现在复现问题</string>
+    <string name="settings_support_record_idle_subtitle">在复现问题时记录详细的应用事件</string>
+    <string name="settings_support_share_title">分享最新的调试日志</string>
+    <string name="settings_support_share_none">没有已完成的记录</string>
+    <string name="settings_support_clear_title">清除调试日志</string>
+    <string name="settings_support_clear_subtitle">从此设备删除已完成的记录</string>
+    <string name="settings_support_consent_title">记录调试日志？</string>
+    <string name="settings_support_consent_body">Amply 将记录应用事件、设备型号、Android 版本和充电控制结果。日志会保留在此设备上，直到您明确分享或删除它们。</string>
+    <string name="settings_support_consent_start">开始</string>
+    <string name="settings_support_clear_confirm_title">删除调试日志？</string>
+    <string name="settings_support_clear_confirm_body">所有已完成的 Amply 调试记录都将被移除。</string>
+    <string name="settings_support_clear_confirm_action">删除</string>
+    <string name="settings_support_no_log">没有可用的已完成调试日志</string>
+    <string name="settings_support_share_chooser">分享 Amply 调试日志</string>
+    <string name="settings_no_browser">没有可用于打开链接的浏览器</string>
+    <string name="settings_no_email">没有可用的电子邮件应用</string>
+
+    <!-- Support: completed-recordings count (positive counts only; zero uses settings_support_share_none) -->
+    <plurals name="settings_support_recordings">
+        <item quantity="other">%1$d 条已完成的记录</item>
+    </plurals>
+
+    <!-- Access setup guide -->
+    <string name="setup_access_ready_title">控制已就绪</string>
+    <string name="setup_access_setup_title">设置充电控制</string>
+    <string name="setup_access_ready_body">已授予充电控制权限。</string>
+    <string name="setup_access_setup_body">Amply 需要一项持久有效的 Android 权限才能更改充电策略。</string>
+    <string name="setup_access_option_shizuku">方式 1 · %1$s（推荐）</string>
+    <string name="setup_access_shizuku_hint">借助 %1$s，Amply 不仅能写入配置的策略，还能确认该策略并运行诊断。启动或安装 %1$s 并允许 Amply，随后会自动授予持久权限。如果自动授予失败，可使用下方按钮手动授予。</string>
+    <string name="setup_access_grant_shizuku">通过 %1$s 授予权限</string>
+    <string name="setup_access_granting_shizuku">正在授予…</string>
+    <string name="setup_access_allow_shizuku">在 %1$s 中允许 Amply</string>
+    <string name="setup_access_open_shizuku">打开 %1$s</string>
+    <string name="setup_access_option_computer">方式 2 · 电脑</string>
+    <string name="setup_access_webusb_hint">最简单：无需安装 ADB。在连接手机的电脑上，用 Chrome 或 Edge 打开此链接，即可通过 USB 授予控制权限。诊断和可靠的回读仍需要 Shizuku 或 Porter。</string>
+    <string name="setup_access_copy_webusb">复制网页助手链接</string>
+    <string name="setup_access_adb_hint">或者，如果那台电脑上已经配置好 ADB，请运行：</string>
+    <string name="setup_access_copy_adb">复制 ADB 命令</string>
+    <string name="setup_access_adb_refresh_note">命令运行后，Amply 会自动检测到权限；您也可以点按顶栏中的“刷新”。</string>
+
+    <!-- Guided qualification run: proves the charging hardware obeys a limit, rather than only
+         accepting the setting. Copy avoids "test" as a verb for the user's action, because what is
+         being tested is the phone, not them. -->
+    <string name="qualification_title">检查充电上限</string>
+    <string name="qualification_back">返回</string>
+    <string name="qualification_continue">继续</string>
+    <string name="qualification_start">开始检查</string>
+    <string name="qualification_cancel">停止检查</string>
+    <string name="qualification_done">完成</string>
+    <string name="qualification_share_result">分享结果</string>
+
+    <string name="qualification_intro_title">上限在这里真的有效吗？</string>
+    <string name="qualification_intro_body">您的手机接受充电上限，但在某些系统版本上，背后并没有任何机制真正停止充电。仅靠观察，Amply 无法分辨两者：电量停在上限以下的电池，与因过热或充电器功率不足而暂停充电的电池看起来完全一样。</string>
+    <string name="qualification_intro_what_happens">这项检查可以给出答案。Amply 会把上限设在当前电量以下，等待充电停止；然后提高上限，等待充电重新开始；最后再次降低上限。只有真实有效的上限才会按指令做出这样的响应。整个过程中请保持充电器连接。通常需要 30 到 90 分钟。</string>
+    <!-- Candidate adapters: what the build's setting does is itself the open question. -->
+    <string name="qualification_intro_candidate_title">此系统版本的设置有什么作用？</string>
+    <string name="qualification_intro_candidate_body">Amply 还不知道此系统版本的电池保护设置有什么作用。同一项设置在不同系统版本上可能含义不同，唯一的办法是在手机充电时更改它，并观察电池的反应。</string>
+    <string name="qualification_intro_candidate_what_happens" formatted="false">Amply 会先关闭电池保护一段时间，测量手机的充电速度。然后在电量仍低于 80% 时开启 80% 上限，等待充电在该处停止；接着关闭保护，等待充电重新开始；最后再次开启上限。整个过程中请保持充电器连接。大部分时间用于充电至 80%，因此所需时间取决于您的充电器。请为此使用慢速充电器，例如普通的 5–10 W 充电器或电脑的 USB 接口：快速充电器会在检查观察到电量爬升之前就把电池充过上限。</string>
+    <string name="qualification_intro_restore">检查结束时会恢复您原来的充电设置；如果您中途停止检查、拔下充电器或手机重启，也会恢复。</string>
+    <string name="qualification_intro_resolving">正在检查此手机的充电设置…</string>
+
+    <string name="qualification_precheck_title">开始之前</string>
+    <string name="qualification_precheck_checking">正在检查…</string>
+    <string name="qualification_precheck_ready">一切就绪。</string>
+    <string name="qualification_precheck_plan_variable">Amply 会先把上限设为 %1$d%%，低于您当前的电量，因此充电应会几乎立即停止。</string>
+    <!-- Labelled figures, shared by the pre-check and the running step so both read the same way. -->
+    <string name="qualification_status_label_battery">当前电量</string>
+    <string name="qualification_status_label_required">开始所需电量</string>
+    <string name="qualification_status_label_charging">正在充电</string>
+    <string name="qualification_status_label_eta">按当前速度预计还需</string>
+    <string name="qualification_status_value_percent">%1$d%%</string>
+    <string name="qualification_status_value_charging_yes">是</string>
+    <string name="qualification_status_value_charging_no">目前没有</string>
+    <string name="qualification_status_value_eta_minutes">约 %1$d 分钟</string>
+    <string name="qualification_status_value_eta_hour">约 1 小时</string>
+    <string name="qualification_status_value_eta_over_hour">超过 1 小时</string>
+    <string name="qualification_precheck_plan_fixed">您的手机只提供一个 %1$d%% 的上限，因此 Amply 会先充电到略低于该值。这一步可能需要一段时间。</string>
+    <string name="qualification_precheck_plan_fixed_candidate">Amply 会先充电至 %1$d%%，然后开启 %2$d%% 上限，观察电池爬升到上限并在该处停止。这可能需要一段时间。请为此使用慢速充电器，例如普通的 5–10 W 充电器或电脑的 USB 接口：快速充电器会在检查观察到电量爬升之前就把电池充过上限。</string>
+
+    <string name="qualification_blocked_no_adapter">Amply 不知道如何在此设备上设置充电上限，因此没有可检查的内容。</string>
+    <string name="qualification_blocked_nothing_to_prove">此设备上的充电上限已知有效，因此无需检查。</string>
+    <string name="qualification_blocked_control_unavailable">此设备上无法使用充电控制，因此检查无法更改任何设置。</string>
+    <string name="qualification_blocked_refuted">已观察到此系统版本充电超过其上限，因此没有需要再检查的内容。</string>
+    <string name="qualification_blocked_latches_at_plug">此系统只有在您重新连接充电器时才会应用新的充电设置，因此在连接充电器期间更改设置的检查无法测量任何结果。</string>
+    <string name="qualification_blocked_no_testable_cap">此设备只提供自动充电模式，由系统决定何时开启。没有可供检查的固定上限。</string>
+    <string name="qualification_blocked_access">Amply 还没有更改充电设置所需的权限。</string>
+    <string name="qualification_access_not_installed_body">检查需要通过 Shizuku 或 Porter 更改充电设置。请安装并启动 Porter，然后返回此处。</string>
+    <string name="qualification_access_setup_action">如何设置 Porter</string>
+    <string name="qualification_access_allow_action">在 %1$s 中允许 Amply</string>
+    <string name="qualification_access_open_action">打开 %1$s</string>
+    <string name="qualification_blocked_session">临时充满正在进行。请先等它完成。</string>
+    <string name="qualification_blocked_recovery">Amply 仍有一项之前的充电设置需要为您的手机恢复，必须先完成这一步。</string>
+    <string name="qualification_blocked_not_charging">请连接充电器并保持连接。</string>
+    <string name="qualification_blocked_battery_level">您的电量目前太低，无法进行此检查。请先充一点电再回来。</string>
+    <string name="qualification_blocked_rule_active">您的某个充电条件当前正在控制上限。检查会覆盖该条件尚待为您恢复的设置，因此在该条件不再匹配之前无法运行。</string>
+    <string name="qualification_blocked_baseline_unreadable">Amply 无法读取您当前的充电设置，因此不知道结束后应恢复成什么。它不会去猜测。</string>
+    <string name="qualification_blocked_battery_too_full">您的电池即将充满。在这么高的电量下，电池会自行停止充电，因此检查无法将其与有效的上限区分开。请先用掉一些电量再回来。</string>
+    <string name="qualification_blocked_above_approach_start">请保持充电器断开，直到电量降至 %1$d%% 或以下，然后重新插上充电器并开始。</string>
+
+    <string name="qualification_running_title">正在检查</string>
+    <string name="qualification_phase_preflight">正在准备检查 %1$d%% 上限。</string>
+    <string name="qualification_phase_charge_up">正在充电至略低于 %1$d%%，因为上限只能在其设定的电量附近检查。这一步所需时间取决于您的充电器。</string>
+    <string name="qualification_phase_baseline">正在测量手机的正常充电速度，以便为 %1$d%% 上限提供比较基准。</string>
+    <string name="qualification_phase_cut_1">上限已设为 %1$d%%。正在等待充电停止并保持停止。</string>
+    <string name="qualification_phase_resume">上限现已高于 %1$d%%。正在等待充电重新开始——这是其他任何因素都无法伪造的一步。</string>
+    <string name="qualification_phase_cut_2">上限已恢复为 %1$d%%。正在等待充电第二次停止。</string>
+    <!-- Candidate runs: protection is off while charging up, the cap is switched on below it, and the
+         release removes it again. The charge-up names the level it charges to, every other the cap. -->
+    <string name="qualification_phase_charge_up_candidate">正在关闭上限的情况下充电至 %1$d%%，以便检查能观察到电池从下方爬升到上限。这一步所需时间取决于您的充电器。</string>
+    <string name="qualification_phase_cut_1_candidate">%1$d%% 上限已开启。正在等待电池爬升到 %1$d%% 并在该处停止。</string>
+    <string name="qualification_phase_resume_candidate">%1$d%% 上限已再次关闭。正在等待充电重新开始，这是其他任何因素都无法伪造的一步。</string>
+    <!-- Shown instead of the phase sentence while that phase's write has not been acknowledged: the
+         phase is recorded before its write lands, and the phase sentences describe a finished change. -->
+    <string name="qualification_running_applying_limit">正在将上限设为 %1$d%%…</string>
+    <string name="qualification_running_removing_limit">正在移除上限…</string>
+    <string name="qualification_running_step">第 %1$d 步，共 %2$d 步 · %3$s</string>
+    <string name="qualification_phase_step_charge_up">正在充电至上限</string>
+    <string name="qualification_phase_step_charge_up_candidate">正在充电至 %1$d%%</string>
+    <string name="qualification_phase_step_baseline">正在测量正常充电速度</string>
+    <string name="qualification_phase_step_cut_1">正在等待充电停止</string>
+    <string name="qualification_phase_step_resume">正在等待充电重新开始</string>
+    <string name="qualification_phase_step_cut_2">正在等待充电再次停止</string>
+    <string name="qualification_running_leave_hint">您可以离开此页面并锁定手机。检查会继续运行，回来时可在此处查看。</string>
+
+    <string name="qualification_result_passed_title">上限在此系统版本上有效</string>
+    <string name="qualification_result_passed_body">充电在上限处停止，上限提高后重新开始，之后再次停止。Amply 已为此系统版本开启充电控制。系统更新会替换当前系统版本，更新后您可以再次运行此检查。</string>
+    <string name="qualification_result_refuted_title">上限在这里无效</string>
+    <string name="qualification_result_refuted_body">您的手机接受了上限，却直接充过了它，说明该设置背后没有任何机制在停止充电。Amply 已在此关闭充电控制，而不是显示一个并不真实的保护。发送结果有助于让此系统版本得到排查。</string>
+    <string name="qualification_result_inconclusive_title">没有明确结论</string>
+    <string name="qualification_result_aborted_title">检查提前结束</string>
+    <string name="qualification_result_no_cut_body">设置上限后充电一直没有停止，但也从未超过上限，因此这无法证明任何一方——慢速充电器也可能呈现同样的情况。未记录任何结果。您可以重试。</string>
+    <string name="qualification_result_no_resume_body">充电停止了，但上限提高后没有重新开始。这可能是因为电池已满、充电器功率不足或手机发热，而不一定是上限失效，因此未记录任何结果。请换一个充电器或在手机较凉时重试。</string>
+    <string name="qualification_result_no_recut_body">充电停止后又重新开始，但第二次没有停止。未记录任何结果。您可以重试。</string>
+    <string name="qualification_result_cap_mismatch_body">检查未能确认充电会在请求的上限处停止，因此 Amply 没有根据此结果开启控制。发送结果有助于弄清此系统版本的设置有什么作用。</string>
+    <string name="qualification_result_no_signal_body">Amply 无法在此手机上读取到任何关于充入电量的可靠数据，因此无法判断结果。未记录任何结果。</string>
+    <string name="qualification_result_near_full_body">检查期间电池已充满。充满的电池会自行停止充电，因此从这时起 Amply 无法将其与上限生效区分开。未记录任何结果。请从较低的电量重试。</string>
+    <string name="qualification_result_charge_up_body">电池未能及时达到上限。未记录任何结果。使用更快的充电器会有帮助。</string>
+    <string name="qualification_result_no_baseline_body">充入手机的电量太少，检查没有可供比较的基准——可能是充电器功率不足、电池接近充满，或手机报告的电量不准确。未记录任何结果。请换一个充电器，并从较低的电量重试。</string>
+    <string name="qualification_result_precondition_body">检查始终未能开始。未记录任何结果。</string>
+    <string name="qualification_result_signal_too_coarse_body">您的手机报告充入电量的频率太低，不适合此检查。更新间隔这么长时，一直未停止的充电与按指令停止的充电看起来一样，因此 Amply 不会做出任何判断。未记录任何结果。</string>
+    <string name="qualification_result_plug_signal_lost_body">在 Amply 设置较低上限期间，您的手机不再报告充电器已连接。某些系统版本在上限生效时会这样报告，而数据线松脱时看起来也一样。Amply 无法区分这两种情况，因此无法完成检查。请确保数据线连接牢固后重试。如果检查总是在这里结束，说明此系统版本隐藏了检查所需的信息，发送结果会有帮助。</string>
+    <string name="qualification_result_approach_overshot_body">在检查开启上限之前，电量就已经太接近或超过上限。未记录任何结果。请使用更慢的充电器重试。如果无法读取电量，请等手机显示百分比后再试。</string>
+    <string name="qualification_result_no_approach_body">在检查等待期间，电池没有充到上限，因此检查没能看到充电是否会在那里停止。未记录任何结果。请使用更快的充电器重试。如果再次在这里结束，发送结果会有帮助。</string>
+    <string name="qualification_result_unplugged_body">充电器已断开，因此没有可测量的内容。您可以连接充电器后重新开始。</string>
+    <string name="qualification_result_drift_body">检查运行期间充电设置被更改，因此结果没有意义。</string>
+    <string name="qualification_result_write_failed_body">Amply 无法更改充电设置。</string>
+    <string name="qualification_result_session_body">临时充满已开始，这会解除上限。</string>
+    <string name="qualification_result_cancelled_body">您停止了检查。</string>
+    <string name="qualification_result_ceiling_body">检查超时。未记录任何结果。</string>
+    <string name="qualification_result_process_death_body">检查运行期间 Amply 被停止，因此无法完成。</string>
+    <string name="qualification_result_service_unavailable_body">Amply 无法启动检查所需的后台服务，因此检查未能开始。未做任何更改。请确认 Amply 被允许在后台运行，然后重试。</string>
+    <string name="qualification_result_finalization_body">检查未能正常收尾，因此未记录任何结果。如果手机存储空间不足，释放一些空间后重试应该会有帮助。</string>
+
+    <!-- Rendered under a result body only when the close-out actually wrote the user's own charge
+         setting: a close-out that owed nothing, or deliberately skipped the write to leave a newer
+         choice alone, shows neither line. The failure line states what happened and points at the
+         setting rather than promising a retry - the result is a one-time snapshot and nothing on the
+         screen watches what boot recovery does with the write afterwards. -->
+    <string name="qualification_result_restore_done">您的充电设置已恢复。</string>
+    <string name="qualification_result_restore_pending">运行结束时，Amply 未能恢复您的充电设置。请检查您的充电设置；如果不是您想要的，请自行设置。</string>
+
+    <string name="qualification_notification_title">正在检查充电上限</string>
+    <string name="qualification_notification_stop">停止</string>
+
+    <string name="qualification_deliver_title">发送结果</string>
+    <string name="qualification_deliver_body">其中包含您的手机的表现、所运行的系统版本及其型号名称，不包含任何个人数据。</string>
+    <string name="qualification_open_issue">在 GitHub 上提交报告</string>
+    <string name="qualification_copy_report">复制结果</string>
+    <string name="qualification_email">通过电子邮件发送</string>
+
+    <!-- Contribution wizard ("Help add support") -->
+    <string name="contribution_title">帮助添加支持</string>
+    <string name="contribution_share_subject">Amply 设备支持探查</string>
+
+    <!-- Privileged access card -->
+    <string name="contribution_shizuku_ready_title">%1$s 已就绪</string>
+    <string name="contribution_shizuku_required_title">需要 %1$s</string>
+    <string name="contribution_shizuku_checking">正在检查特权访问…</string>
+    <string name="contribution_shizuku_not_installed_body">本向导通过 Shizuku 或 Porter 读取您的隐藏设置（只读）。请安装并启动 Porter，然后返回此处。</string>
+    <string name="contribution_install_shizuku">如何设置 Porter</string>
+    <string name="contribution_allow_shizuku">在 %1$s 中允许 Amply</string>
+    <string name="contribution_open_shizuku">打开 %1$s</string>
+
+    <!-- Step: intro / consent -->
+    <string name="contribution_intro_title">帮助为您的设备添加支持</string>
+    <string name="contribution_intro_body">您需要切换几次手机的电池保护设置，同时 Amply 会记录哪些隐藏设置发生了变化。在您审阅并选择要包含的内容之前，不会发送任何信息。</string>
+    <string name="contribution_intro_candidate_note">这会生成供维护者参考的候选信息，不会在您的设备上启用控制。</string>
+
+    <!-- Step: details -->
+    <string name="contribution_details_title">关于此设备</string>
+    <string name="contribution_details_required">下面两项都需要填写。即使采集没有发现任何内容，它们也能告诉维护者您的手机运行的是什么软件、应该查找什么。</string>
+    <string name="contribution_feature_label">电池保护功能名称</string>
+    <string name="contribution_feature_hint">它在您的手机上叫什么？例如“电池保护”、“电池养护”</string>
+    <string name="contribution_rom_label">软件版本</string>
+    <string name="contribution_rom_hint">见“设置 › 关于手机”，例如“One UI 8”、“HyperOS 2”、“ColorOS 15”</string>
+    <string name="contribution_notes_label">其他补充？（可选）</string>
+    <string name="contribution_notes_pii_warning">请勿输入序列号、IMEI 或账号名称。这些内容会进入公开报告。</string>
+
+    <!-- Step: capture -->
+    <string name="contribution_capture_title">采集每种模式</string>
+    <string name="contribution_capture_instructions">对于手机提供的每种模式（关闭、各档上限、自适应），先在电池设置中切换到该模式，在此为其命名，然后采集。</string>
+    <string name="contribution_open_native">打开电池设置</string>
+    <string name="contribution_native_manual">找不到？请在“设置 › 电池”中查找电池保护或充电上限选项。</string>
+    <string name="contribution_mode_label_hint" formatted="false">为此模式命名，例如“关闭”、“最大 80%”</string>
+    <string name="contribution_capture_action">采集此模式</string>
+    <string name="contribution_label_required">请先为此模式命名。</string>
+    <string name="contribution_label_duplicate">您已采集过同名的模式。</string>
+    <string name="contribution_status_no_change">该模式未更改任何设置，仍已记录。</string>
+    <string name="contribution_status_shizuku_required">采集需要 Shizuku 或 Porter 访问权限。</string>
+    <string name="contribution_capture_empty_error">无法从设置提供程序读取任何内容。请检查 Shizuku 或 Porter 是否仍在运行，然后重试。</string>
+    <string name="contribution_undo_last">撤销上一个</string>
+    <string name="contribution_restart">重新开始</string>
+    <string name="contribution_modes_captured">已采集 %1$d 个模式</string>
+    <string name="contribution_changed_count">与上一个模式相比，有 %1$d 项设置发生了变化</string>
+    <string name="contribution_effect_prompt">充电时切换到此模式后…</string>
+    <string name="contribution_effect_started">开始充电</string>
+    <string name="contribution_effect_stopped">停止充电</string>
+    <string name="contribution_effect_nochange">无明显变化</string>
+    <string name="contribution_effect_unsure">未检查</string>
+
+    <!-- Step: review -->
+    <string name="contribution_review_title">审阅要发送的内容</string>
+    <string name="contribution_review_body">已知的充电设置会自动包含。其他所有内容均已隐藏：显示某一行以在设备上查看，然后选择是否包含它。</string>
+    <string name="contribution_review_auto">已包含</string>
+    <string name="contribution_review_hidden">已隐藏</string>
+    <string name="contribution_review_reveal">显示</string>
+    <string name="contribution_review_include">包含在公开报告中</string>
+    <string name="contribution_review_empty_title">未发现差异</string>
+    <string name="contribution_review_empty_body">在您采集的各模式之间，secure、global 或 system 设置均未发生变化。这通常意味着以下情况之一：</string>
+    <string name="contribution_review_empty_causes">• 两次采集之间，系统设置中的模式并未真正切换。\n• 已经切换，但在系统应用之前就进行了采集。请等厂商的设置页面显示新模式后再采集。\n• 此 ROM 将模式保存在 Amply 无法读取的位置。</string>
+    <string name="contribution_review_empty_hint">本次运行没有可发送的内容，因此只能到此为止。如果您认为属于前两种情况之一，请重新开始并再次采集每种模式。如果您的手机没有可切换的电池保护设置，或者将其保存在 Amply 无法读取的位置，则无法通过这种方式适配此设备。</string>
+    <string name="contribution_review_nothing_included_title">尚未包含任何内容</string>
+    <string name="contribution_review_nothing_included_body">设置确实发生了变化，但报告中还没有包含任何一项。新设备的支持通常就藏在下面某一行中，请显示它们，确认其中没有个人信息，并至少包含一项。不含任何设置的报告无法使用。</string>
+
+    <!-- Step: deliver -->
+    <string name="contribution_deliver_title">发送</string>
+    <string name="contribution_deliver_preview">将按原样发送以下文本。请再审阅一遍。</string>
+    <string name="contribution_open_issue">在 GitHub 上创建 issue</string>
+    <string name="contribution_copy_report">复制报告</string>
+    <string name="contribution_email">改为通过电子邮件发送</string>
+    <string name="contribution_too_large">报告较大。请复制后粘贴到空白 issue 或电子邮件中。</string>
+    <string name="contribution_report_copied">报告已复制</string>
+
+    <!-- Navigation -->
+    <string name="contribution_next">下一步</string>
+    <string name="contribution_back">返回</string>
+
+    <!-- Dashboard (static UI) -->
+    <string name="dashboard_manufacturer_fallback">此类</string>
+    <!-- Substituted into setup_unsupported_body on a custom ROM, in place of the hardware vendor. -->
+    <string name="platform_name_lineageos">LineageOS</string>
+    <string name="setup_unsupported_probe_hint">连接 Shizuku 或 Porter 后，Amply 可以在报告中注明您的 ROM 使用哪种充电控制方式，有助于判断能否提供支持。</string>
+    <string name="setup_unsupported_allow_shizuku_action">在 %1$s 中允许 Amply</string>
+    <string name="dashboard_applying">正在应用…</string>
+    <string name="dashboard_device_line">%1$s · Android API %2$d</string>
+    <string name="dashboard_waiting_target">正在等待系统切换到%1$s。这可能需要约 15 秒…</string>
+    <string name="dashboard_waiting_replug">系统会在您下次拔下并重新插入充电器时采用此设置</string>
+    <string name="dashboard_hw_unconfirmed">充电硬件尚未确认%1$s，它可能未生效</string>
+
+    <!-- Enforcement tier (adapters where a setting can read back while the hardware ignores it) -->
+    <string name="dashboard_enforcement_candidate_title">此处的充电限制尚未确认</string>
+    <string name="dashboard_enforcement_candidate_body">您的系统版本接受充电上限，但充电硬件是否真正执行它因系统版本而异，而 Amply 无法从外部判断：电量停在上限以下的电池，与因过热或充电器功率不足而暂停充电的电池看起来一样。您仍然可以开启控制。Amply 不会声称上限有效；一旦观察到电池充电超过上限，它会再次关闭控制。</string>
+    <string name="dashboard_enforcement_candidate_action">仍然启用</string>
+    <string name="dashboard_enforcement_prove_action">检查是否有效</string>
+    <!-- Candidate adapters: Amply's value mapping for the build is a guess, and only the guided check can switch control on. -->
+    <string name="dashboard_enforcement_candidate_mapping_title">Amply 还不了解此系统版本</string>
+    <string name="dashboard_enforcement_candidate_mapping_body" formatted="false">Amply 还不知道此系统版本的电池保护设置有什么作用，因此其充电控制保持关闭。检查会在您充电时更改该设置，并观察电池的反应来弄清这一点。如果上限有效，Amply 会为此系统版本开启充电控制，并使用 80% 上限。</string>
+    <string name="dashboard_enforcement_unverified_title">充电上限未经确认</string>
+    <string name="dashboard_enforcement_unverified_body">控制功能可用，但 Amply 能观察到的任何信息都无法证明上限在此系统版本上有效。它会持续留意相反的情况：一旦观察到电池充电超过上限，Amply 会重新关闭其充电控制。</string>
+    <string name="dashboard_enforcement_unverified_note">已设置，但未确认在此系统版本上有效</string>
+    <string name="dashboard_cap_unconfirmed_note">已设置。充电硬件尚未确认该上限</string>
+    <string name="dashboard_enforcement_self_qualified_title">您已证明充电上限在此有效</string>
+    <string name="dashboard_enforcement_self_qualified_body">引导式检查让充电在上限处停止、重新开始，并再次停止，因此充电硬件确实在此系统版本上执行该上限。此结果仅适用于此系统版本：系统更新会替换当前系统版本，更新后您可以再次运行检查。</string>
+    <string name="dashboard_enforcement_refuted_title">充电限制在此系统版本上无效</string>
+    <string name="dashboard_enforcement_refuted_body">您的系统版本接受了上限，随后却充电超过了它，说明充电硬件忽略了该上限。Amply 已在此关闭充电控制，而不是显示一个并不真实的保护。提交报告有助于让此系统版本得到排查。</string>
+    <!-- Hero wording for the tiers that keep the controls off: the device is matched, so the generic
+         "unsupported device" line would contradict the card right below it. -->
+    <string name="dashboard_enforcement_candidate_hero_title">充电控制未开启</string>
+    <string name="dashboard_enforcement_candidate_hero_body">Amply 可以在此系统版本上控制充电，只是无法确认上限能否保持。可通过下方卡片仍然开启控制。</string>
+    <string name="dashboard_enforcement_candidate_mapping_hero_body">Amply 还不知道此系统版本的电池保护设置有什么作用。下方卡片中的检查可以弄清这一点。</string>
+    <string name="dashboard_enforcement_refuted_hero_title">充电限制在这里无效</string>
+    <string name="dashboard_settling_fallback_target">新策略</string>
+    <string name="dashboard_session_once_title" formatted="false">单次充至 100%</string>
+    <string name="dashboard_session_returns">%1$s将在充至 100%% 或您拔下充电器时自动恢复。</string>
+    <string name="dashboard_policy_desc_fixed">此策略会在 %1$d%% 时停止充电，以保护电池的长期健康。</string>
+    <string name="dashboard_policy_desc_adaptive">由系统决定何时保持电量（通常在夜间），并在您通常拔下充电器之前充满。其他时间可能不会保持电量。</string>
+    <string name="dashboard_policy_desc_full" formatted="false">此策略会将电池不受限制地充满至 100%。</string>
+    <string name="dashboard_policy_desc_pause" formatted="false">此策略会充至 100%，然后暂停，并在电量接近充满时为电池补电。</string>
+    <string name="dashboard_fullcharge_active_title">正在单次充满</string>
+    <string name="dashboard_fullcharge_idle_title">需要满电？</string>
+    <string name="dashboard_fullcharge_recorded_title">已记录单次充满</string>
+    <string name="dashboard_fullcharge_recorded_body" formatted="false">充至 100% 尚未确认。恢复将结束已记录的充电。</string>
+    <string name="dashboard_fullcharge_idle_body" formatted="false">临时允许充至 100%，之后自动恢复您的保护策略。</string>
+    <string name="dashboard_fullcharge_restore">立即恢复保护</string>
+    <string name="dashboard_fullcharge_start" formatted="false">单次充至 100%</string>
+    <string name="dashboard_policy_choice_fixed">%1$d%%</string>
+    <string name="dashboard_policy_choice_adaptive">自适应</string>
+    <string name="dashboard_policy_choice_100" formatted="false">100%</string>
+    <string name="dashboard_policy_choice_pause">暂停</string>
+    <string name="dashboard_policy_card_title">充电策略</string>
+    <string name="dashboard_native_settings">系统设置</string>
+    <string name="dashboard_reconnect_title">重插手势</string>
+    <string name="dashboard_reconnect_body_on" formatted="false">在 80% 上限时，拔下至少 2 秒并在 10 秒内重新插入。常驻通知可确保手势可靠运行。</string>
+    <string name="dashboard_reconnect_body_on_any_level">在已设置保护策略的任意电量下，拔下至少 2 秒并在 10 秒内重新插入。常驻通知可确保手势可靠运行。</string>
+    <string name="dashboard_reconnect_body_off">可选：在充电上限保持电量时快速拔插一次，即可单次充满。</string>
+    <string name="dashboard_reconnect_body_off_any_level">可选：在任意电量下快速拔插一次，即可单次充满。</string>
+    <string name="settings_charging_title">充电</string>
+    <string name="settings_charging_subtitle_on">重插手势已开启</string>
+    <string name="settings_charging_subtitle_off">重插手势已关闭</string>
+    <string name="settings_reconnect_category">触发方式</string>
+    <string name="settings_reconnect_enabled_title">重插手势</string>
+    <string name="settings_reconnect_enabled_body">监测一次快速拔下并重新插入的操作，以启动单次充满。监测期间会保留一条常驻通知。</string>
+    <string name="settings_reconnect_enabled_unavailable">此设备不可用</string>
+    <string name="settings_reconnect_any_level_title">任意电量</string>
+    <string name="settings_reconnect_any_level_body" formatted="false">只要检测到保护策略就启用手势，而不仅限于 80% 上限正在保持电量时。</string>
+    <string name="settings_reconnect_notification_actions_category">通知按钮</string>
+    <string name="settings_reconnect_notification_actions_hint">最多选择三种充电模式。它们会作为按钮显示在重插手势通知中，并永久切换您的充电模式。</string>
+    <string name="settings_reconnect_any_level_hint" formatted="false">更灵敏：任何 2–10 秒的拔插都会启动充满，例如在低于 80% 时也会。短于 2 秒的瞬时断电（例如汽车启动时切断 USB 供电）绝不会触发。</string>
+    <string name="settings_reconnect_any_level_only_hint">此设备会报告何时设置了充电上限，但不会报告上限何时正在保持电量，因此只要上限处于启用状态，手势在任意电量下都可使用。</string>
+    <string name="dashboard_shizuku_title">搭配 %1$s 效果更好</string>
+    <string name="dashboard_shizuku_body">%1$s 让 Amply 可以精确回读策略，而无需依赖硬件状态和上一次请求。</string>
+    <string name="dashboard_shizuku_required_title">更改充电设置需要 %1$s</string>
+    <string name="dashboard_shizuku_required_body">此设备将充电设置存储在只有 %1$s 才能更改的位置。请连接 %1$s 以切换策略；在此之前，充电控制将保持停用。</string>
+    <string name="dashboard_shizuku_allow">允许访问</string>
+    <string name="dashboard_shizuku_open">打开 %1$s</string>
+    <string name="dashboard_adb_copied">已复制 ADB 命令</string>
+    <string name="dashboard_weblink_copied">已复制网页助手链接</string>
+    <string name="dashboard_clip_label_setup_command">Amply 设置命令</string>
+    <string name="dashboard_clip_label_web_helper">Amply 网页助手链接</string>
+    <string name="dashboard_wss_grant_failed_toast">无法通过 %1$s 授予权限。请确认已在 %1$s 中允许 Amply。</string>
+    <string name="dashboard_quickaccess_title">快捷访问</string>
+    <string name="dashboard_quickaccess_body" formatted="false">无需打开应用即可启动充满：将 Amply 小部件添加到主屏幕，或将“单次 100%”图块添加到快捷设置。</string>
+    <string name="dashboard_quickaccess_add_widget">添加小部件</string>
+    <string name="dashboard_quickaccess_add_tile">添加图块</string>
+    <string name="dashboard_quickaccess_dismiss">关闭</string>
+    <string name="dashboard_quickaccess_widget_manual">此处无法固定小部件。请长按主屏幕，然后从小部件选择器中添加 Amply 小部件。</string>
+    <string name="dashboard_quickaccess_tile_manual">打开快捷设置，点按编辑按钮，然后将 Amply 图块拖到合适位置。</string>
+
+    <!-- Interrupted-session warning card -->
+    <string name="dashboard_interruption_title_restored">中断后已恢复充电上限</string>
+    <string name="dashboard_interruption_title_pending">充电上限需要处理</string>
+    <string name="dashboard_interruption_title_unconfirmed">充电上限恢复未确认</string>
+    <string name="dashboard_interruption_reason_user">Amply 在监控临时充满时被停止。</string>
+    <string name="dashboard_interruption_reason_other">Amply 在监控临时充满时被中断。</string>
+    <string name="dashboard_interruption_outcome_restored">您的充电上限现已恢复。</string>
+    <string name="dashboard_interruption_outcome_pending">您的充电上限尚未能恢复。Amply 会持续重试。请查看下方的当前策略。</string>
+    <string name="dashboard_interruption_outcome_unconfirmed">您的充电上限已重新写入，但充电硬件尚未确认。请查看下方的当前策略。</string>
+    <string name="dashboard_interruption_dismiss_action">关闭</string>
+
+    <!-- Charge alarm (dashboard card + notification) -->
+    <string name="dashboard_alarm_title">充电提醒</string>
+    <string name="dashboard_alarm_body_on">当充电达到目标电量时，Amply 会提醒您拔下充电器。无需任何特殊设置。</string>
+    <string name="dashboard_alarm_body_off">在选定的电量时提醒您拔下充电器，即使没有 ADB、Shizuku 或 Porter 也可使用。</string>
+    <string name="dashboard_alarm_target_label">在 %1$d%% 时提醒</string>
+    <string name="dashboard_alarm_notifications_blocked">通知已关闭，因此提醒无法通知您。</string>
+    <string name="dashboard_alarm_notifications_fix_action">开启</string>
+    <string name="alarm_channel_name">充电提醒</string>
+    <string name="alarm_channel_description">电池达到您选定的电量时提醒您拔下充电器</string>
+    <string name="alarm_notification_title">该拔下充电器了</string>
+    <string name="alarm_notification_body">电量已达 %1$d%%。拔下充电器以保护电池。</string>
+
+    <!-- Background monitor (quiet foreground-service notification) -->
+    <string name="monitor_channel_name">后台监控</string>
+    <string name="monitor_channel_description">在 Amply 于后台监控电池时显示</string>
+    <string name="monitor_notification_title">Amply 正在监控电池</string>
+    <string name="monitor_notification_body">正在留意您的电量。</string>
+
+    <!-- What the battery is observably doing, shown under the policy in the dashboard hero -->
+    <string name="dashboard_effect_charging">正在充电 · %1$s</string>
+    <!-- Deliberately not "paused": a not-charging state can also be thermal or a weak supply -->
+    <string name="dashboard_effect_connected_not_charging">已连接 · 未充电 · %1$s</string>
+    <!-- Power is present but the charge status is unreported: claim the connection only -->
+    <string name="dashboard_effect_connected">已连接 · %1$s</string>
+    <string name="dashboard_effect_full">已充满 · %1$s</string>
+    <string name="dashboard_effect_on_battery">使用电池供电 · %1$s</string>
+    <string name="dashboard_effect_unknown">未报告电源状态</string>
+
+    <!-- Battery reading + hub screen -->
+    <string name="battery_info_summary">%1$s · %2$s · %3$s</string>
+    <string name="battery_info_summary_power">%1$s · %2$s · %3$s · %4$s</string>
+    <string name="battery_value_not_reported">未报告</string>
+    <string name="battery_value_unknown">未知</string>
+    <string name="battery_value_not_charging">未充电</string>
+    <string name="battery_value_none">—</string>
+    <string name="battery_hub_title">电池与充电</string>
+    <string name="battery_hub_history_action">充电历史</string>
+    <string name="battery_hub_section_now">当前</string>
+    <string name="battery_hub_section_charge">充电</string>
+    <string name="battery_hub_section_charge_live">本次充电</string>
+    <string name="battery_hub_section_charge_last">上次充电</string>
+    <string name="battery_hub_teaser_none">尚无充电记录</string>
+    <string name="battery_hub_teaser_indeterminate">目前无法读取电池信息</string>
+    <string name="battery_hub_teaser_loading">正在加载…</string>
+    <string name="battery_hub_teaser_unavailable">统计数据目前不可用</string>
+    <string name="battery_hub_teaser_open_action">查看充电会话</string>
+    <string name="battery_detail_section_battery">此电池</string>
+    <string name="battery_detail_section_charger">此充电器</string>
+    <string name="battery_detail_status">状态</string>
+    <string name="battery_detail_power_source">电源</string>
+    <string name="battery_detail_technology">电池技术</string>
+    <string name="battery_detail_health">电池健康</string>
+    <string name="battery_detail_cycle_count">充电循环次数</string>
+    <string name="battery_detail_charger_max">充电器最大功率</string>
+    <string name="battery_detail_charge_counter">剩余电量</string>
+
+    <!-- Per-metric tiles and their detail screen -->
+    <string name="battery_metric_open_action">打开指标详情</string>
+    <string name="battery_metric_level_title">电量</string>
+    <string name="battery_metric_level_explainer">电池的充满程度，以百分比表示。这是手机自己的估算值，而非直接测量结果，因此在估算被修正时可能会跳变。</string>
+    <string name="battery_metric_power_title">充电功率</string>
+    <string name="battery_metric_power_explainer">能量进入电池的速度，在电池端测量（电压 × 电流）。通常在充电初期最高，接近充满时逐渐降低。仅在电池实际充电时记录。</string>
+    <string name="battery_metric_voltage_title">电压</string>
+    <string name="battery_metric_voltage_explainer">电池电芯电压。它随电池充满而升高，在负载下会下降，因此反映的是电量水平，而非充电速度。</string>
+    <string name="battery_metric_current_title">当前电流</string>
+    <string name="battery_metric_current_explainer">流入或流出电池的电流。通常正值表示充电，负值表示放电，但符号由制造商决定，因此有些设备的报告方向相反。</string>
+    <string name="battery_metric_temperature_title">温度</string>
+    <string name="battery_metric_temperature_explainer">手机报告的电池温度。持续高温是电池老化最快的原因，因此保持低温的充电比发热的快充对电池更温和。</string>
+    <string name="battery_metric_min">最低</string>
+    <string name="battery_metric_avg">平均</string>
+    <string name="battery_metric_max">最高</string>
+
+    <!-- Charge-time estimates (hub card + dashboard line) -->
+    <string name="charge_time_title">充电时间</string>
+    <string name="charge_time_headline_full_countdown">约 %1$s 后充满</string>
+    <string name="charge_time_headline_full_reference">从当前电量充满通常需要约 %1$s</string>
+    <string name="charge_time_headline_eighty_countdown">约 %1$s 后达到 80%%</string>
+    <string name="charge_time_headline_eighty_reference">从当前电量充至 80%% 通常需要约 %1$s</string>
+    <string name="charge_time_to_eighty" formatted="false">至 80%</string>
+    <string name="charge_time_to_full" formatted="false">至 100%</string>
+    <string name="charge_time_avg_speed">平均速度</string>
+    <string name="charge_time_value_missing">数据尚不足</string>
+    <string name="charge_time_split_title">时间分布</string>
+    <string name="charge_time_split_to_fifty" formatted="false">至 50%</string>
+    <string name="charge_time_split_fifty_eighty" formatted="false">50–80%</string>
+    <string name="charge_time_split_eighty_hundred" formatted="false">80–100%</string>
+    <string name="charge_time_trickle_note" formatted="false">最后一段耗时最长：您的设备会在接近 100% 时刻意放慢充电速度，以减轻对电池的损耗。</string>
+    <plurals name="charge_time_provenance_same_type">
+        <item quantity="other">基于此类充电器上的 %1$d 次充电</item>
+    </plurals>
+    <plurals name="charge_time_provenance_pooled">
+        <item quantity="other">基于 %1$d 次充电（涵盖所有充电器类型）</item>
+    </plurals>
+    <string name="charge_time_loading">正在计算您的充电时间…</string>
+    <string name="charge_time_unavailable">统计数据目前不可用</string>
+    <string name="charge_time_not_enough">Amply 需要再记录几次充电，才能估算您的充电所需时间。</string>
+    <string name="battery_status_charging">正在充电</string>
+    <string name="battery_status_discharging">正在放电</string>
+    <string name="battery_status_not_charging">未充电</string>
+    <string name="battery_status_plugged_not_charging">已插入，未充电</string>
+    <string name="battery_status_full">已充满</string>
+    <string name="battery_health_good">良好</string>
+    <string name="battery_health_overheat">过热</string>
+    <string name="battery_health_dead">已损坏</string>
+    <string name="battery_health_over_voltage">电压过高</string>
+    <string name="battery_health_failure">未指明的故障</string>
+    <string name="battery_health_cold">温度过低</string>
+    <string name="battery_plug_unplugged">未插入</string>
+    <string name="battery_plug_ac">交流充电器</string>
+    <string name="battery_plug_usb">USB</string>
+    <string name="battery_plug_wireless">无线</string>
+    <string name="battery_plug_other">已插入</string>
+
+    <!-- OEM protection guide (unsupported devices) -->
+    <string name="setup_oem_guide_title">在系统设置中保护电池</string>
+    <string name="setup_oem_guide_open_action">打开电池设置</string>
+    <string name="setup_oem_guide_samsung">Samsung 手机在“设置 → 电池 → 电池保护”中提供电池保护功能。Amply 无法在此设备上直接控制它，但您可以在那里开启。</string>
+    <string name="setup_oem_guide_oneplus">OnePlus 和 OPPO 手机在“设置 → 电池 → 电池健康”（或“智能充电”）中提供充电限制功能。Amply 无法在此设备上直接控制它，但您可以在那里启用。</string>
+    <string name="setup_oem_guide_xiaomi">Xiaomi、Redmi 和 POCO 手机可能在“设置 → 电池 → 电池保护”中提供充电限制或保护功能。Amply 无法在此设备上直接控制它，但您可以在那里查找。</string>
+    <string name="setup_oem_guide_nothing">Nothing 手机在电池设置的“电池健康”中提供充电上限。Amply 无法在此设备上直接控制它，但您可以在那里设置上限。</string>
+    <string name="setup_oem_guide_lenovo">部分 Lenovo 设备在电池设置中提供“电池保护模式”。Amply 无法在此设备上直接控制它，但您可以在那里开启。</string>
+    <string name="setup_oem_guide_google">请在“设置 → 电池”中查找充电优化。Amply 无法在此设备上直接控制它。</string>
+    <string name="setup_oem_guide_lineageos">LineageOS 在“设置 → 电池”中提供“充电控制”。Amply 无法在此设备上直接控制它，但您可以在那里设置上限。</string>
+    <string name="setup_oem_guide_generic">您的手机可能在电池设置中提供内置的电池保护或充电上限选项。Amply 无法在此设备上直接控制它，但值得去看看。</string>
+
+    <!-- Widget (in-widget text) -->
+    <string name="widget_brand_status">Amply · %1$s</string>
+    <string name="widget_button_protect" formatted="false">∞80%</string>
+    <string name="widget_button_protect_fixed">∞%1$d%%</string>
+    <string name="widget_button_protect_adaptive">∞自适应</string>
+    <string name="widget_button_always_full" formatted="false">∞100%</string>
+    <string name="widget_button_pause_at_full">∞暂停</string>
+    <string name="widget_button_full_once" formatted="false">1×100%</string>
+    <string name="widget_status_charging_waiting" formatted="false">充至 100% · 等待中…</string>
+    <string name="widget_status_charging_once" formatted="false">单次充至 100%</string>
+    <string name="widget_status_charging_replug" formatted="false">1×100% · 重新插拔以开始</string>
+    <string name="widget_status_waiting_suffix">%1$s · 等待系统…</string>
+    <string name="widget_status_replug_suffix">%1$s · 重新插拔以应用</string>
+    <string name="widget_status_unverified_suffix">%1$s · 未确认</string>
+    <string name="widget_status_enforcement_candidate">充电限制已关闭（未确认）</string>
+    <string name="widget_status_enforcement_refuted">充电限制不可用</string>
+    <string name="widget_label_limited">限制为 %1$d%%</string>
+    <string name="widget_label_unlimited" formatted="false">不限制（100%）</string>
+    <string name="widget_label_adaptive">自适应充电</string>
+    <string name="widget_label_pause_at_full">充满后暂停</string>
+    <string name="widget_label_tap">点按以设置上限</string>
+
+    <!-- Battery statistics -->
+    <string name="dashboard_charging_title_charging">正在充电</string>
+    <string name="dashboard_charging_title_slow">正在慢速充电</string>
+    <string name="dashboard_charging_title_fast">正在快速充电</string>
+    <string name="dashboard_charging_title_very_fast">正在超快速充电</string>
+    <string name="dashboard_charging_title_connected">已连接</string>
+    <string name="dashboard_charging_title_idle">电池</string>
+    <string name="dashboard_charging_open_action">打开电池与充电</string>
+    <string name="dashboard_charging_history_hint">开启充电记录后，还可以在这里查看速度、功率和温度曲线</string>
+    <string name="dashboard_stats_last">上次充电：%1$s</string>
+    <string name="dashboard_stats_recording_empty">记录中：尚无已完成的会话</string>
+    <string name="dashboard_stats_loading">正在加载…</string>
+    <string name="dashboard_stats_unavailable">统计数据目前不可用</string>
+    <string name="dashboard_charging_indeterminate">目前无法读取电池信息</string>
+    <string name="dashboard_stats_live_since">自 %1$s 起</string>
+    <string name="dashboard_stats_live_starting">已检测到充电器，正在开始记录…</string>
+    <string name="dashboard_stats_live_start_failed">已检测到充电器，但无法开始记录</string>
+    <string name="dashboard_stats_retry_action">重试</string>
+    <plurals name="dashboard_stats_session_count">
+        <item quantity="other">%1$d 次已记录的会话</item>
+    </plurals>
+    <string name="charge_history_title">充电历史</string>
+    <string name="charge_history_loading">正在加载…</string>
+    <string name="charge_history_unavailable">充电历史目前不可用</string>
+    <string name="stats_capture_title">记录统计数据</string>
+    <string name="stats_capture_subtitle">详细记录每次充电：随时间变化的电量、充电速度和温度。开启后，Amply 会保留一条常驻通知并持续运行。</string>
+    <string name="stats_capture_optin_action">开始记录</string>
+    <string name="stats_capture_optin_hint">您可以在“设置 › 充电历史”中再次关闭记录。</string>
+    <string name="stats_retention_title">历史保留时长</string>
+    <string name="stats_retention_value">%1$d 天</string>
+    <string name="stats_retention_footer">超过此时长的充电记录会被自动删除。</string>
+    <string name="stats_retention_footer_forever">充电记录会一直保留，直到您清除。</string>
+    <string name="stats_retention_forever">永久</string>
+    <string name="stats_storage_title">已用存储空间</string>
+    <string name="stats_empty">尚未记录任何充电会话。请在记录开启时接通电源以记录一次。</string>
+    <string name="stats_clear_action">清除统计数据</string>
+    <string name="stats_clear_confirm_title">清除统计数据？</string>
+    <string name="stats_clear_confirm_message">这将从此设备永久删除所有已记录的充电会话。此操作无法撤消。</string>
+    <string name="stats_clear_confirm_positive">清除</string>
+    <string name="stats_action_cancel">取消</string>
+    <string name="stats_session_partial">不完整</string>
+    <string name="stats_session_limit_likely">可能已达到上限</string>
+    <string name="stats_session_open_action">查看会话</string>
+    <string name="stats_detail_title">充电会话</string>
+    <string name="stats_detail_started">开始时间</string>
+    <string name="stats_detail_ended">结束时间</string>
+    <string name="stats_detail_curve_title">充电曲线</string>
+    <string name="stats_curve_empty">此会话没有曲线数据</string>
+    <string name="stats_curve_axis_time_desc">已用时间</string>
+    <string name="stats_curve_series_percent">电量</string>
+    <string name="stats_curve_series_power">功率</string>
+    <string name="stats_curve_series_temperature">温度</string>
+    <string name="stats_curve_series_temperature_shape_only">温度（仅显示趋势）</string>
+    <string name="stats_detail_level">电量</string>
+    <string name="stats_detail_duration">时长</string>
+    <string name="stats_duration_hours_minutes">%1$d小时%2$d分钟</string>
+    <string name="stats_duration_minutes">%1$d分钟</string>
+    <string name="stats_duration_seconds">%1$d秒</string>
+    <string name="stats_detail_charging_type">连接方式</string>
+    <string name="stats_detail_power_now">当前功率</string>
+    <string name="stats_detail_avg_power">平均功率</string>
+    <string name="stats_detail_peak_power">峰值功率</string>
+    <string name="stats_detail_temperature">温度范围</string>
+    <string name="stats_detail_limit_likely">可能已达到上限</string>
+    <string name="stats_detail_partial_note">此会话不完整：记录是在充电中途开始的，或因应用重启或设备重启而中断，因此其时长和曲线可能不完整。</string>
+    <string name="stats_detail_missing">此会话已不可用</string>
+    <string name="stats_value_yes">是</string>
+    <string name="stats_value_no">否</string>
+    <string name="stats_charging_type_ac">交流充电器</string>
+    <string name="stats_charging_type_usb">USB</string>
+    <string name="stats_charging_type_wireless">无线</string>
+    <string name="stats_charging_type_dock">底座</string>
+    <string name="stats_charging_type_mixed">混合</string>
+    <string name="stats_charging_type_unknown">未知</string>
+
+    <!--
+    Upgrade — shared across both flavors. The tier word itself (app_name_upgrade_postfix) is
+    flavor-specific and lives in src/foss and src/gplay, as does all the per-flavor pitch copy.
+    -->
+    <!-- Composes the app name with its tier word. Both slots are placeholders so the word order and
+         punctuation stay a translator's decision. -->
+    <string name="app_name_upgraded_template">%1$s %2$s</string>
+    <string name="upgrade_loading">正在加载…</string>
+    <string name="upgrade_dismiss_action">关闭</string>
+    <string name="upgrade_retry_action">重试</string>
+
+    <!-- Settings row + dashboard promo -->
+    <string name="settings_pro_subtitle_active">升级已激活，谢谢！</string>
+    <string name="settings_pro_subtitle_free">免费版</string>
+    <string name="dashboard_upgrade_title">解锁额外功能</string>
+    <string name="dashboard_upgrade_body">升级可解锁额外功能，并支持开发工作。</string>
+    <string name="dashboard_upgrade_action">升级</string>
+
+    <!-- Tile + widget locked states -->
+    <string name="tile_upgrade_required">点按即可通过 %1$s 解锁</string>
+    <string name="widget_locked_body">点按以解锁小部件</string>
+
+    <!-- Widget configuration -->
+    <string name="widget_config_title">小部件按钮</string>
+    <string name="widget_config_picker_hint" formatted="false">为此小部件最多选择三种充电模式。它们会永久切换您的充电模式；1×100% 按钮始终保留。</string>
+    <string name="widget_config_confirm_action">保存</string>
+    <string name="widget_config_done_action">添加小部件</string>
+    <string name="widget_config_loading">正在检查此设备…</string>
+    <string name="widget_config_error">Amply 目前无法读取充电配置。</string>
+    <string name="widget_config_retry_action">重试</string>
+    <string name="widget_config_locked">小部件属于升级内容。您仍可以放置它，升级后即会解锁。</string>
+    <string name="widget_config_upgrade_action">升级</string>
+    <string name="widget_config_unavailable">Amply 无法在此设备上控制充电，因此按钮保持默认设置。</string>
+    <string name="widget_config_not_configurable">此设备只提供两种充电模式，小部件已同时显示这两种。</string>
+    <string name="widget_config_save_failed">保存失败，请重试。</string>
+    <!-- Charge conditions — the rules list, its editor, and the dashboard card -->
+    <string name="rules_title">充电条件</string>
+    <string name="rules_priority_note">排在最上方的匹配条件优先。</string>
+    <string name="rules_empty_title">尚无条件</string>
+    <string name="rules_empty_body">让充电策略随您的情况而变：例如连接某个蓝牙设备时，或使用某种充电器时。</string>
+    <string name="rules_add_action">添加条件</string>
+    <string name="rules_active_marker">当前生效</string>
+    <!-- Condition and effect on one card summary line, e.g. "While charging via USB · Limit to 80%" -->
+    <string name="rules_row_summary">%1$s · %2$s</string>
+    <string name="rules_kind_protection">保护电池</string>
+    <string name="rules_kind_charge">充满电</string>
+    <string name="rules_condition_bluetooth">%1$s 已连接时</string>
+    <string name="rules_condition_bluetooth_unnamed">已配对设备连接时</string>
+    <string name="rules_condition_charger">通过 %1$s 充电时</string>
+    <string name="rules_condition_charger_none">未选择充电器类型</string>
+    <!-- Quoted: Android strips trailing whitespace from an unquoted resource, which would join charger types as "Wireless,Dock". -->
+    <string name="rules_condition_separator">"、"</string>
+    <string name="rules_condition_unsupported">此设备无法根据充电器条件执行操作。</string>
+    <string name="rules_policy_unavailable">此充电模式在此设备上不可用。</string>
+    <string name="rules_unavailable_body">充电条件不会在此系统版本上运行，因此 Amply 不会自行更改充电设置。</string>
+    <string name="rules_failure_warning">上次更改未能应用。Amply 会持续重试。</string>
+    <string name="rules_bluetooth_permission_warning">蓝牙权限已关闭，因此无法检测设备条件。</string>
+    <string name="rules_notification_footnote">当有条件开启时，Amply 会保留一条低调的通知，以便监测条件。</string>
+    <string name="rules_action_edit">编辑</string>
+    <string name="rules_action_delete">删除</string>
+    <string name="rules_action_move_up">上移</string>
+    <string name="rules_action_move_down">下移</string>
+
+    <string name="rules_editor_title_new">新建条件</string>
+    <string name="rules_editor_title_edit">编辑条件</string>
+    <string name="rules_editor_when_header">当</string>
+    <string name="rules_editor_kind_bluetooth">连接了蓝牙设备</string>
+    <string name="rules_editor_kind_bluetooth_desc">只要设备处于连接状态即生效，无论是否接通电源。</string>
+    <string name="rules_editor_kind_charger">使用特定充电器充电</string>
+    <string name="rules_editor_kind_charger_desc">使用您接通电源时 Android 报告的充电器类型。</string>
+    <string name="rules_editor_device_header">已配对设备</string>
+    <string name="rules_editor_device_empty">未找到已配对的蓝牙设备。</string>
+    <string name="rules_editor_device_unnamed">未命名设备</string>
+    <string name="rules_editor_device_unpaired">已不再配对</string>
+    <string name="rules_editor_device_connected">当前已连接</string>
+    <string name="rules_editor_connection_unavailable">连接状态不可用</string>
+    <string name="rules_editor_charger_header">充电器类型</string>
+    <string name="rules_editor_charger_hint">至少选择一项。</string>
+    <string name="rules_editor_charger_detected">当前检测到：%1$s</string>
+    <string name="rules_editor_charger_detected_unknown">已连接充电器，但无法识别类型</string>
+    <string name="rules_editor_policy_header">则按以下方式充电</string>
+    <string name="rules_editor_label_header">名称（可选）</string>
+    <string name="rules_editor_label_hint">汽车</string>
+    <string name="rules_editor_label_helper">名称仅用于标记条件，不影响条件何时生效。</string>
+    <string name="rules_editor_bluetooth_permission">允许蓝牙权限以选择已配对设备。</string>
+    <string name="rules_editor_bluetooth_permission_action">允许</string>
+    <string name="rules_editor_save">保存</string>
+    <string name="rules_editor_more_actions">更多选项</string>
+    <string name="rules_editor_delete_title">删除此条件？</string>
+    <string name="rules_editor_delete_body">它会立即停止生效，并从列表中消失。</string>
+    <string name="rules_editor_discard_title">放弃更改？</string>
+    <string name="rules_editor_discard_body">您对此条件所做的编辑尚未保存。</string>
+    <string name="rules_editor_discard_confirm">放弃</string>
+    <string name="rules_editor_discard_keep">继续编辑</string>
+
+    <string name="rules_plug_ac">交流充电器</string>
+    <string name="rules_plug_usb">USB</string>
+    <string name="rules_plug_wireless">无线</string>
+    <string name="rules_plug_dock">底座</string>
+
+    <string name="dashboard_conditions_title">充电条件</string>
+    <string name="dashboard_conditions_open">打开充电条件</string>
+    <string name="dashboard_conditions_empty_body">让充电策略随您的情况而变，例如连接到您的汽车时。</string>
+    <string name="dashboard_conditions_empty_action">设置一个</string>
+    <string name="dashboard_conditions_waiting">正在等待匹配</string>
+    <string name="dashboard_conditions_active">生效中</string>
+    <string name="dashboard_conditions_unavailable_body" formatted="false">充电条件不会在此系统版本上运行。Amply 在这里只确认了 80% 上限，因此只会在您要求时更改充电设置。</string>
+    <string name="dashboard_hero_condition">由条件设置：%1$s</string>
+
+    <string name="settings_rules_title">充电条件</string>
+    <string name="settings_rules_subtitle_on">已开启 %1$d 个</string>
+    <string name="settings_rules_subtitle_off">让策略随您的情况而变</string>
+
+    <!-- Backup & restore (settings row + screen) -->
+    <string name="settings_backup_title">备份与恢复</string>
+    <string name="settings_backup_subtitle">保存或恢复您的设置和充电条件</string>
+    <string name="backup_export_title">导出备份</string>
+    <string name="backup_export_subtitle">将您的设置和充电条件保存到文件</string>
+    <string name="backup_import_title">导入备份</string>
+    <string name="backup_import_subtitle">从备份文件恢复设置和充电条件</string>
+    <string name="backup_disclosure">备份文件未加密。其中包含您的充电条件所用蓝牙设备的名称和地址。</string>
+    <string name="backup_no_file_picker">没有可用的文件选择器</string>
+    <string name="backup_message_dismiss_action">关闭</string>
+
+    <string name="backup_import_dialog_title">恢复此备份？</string>
+    <string name="backup_import_dialog_created">创建于 %1$s，使用 Amply %2$s</string>
+    <string name="backup_import_dialog_created_date">创建于 %1$s</string>
+    <string name="backup_import_dialog_created_version">使用 Amply %1$s 创建</string>
+    <string name="backup_import_dialog_settings">设置：%1$s</string>
+    <string name="backup_import_dialog_settings_none">无设置</string>
+    <string name="backup_import_dialog_settings_separator">"、"</string>
+    <plurals name="backup_import_dialog_rules">
+        <item quantity="other">%1$d 个充电条件。您当前的充电条件将被替换。</item>
+    </plurals>
+    <string name="backup_import_dialog_rules_none">没有充电条件。您当前的充电条件将被移除。</string>
+    <string name="backup_import_dialog_confirm_action">恢复</string>
+    <string name="backup_part_theme">外观</string>
+    <string name="backup_part_charge_alarm">充电提醒</string>
+    <string name="backup_part_reconnect_gesture">重插手势</string>
+    <string name="backup_part_notification_buttons">通知按钮</string>
+    <string name="backup_part_history_retention">历史保留时长</string>
+
+    <string name="backup_message_export_saved">备份已保存</string>
+    <string name="backup_message_export_failed">无法保存备份</string>
+    <string name="backup_message_read_failed">无法读取文件</string>
+    <string name="backup_message_not_a_backup">此文件不是 Amply 备份</string>
+    <string name="backup_message_newer_version">此备份需要更新版本的 Amply（备份格式 %1$d）</string>
+    <string name="backup_message_too_large">此文件过大，不可能是 Amply 备份</string>
+    <string name="backup_message_pro_unknown">无法确认您的 Pro 状态，请重试</string>
+    <string name="backup_message_imported">备份已恢复。</string>
+    <string name="backup_message_imported_partial">备份已部分恢复，部分设置未能写入。</string>
+    <plurals name="backup_message_rules_imported">
+        <item quantity="other">已导入 %1$d 个充电条件。</item>
+    </plurals>
+    <string name="backup_message_rules_none">充电条件已清空，备份中没有充电条件。</string>
+    <plurals name="backup_message_skipped">
+        <item quantity="other">已跳过 %1$d 个无法读取的条目。</item>
+    </plurals>
+    <plurals name="backup_message_unsupported_rules">
+        <item quantity="other">%1$d 个充电条件使用了此设备不提供的充电模式。</item>
+    </plurals>
+    <string name="backup_message_gesture_downgraded">重插手势已关闭，此设备不支持该功能。</string>
+    <string name="backup_message_notifications_denied">通知权限被拒绝，因此提醒、手势和充电条件导入后均为关闭状态。</string>
+</resources>
