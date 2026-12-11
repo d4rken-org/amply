@@ -908,7 +908,7 @@ class MainActivity : ComponentActivity() {
         if (report == null) return
         val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
             putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
-            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.contribution_share_subject))
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.contribution_email_subject))
             putExtra(Intent.EXTRA_TEXT, report)
         }
         runCatching { startActivity(intent) }.onFailure {

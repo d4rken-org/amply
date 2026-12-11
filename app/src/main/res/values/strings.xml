@@ -11,7 +11,7 @@
     <string name="session_channel_description" formatted="false">Shows while Amply is allowing a full charge, and while it restores your limit afterwards</string>
     <string name="session_notification_title" formatted="false">Charging to 100% once</string>
     <string name="session_notification_armed">Waiting for a charger</string>
-    <string name="session_notification_active">Charge protection returns at 100% or when unplugged.</string>
+    <string name="session_notification_active" formatted="false">Charge protection returns at 100% or when unplugged.</string>
     <string name="session_notification_replug">Unplug and replug the charger to start charging fully</string>
     <string name="session_notification_grace">Plug back in within %1$d seconds to charge fully</string>
     <string name="session_notification_restore">Restore now</string>
@@ -53,7 +53,7 @@
 
     <string name="onboarding_welcome_title">Welcome to Amply</string>
     <string name="onboarding_welcome_subtitle">Protect your battery every day. Charge fully only when you choose.</string>
-    <string name="onboarding_feature_protection_title">Keep the 80% protection</string>
+    <string name="onboarding_feature_protection_title" formatted="false">Keep the 80% protection</string>
     <string name="onboarding_feature_protection_body">Switch policies without digging through Android Settings.</string>
     <string name="onboarding_feature_fullcharge_title">Charge fully once</string>
     <string name="onboarding_feature_fullcharge_body">Protection returns automatically at full or when unplugged.</string>
@@ -71,7 +71,7 @@
     <string name="onboarding_page_progress">Page %1$d of %2$d</string>
 
     <!-- Charging policy labels -->
-    <string name="charging_policy_unrestricted_label">Unrestricted (100%)</string>
+    <string name="charging_policy_unrestricted_label" formatted="false">Unrestricted (100%)</string>
     <string name="charging_policy_adaptive_label">Adaptive charging</string>
     <string name="charging_policy_fixed_label">Limit to %1$d%%</string>
     <string name="charging_policy_pause_at_full_label">Pause at full charge</string>
@@ -281,7 +281,7 @@
     <string name="settings_support_no_log">No completed debug log available</string>
     <string name="settings_support_share_chooser">Share Amply debug log</string>
     <string name="settings_no_browser">No browser available to open the link</string>
-    <string name="settings_support_email_subject">Amply support</string>
+    <string name="settings_support_email_subject" translatable="false">Amply support</string>
     <string name="settings_no_email">No email app available</string>
 
     <!-- Support: completed-recordings count (positive counts only; zero uses settings_support_share_none) -->
@@ -441,6 +441,7 @@
     <!-- Contribution wizard ("Help add support") -->
     <string name="contribution_title">Help add support</string>
     <string name="contribution_share_subject">Amply device-support discovery</string>
+    <string name="contribution_email_subject" translatable="false">Amply device-support discovery</string>
 
     <!-- Privileged access card -->
     <string name="contribution_shizuku_ready_title">%1$s ready</string>
@@ -471,7 +472,7 @@
     <string name="contribution_capture_instructions">For each mode your phone offers (off, each level, adaptive), set it in your battery settings, give it a name here, then capture.</string>
     <string name="contribution_open_native">Open battery settings</string>
     <string name="contribution_native_manual">Can\'t find it? Look under Settings › Battery for a battery-protection or charging-limit option.</string>
-    <string name="contribution_mode_label_hint">Name this mode, e.g. \"Off\", \"Maximum 80%\"</string>
+    <string name="contribution_mode_label_hint" formatted="false">Name this mode, e.g. \"Off\", \"Maximum 80%\"</string>
     <string name="contribution_capture_action">Capture this mode</string>
     <string name="contribution_label_required">Give this mode a name first.</string>
     <string name="contribution_label_duplicate">You already captured a mode with that name.</string>
@@ -585,7 +586,7 @@
     <string name="settings_reconnect_any_level_body" formatted="false">Arm the gesture whenever a protective policy is detected, not just while the 80% limit is holding the battery.</string>
     <string name="settings_reconnect_notification_actions_category">Notification buttons</string>
     <string name="settings_reconnect_notification_actions_hint">Pick up to three charge modes. They appear as buttons on the reconnect-gesture notification and switch your charging permanently.</string>
-    <string name="settings_reconnect_any_level_hint">More sensitive: any unplug/replug of 2–10 seconds starts a full charge, e.g. also below 80%. Momentary power cuts shorter than 2 seconds, like a car cutting USB power while starting, never trigger.</string>
+    <string name="settings_reconnect_any_level_hint" formatted="false">More sensitive: any unplug/replug of 2–10 seconds starts a full charge, e.g. also below 80%. Momentary power cuts shorter than 2 seconds, like a car cutting USB power while starting, never trigger.</string>
     <string name="settings_reconnect_any_level_only_hint">This device reports when a charge limit is set, but not when it is actively holding, so the gesture works at any charge level while a limit is active.</string>
     <string name="dashboard_shizuku_title">Better with %1$s</string>
     <string name="dashboard_shizuku_body">%1$s gives Amply exact policy readback instead of relying on hardware state and the last request.</string>
@@ -595,6 +596,8 @@
     <string name="dashboard_shizuku_open">Open %1$s</string>
     <string name="dashboard_adb_copied">ADB command copied</string>
     <string name="dashboard_weblink_copied">Web helper link copied</string>
+    <string name="dashboard_clip_label_setup_command">Amply setup command</string>
+    <string name="dashboard_clip_label_web_helper">Amply web helper link</string>
     <string name="dashboard_wss_grant_failed_toast">Couldn\'t grant the permission via %1$s. Make sure Amply is allowed in %1$s.</string>
     <string name="dashboard_quickaccess_title">Quick access</string>
     <string name="dashboard_quickaccess_body" formatted="false">Start a full charge without opening the app: add the Amply widget to your home screen, or the “100% once” tile to Quick Settings.</string>
@@ -820,6 +823,9 @@
     <string name="stats_curve_series_temperature_shape_only">Temperature (shape only)</string>
     <string name="stats_detail_level">Level</string>
     <string name="stats_detail_duration">Duration</string>
+    <string name="stats_duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="stats_duration_minutes">%1$dm</string>
+    <string name="stats_duration_seconds">%1$ds</string>
     <string name="stats_detail_charging_type">Connection</string>
     <string name="stats_detail_power_now">Power now</string>
     <string name="stats_detail_avg_power">Average power</string>

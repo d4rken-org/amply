@@ -52,6 +52,12 @@ android {
         buildConfigField("boolean", "ENABLE_PIXEL_LAB_ADAPTER", "true")
     }
 
+    androidResources {
+        // Lists the translated locales in Android 13+'s per-app language settings.
+        @Suppress("UnstableApiUsage")
+        generateLocaleConfig = true
+    }
+
     val signingBase = File(System.getProperty("user.home"), ".config/projects/${projectConfig.packageName}")
     var fossSigningReady = false
     var gplaySigningReady = false

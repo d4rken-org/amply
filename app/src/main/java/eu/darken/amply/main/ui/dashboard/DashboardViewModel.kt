@@ -774,7 +774,7 @@ class DashboardViewModel @Inject constructor(
 
     fun copyAdbCommand() {
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(
-            ClipData.newPlainText("Amply setup command", adbGrantCommand),
+            ClipData.newPlainText(context.getString(R.string.dashboard_clip_label_setup_command), adbGrantCommand),
         )
         Toast.makeText(context, context.getString(R.string.dashboard_adb_copied), Toast.LENGTH_SHORT).show()
     }
@@ -783,7 +783,7 @@ class DashboardViewModel @Inject constructor(
         // The WebUSB helper runs on the computer the phone is plugged into, so we copy the
         // link for the user to open there rather than launching the phone's own browser.
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(
-            ClipData.newPlainText("Amply web helper link", AmplyLinks.WEB_ADB),
+            ClipData.newPlainText(context.getString(R.string.dashboard_clip_label_web_helper), AmplyLinks.WEB_ADB),
         )
         Toast.makeText(context, context.getString(R.string.dashboard_weblink_copied), Toast.LENGTH_SHORT).show()
     }

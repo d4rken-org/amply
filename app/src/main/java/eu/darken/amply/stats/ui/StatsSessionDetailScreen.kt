@@ -144,7 +144,7 @@ private fun SummaryCard(summary: ChargeSessionSummary, readout: BatteryReadout?)
             DetailRow(stringResource(R.string.stats_detail_ended), StatsFormat.dateTime(ended))
         }
         DetailRow(stringResource(R.string.stats_detail_level), StatsFormat.percentRange(summary.startPercent, summary.endPercent))
-        DetailRow(stringResource(R.string.stats_detail_duration), StatsFormat.duration(summary.durationMillis) ?: notReported)
+        DetailRow(stringResource(R.string.stats_detail_duration), StatsFormat.duration(summary.durationMillis, durationUnits()) ?: notReported)
         DetailRow(stringResource(R.string.stats_detail_charging_type), stringResource(chargingTypeLabel(summary.chargingType)))
         // Live, and only for the still-open session the caller vouched for: a closed session's numbers
         // are all history, and a "now" row beside them would belong to a different charge.

@@ -26,11 +26,14 @@ wrapper (`./gradlew`). Build/test on **JDK 21** (Robolectric needs it for Androi
 ./gradlew testFossDebugUnitTest
 ./gradlew testGplayDebugUnitTest
 
-# Everything CI runs, in one go
+# Most of what CI runs (it also compiles the screenshot sources and checks the release tooling,
+# see .github/workflows/code-checks.yml)
 ./gradlew testFossDebugUnitTest testGplayDebugUnitTest \
   lintVitalFossBeta lintVitalFossRelease lintVitalGplayBeta lintVitalGplayRelease \
   assembleFossDebug assembleGplayDebug
 bash fastlane/check_metadata_length.sh
+python3 -m unittest discover -s tools/i18n -p 'test_*.py'
+python3 tools/i18n/check_translations.py
 ```
 
 ## Lint
@@ -74,6 +77,7 @@ explicitly asks for full output.
   and `BuildConfig.ENABLE_PIXEL_LAB_ADAPTER` depend on this.
 - `testOptions.unitTests.isIncludeAndroidResources = true` — Robolectric tests can read resources.
 - CI (`.github/workflows/code-checks.yml`) is matrix-based (CAPod-style): `lintVital{Foss,Gplay}{Beta,Release}`,
-  `assemble{Foss,Gplay}Debug`, `test{Foss,Gplay}DebugUnitTest`, plus a fastlane metadata length check. A change that
-  only compiles under one flavor still fails CI, and lintVital compiles the beta/release sources — but CI does **not**
-  run R8 packaging. Run `./gradlew assembleFossRelease assembleGplayRelease` locally before a release.
+  `assemble{Foss,Gplay}Debug`, `test{Foss,Gplay}DebugUnitTest`, plus a fastlane metadata length check and a
+  translation check. A change that only compiles under one flavor still fails CI, and lintVital compiles the
+  beta/release sources — but CI does **not** run R8 packaging. Run
+  `./gradlew assembleFossRelease assembleGplayRelease` locally before a release.

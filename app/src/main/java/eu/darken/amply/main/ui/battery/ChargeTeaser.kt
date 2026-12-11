@@ -29,6 +29,7 @@ import eu.darken.amply.stats.core.StatsLiveSession
 import eu.darken.amply.stats.core.StatsSealReason
 import eu.darken.amply.stats.ui.StatsCurveChart
 import eu.darken.amply.stats.ui.StatsFormat
+import eu.darken.amply.stats.ui.durationUnits
 import eu.darken.amply.stats.ui.rememberLiveElapsedMillis
 import eu.darken.amply.stats.ui.shouldShowLiveCurve
 
@@ -87,7 +88,7 @@ private fun LiveTeaser(
     TeaserCard(
         onClick = { onOpenSession(session.id) },
         headline = StatsFormat.percentRange(session.startPercent, currentPercent),
-        detail = StatsFormat.duration(elapsedMillis),
+        detail = StatsFormat.duration(elapsedMillis, durationUnits()),
         modifier = modifier,
     ) {
         if (shouldShowLiveCurve(session.curve, elapsedMillis)) {
@@ -118,7 +119,7 @@ private fun LastTeaser(
     TeaserCard(
         onClick = { onOpenSession(summary.id) },
         headline = StatsFormat.percentRange(summary.startPercent, summary.endPercent),
-        detail = StatsFormat.duration(summary.durationMillis),
+        detail = StatsFormat.duration(summary.durationMillis, durationUnits()),
         modifier = modifier,
     ) {
         if (summary.partial) {

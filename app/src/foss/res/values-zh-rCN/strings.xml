@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Upgrade screen — the FOSS build unlocks the extras on trust, via GitHub Sponsors. -->
+    <string name="upgrade_screen_title">支持 Amply</string>
+    <string name="upgrade_screen_preamble">Amply 没有广告，也不会出售您的数据。持续开发完全有赖于您的支持。</string>
+    <string name="upgrade_screen_why_title">您将解锁</string>
+    <string name="upgrade_screen_why_body">• 带有每次充电曲线的充电历史\n• 主屏幕小部件\n• 快捷设置图块\n• 支持开源工作</string>
+    <string name="upgrade_screen_how_title">如何提供帮助</string>
+    <string name="upgrade_screen_how_body">成为赞助者！点按下方按钮即可解锁所有额外功能，并打开我的 GitHub Sponsors 主页。</string>
+    <string name="upgrade_screen_sponsor_action">赞助开发</string>
+    <string name="upgrade_screen_sponsor_action_hint">否则就只能靠广告、分析和跟踪器了 🙁</string>
+    <string name="upgrade_screen_thanks_toast">感谢您支持开源开发 ❤️</string>
+    <string name="upgrade_screen_sponsor_return_too_quick">这么快就回来了？您的支持让 Amply 得以延续！</string>
+
+    <!-- Status views, reached from the settings entry. -->
+    <string name="upgrade_screen_status_free_title">免费版</string>
+    <string name="upgrade_screen_status_free_body">您正在使用 Amply 免费版。充电控制始终免费。支持开发即可解锁额外功能。</string>
+    <string name="upgrade_screen_status_free_action">查看升级方式</string>
+    <string name="upgrade_screen_status_upgraded_title">升级已激活</string>
+    <string name="upgrade_screen_status_upgraded_body">所有额外功能均已解锁。感谢您支持开源开发 ❤️</string>
+    <string name="upgrade_screen_supporter_since">自 %1$s 起成为支持者</string>
+    <string name="upgrade_screen_recurring_title">持续支持</string>
+    <string name="upgrade_screen_recurring_body">Amply 会通过更新和修复不断改进。如果您愿意支持这项工作，可以考虑通过 GitHub Sponsors 定期捐助。</string>
+    <string name="upgrade_screen_recurring_action">打开 GitHub Sponsors</string>
+</resources>

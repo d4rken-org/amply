@@ -17,3 +17,6 @@ fastlane/play-declarations/**/*.mp4
 .codex
 /.pi/*
 !/.pi/settings.json
+
+# Python bytecode from running tools/ scripts and their tests
+__pycache__/
