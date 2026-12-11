@@ -44,6 +44,9 @@ Currently supported for direct control:
 |------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [GitHub (Pre-Release)](https://github.com/d4rken-org/amply/releases)   | ![https://github.com/d4rken-org/amply/releases](https://img.shields.io/github/v/release/d4rken-org/amply?include_prereleases&display_name=release&logo=github&label=GitHub%20(Pre-Release)) ![](https://img.shields.io/github/downloads-pre/d4rken-org/amply/latest/total?label=%20)         |
 
+Amply is coming to Google Play. Join the [beta group](https://groups.google.com/g/amply-android) to get notified
+when the closed test starts, details in [#53](https://github.com/d4rken-org/amply/issues/53).
+
 <!-- Enable these rows at launch (Amply is pre-launch: no stable release / Play listing / F-Droid packages yet):
 
 | [Google Play](https://play.google.com/store/apps/details?id=eu.darken.amply) | ![](https://img.shields.io/endpoint?color=green&logo=google-play&logoColor=green&url=https%3A%2F%2Fplay.cuzi.workers.dev%2Fplay%3Fi%3Deu.darken.amply%26l%3DGoogle%2520Play%26m%3D%24version) |
